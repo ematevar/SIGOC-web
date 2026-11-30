@@ -208,4 +208,18 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
             assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM egreso",Integer.class));
         }finally{continuar.countDown();pool.shutdownNow();assertTrue(pool.awaitTermination(5,TimeUnit.SECONDS));}
     }
+    @org.junit.jupiter.api.Test void ioSuspendeYRestauraLaTransaccionExteriorInclusoSiFalla(){
+        new TransactionTemplate(txManager).executeWithoutResult(status->{
+            long conexion=jdbc.queryForObject("SELECT CONNECTION_ID()",Long.class);
+            assertEquals("fuera",transacciones.ejecutarSinTransaccion(()->{
+                assertFalse(TransactionSynchronizationManager.isActualTransactionActive());return "fuera";
+            }));
+            assertTrue(TransactionSynchronizationManager.isActualTransactionActive());
+            assertThrows(IllegalStateException.class,()->transacciones.ejecutarSinTransaccion(()->{
+                assertFalse(TransactionSynchronizationManager.isActualTransactionActive());throw new IllegalStateException("I/O");
+            }));
+            assertTrue(TransactionSynchronizationManager.isActualTransactionActive());
+            assertEquals(conexion,jdbc.queryForObject("SELECT CONNECTION_ID()",Long.class));
+        });
+    }
 }

@@ -55,4 +55,10 @@ public class SpringTransaccionAdapter implements TransaccionPort {
             throw ex;
         }
     }
+    @Override
+    public <T> T ejecutarSinTransaccion(Supplier<T> accion){
+        var plantilla=new org.springframework.transaction.support.TransactionTemplate(txManager);
+        plantilla.setPropagationBehavior(TransactionDefinition.PROPAGATION_NOT_SUPPORTED);
+        return plantilla.execute(status->accion.get());
+    }
 }

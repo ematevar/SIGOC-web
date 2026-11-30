@@ -12,4 +12,6 @@ public interface TransaccionPort {
 
     <T> T ejecutarNuevaSinRollbackPagoRechazado(Supplier<T> accion);
 
+    /** Suspende la TX del llamador durante I/O externo y la restaura al regresar. */
+    <T> T ejecutarSinTransaccion(java.util.function.Supplier<T> accion);
 }
