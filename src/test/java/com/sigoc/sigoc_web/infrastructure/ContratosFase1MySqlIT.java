@@ -108,4 +108,35 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
         }));
         assertEquals(102,jdbc.queryForObject("SELECT stock_actual FROM material WHERE id_material=300",Integer.class));
     }
+    @Autowired PagoPort pagos;
+    private com.sigoc.sigoc_web.domain.models.Pago rechazo(String codigo,java.time.LocalDateTime fecha,boolean activo){
+        var p=new com.sigoc.sigoc_web.domain.models.Pago();
+        p.setIdObra(100);p.setIdComprobante(800);p.setMonto(java.math.BigDecimal.TEN);
+        p.setMetodoPago("TARJETA");p.setCodigoOperacion(codigo);p.setIdCapturaExterna("CAP-"+codigo);
+        p.setFechaPago(fecha);p.setEstado("RECHAZADO");p.setActivo(activo);
+        return pagos.guardar(p);
+    }
+    @org.junit.jupiter.api.Test void capturaExternaExistenteYAusente(){
+        var pago=rechazo("CAPTURA",java.time.LocalDateTime.now(clock),true);
+        assertEquals(pago.getIdPago(),pagos.findByIdCapturaExterna("CAP-CAPTURA").orElseThrow().getIdPago());
+        assertTrue(pagos.findByIdCapturaExterna("ausente").isEmpty());
+    }
+    @org.junit.jupiter.api.Test void rechazosFiltranActivosComprobanteFechaInclusivaYOrden(){
+        var corte=java.time.LocalDateTime.of(2026,10,1,10,0);
+        rechazo("POST",corte.plusMinutes(1),true);
+        rechazo("PRE",corte.minusSeconds(1),true);
+        rechazo("LIMITE",corte,true);
+        rechazo("INACTIVO",corte.plusSeconds(5),false);
+        var otro=rechazo("OTRO",corte.plusSeconds(10),true);
+        jdbc.update("UPDATE pago SET id_comprobante=NULL WHERE id_pago=?",otro.getIdPago());
+        assertEquals(java.util.List.of(corte,corte.plusMinutes(1)),pagos.findFechasRechazosDesde(800,corte));
+        assertTrue(pagos.findFechasRechazosDesde(null,corte).isEmpty());
+        assertEquals(3,pagos.findFechasRechazosDesde(800,null).size());
+    }
+    @org.junit.jupiter.api.Test void codigoPublicoExigeComprobanteActivo(){
+        assertEquals(800,comprobantes.findByCodigoPago("fase0-codigo").orElseThrow().getIdComprobante());
+        assertTrue(comprobantes.findByCodigoPago("ausente").isEmpty());
+        jdbc.update("UPDATE comprobante SET activo=0 WHERE id_comprobante=800");
+        assertTrue(comprobantes.findByCodigoPago("fase0-codigo").isEmpty());
+    }
 }
