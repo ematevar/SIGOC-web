@@ -90,4 +90,13 @@ class AlmacenTentativaMySqlIT {
         assertThrows(RuntimeException.class,()->almacen.findByIdParaActualizar("ausente"));
         assertTrue(almacen.pendientes().isEmpty());
     }
+    @Test void esquemaSinIndiceDeIdentidadNoPermiteActivacion(){
+        jdbc.execute("ALTER TABLE tentativa_captura DROP INDEX uq_tentativa_orden");
+        try{
+            Throwable error=assertThrows(RuntimeException.class,()->almacen.verificarEsquema());
+            while(error.getCause()!=null)error=error.getCause();
+            assertEquals("Indice de identidad incompatible: uq_tentativa_orden.",error.getMessage());
+        }finally{jdbc.execute("ALTER TABLE tentativa_captura ADD CONSTRAINT uq_tentativa_orden UNIQUE(proveedor,id_orden_externa)");}
+        almacen.verificarEsquema();
+    }
 }
