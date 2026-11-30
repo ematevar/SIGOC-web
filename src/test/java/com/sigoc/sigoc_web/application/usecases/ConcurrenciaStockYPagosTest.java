@@ -248,7 +248,7 @@ class ConcurrenciaStockYPagosTest {
         };
 
         ProcesarPagoExterno uc = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort,
-                new RegistrarFinanzasPorOrigen(ingresoPort, null), tcPort, pasarela, txPort, FIJO, 72, null);
+                new RegistrarFinanzasPorOrigen(ingresoPort, null), tcPort, pasarela, txPort, FIJO, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, FIJO, 72));
 
         int hilos = 8;
         ExecutorService pool = Executors.newFixedThreadPool(hilos);

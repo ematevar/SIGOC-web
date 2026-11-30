@@ -33,6 +33,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
     private static final BigDecimal TOLERANCIA_USD = new BigDecimal("0.02");
     public static final String ESTADO_PENDIENTE_CAPTURA = "PENDIENTE_CAPTURA";
 
+    private final ConsultaEnlacePagable enlaces;
     private final PagoPort pagoPort;
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
@@ -49,7 +50,8 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
                                ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
                                TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
                                TransaccionPort transaccionPort, Clock clock, int horasVigenciaEnlace,
-                               AuditoriaEventoPort auditoriaPort) {
+                               AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces) {
+        this.enlaces = enlaces;
         this.pagoPort = pagoPort;
         this.obraPort = obraPort;
         this.valorizacionPort = valorizacionPort;
@@ -79,9 +81,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
         if (pasarelaExternaPort == null) {
             throw new ReglaNegocioException("Pasarela externa de pagos no disponible.");
         }
-        GestionarCobranza.ContextoEnlace ctx = GestionarCobranza.validarEnlacePagable(
-                comprobantePort, valorizacionPort, obraPort, pagoPort, clock,
-                horasVigenciaEnlace, codigoPago, false);
+        ConsultaEnlacePagable.ContextoEnlace ctx = enlaces.validar(codigoPago, false);
         BigDecimal tc = GestionarCobranza.obtenerTipoCambioUsdPen(tipoCambioPort);
         BigDecimal montoUsd = ctx.comprobante().getTotal().divide(tc, 2, RoundingMode.HALF_UP);
         PasarelaPagoExternaPort.OrdenExterna orden = pasarelaExternaPort.crearOrden(
@@ -101,9 +101,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
 
         // Fase 1 (TX corta): validar, reservar comprobante en PENDIENTE_CAPTURA y liberar bloqueo pesimista
         ReservaCaptura reserva = transaccionPort.ejecutarNueva(() -> {
-            GestionarCobranza.ContextoEnlace ctx = GestionarCobranza.validarEnlacePagable(
-                    comprobantePort, valorizacionPort, obraPort, pagoPort, clock,
-                    horasVigenciaEnlace, codigoPago, true);
+            ConsultaEnlacePagable.ContextoEnlace ctx = enlaces.validar(codigoPago, true);
             Comprobante comp = ctx.comprobante();
             comp.setEstado(ESTADO_PENDIENTE_CAPTURA);
             comprobantePort.guardar(comp);
