@@ -11,7 +11,6 @@ import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoExternoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
@@ -21,7 +20,6 @@ import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 
 import com.sigoc.sigoc_web.domain.services.CotizacionCobro;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
 
 /**
@@ -41,19 +39,13 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
-    private final RegistroFinancieroPorOrigen registroFinanciero;
     private final TipoCambioPort tipoCambioPort;
     private final PasarelaPagoExternaPort pasarelaExternaPort;
     private final TransaccionPort transaccionPort;
     private final Clock clock;
-    private final int horasVigenciaEnlace;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public ProcesarPagoExterno(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
-                               ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
-                               TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
-                               TransaccionPort transaccionPort, Clock clock, int horasVigenciaEnlace,
-                               AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public ProcesarPagoExterno(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;
@@ -61,12 +53,12 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
         this.obraPort = obraPort;
         this.valorizacionPort = valorizacionPort;
         this.comprobantePort = comprobantePort;
-        this.registroFinanciero = registroFinanciero;
+
         this.tipoCambioPort = tipoCambioPort;
         this.pasarelaExternaPort = pasarelaExternaPort;
         this.transaccionPort = java.util.Objects.requireNonNull(transaccionPort, "TransaccionPort es obligatorio");
         this.clock = clock;
-        this.horasVigenciaEnlace = Math.max(1, horasVigenciaEnlace);
+
         this.auditoriaPort = auditoriaPort;
     }
 

@@ -1,36 +1,17 @@
 package com.sigoc.sigoc_web.application.usecases;
-import com.sigoc.sigoc_web.domain.exceptions.RecursoNoEncontradoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.models.AuditoriaEvento;
-import com.sigoc.sigoc_web.domain.models.Cliente;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
 import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.Pago;
-import com.sigoc.sigoc_web.domain.models.TipoCambio;
-import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarCobranzaUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
-import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
-import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
-import com.sigoc.sigoc_web.domain.services.ControlIntentosPago;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
-import com.sigoc.sigoc_web.domain.validators.ValidadorSigoc;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
 
 /** Consolida en la TX existente; no captura ni abre una TX independiente. */
 public final class ConsolidacionPago {

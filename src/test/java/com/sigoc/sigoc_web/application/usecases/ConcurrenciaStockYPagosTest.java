@@ -247,8 +247,7 @@ class ConcurrenciaStockYPagosTest {
             @Override public TipoCambio guardar(TipoCambio tc) { return tc; }
         };
 
-        ProcesarPagoExterno uc = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort,
-                new RegistrarFinanzasPorOrigen(ingresoPort, null), tcPort, pasarela, txPort, FIJO, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, FIJO, 72, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
+        ProcesarPagoExterno uc = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, tcPort, pasarela, txPort, FIJO, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, FIJO, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
 
         int hilos = 8;
         ExecutorService pool = Executors.newFixedThreadPool(hilos);

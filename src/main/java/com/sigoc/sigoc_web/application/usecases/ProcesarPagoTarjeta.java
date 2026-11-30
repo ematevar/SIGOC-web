@@ -9,12 +9,7 @@ import com.sigoc.sigoc_web.domain.models.Pago;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoTarjetaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
-import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaTarjetaPort;
-import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 
 import java.time.Clock;
 
@@ -26,31 +21,18 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
     private final ConsultaEnlacePagable enlaces;
     private final IntentosPago intentos;
     private final ConsolidacionPago consolidacion;
-    private final PagoPort pagoPort;
-    private final ObraPort obraPort;
-    private final ValorizacionPort valorizacionPort;
-    private final ComprobantePort comprobantePort;
-    private final RegistroFinancieroPorOrigen registroFinanciero;
     private final PasarelaTarjetaPort pasarelaTarjetaPort;
     private final Clock clock;
-    private final int horasVigenciaEnlace;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public ProcesarPagoTarjeta(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
-                               ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
-                               PasarelaTarjetaPort pasarelaTarjetaPort, Clock clock,
-                               int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public ProcesarPagoTarjeta(PasarelaTarjetaPort pasarelaTarjetaPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;
-        this.pagoPort = pagoPort;
-        this.obraPort = obraPort;
-        this.valorizacionPort = valorizacionPort;
-        this.comprobantePort = comprobantePort;
-        this.registroFinanciero = registroFinanciero;
+
         this.pasarelaTarjetaPort = pasarelaTarjetaPort;
         this.clock = clock;
-        this.horasVigenciaEnlace = Math.max(1, horasVigenciaEnlace);
+
         this.auditoriaPort = auditoriaPort;
     }
 
