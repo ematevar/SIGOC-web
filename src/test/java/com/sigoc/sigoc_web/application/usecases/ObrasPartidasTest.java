@@ -153,6 +153,16 @@ class ObrasPartidasTest {
         assertEquals(new BigDecimal("220.00"), reactivado.getCantidadPresupuestada());
     }
 
+    @Test void partidaConMovimientosNoPuedeCambiarDeObra(){
+        LocalDate inicio=LocalDate.of(2026,1,1);LocalDate fin=LocalDate.of(2026,6,1);
+        Obra una=gestionarObra.guardar(gerente,null,null,"Una","Cliente",null,new BigDecimal("1000"),inicio,fin,null);
+        Obra otra=gestionarObra.guardar(gerente,null,null,"Otra","Cliente",null,new BigDecimal("1000"),inicio,fin,null);
+        Partida p=gestionarPartida.guardar(residente,null,una.getIdObra(),"Zapatas","m3",BigDecimal.TEN,new BigDecimal("20"));
+        partidaPort.conMovimientos.add(p.getIdPartida());
+        assertThrows(ReglaNegocioException.class,()->gestionarPartida.guardar(gerente,p.getIdPartida(),otra.getIdObra(),"Zapatas","m3",BigDecimal.TEN,new BigDecimal("20")));
+        assertEquals(una.getIdObra(),partidaPort.findById(p.getIdPartida()).orElseThrow().getIdObra());
+    }
+
     // ---------- Fakes ----------
 
     private static final class ObrasEnMemoria implements ObraPort {
