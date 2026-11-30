@@ -103,7 +103,6 @@ class AvancesTest {
         }
         @Override public Optional<Partida> findById(Integer idPartida) { return Optional.ofNullable(datos.get(idPartida)); }
         @Override public BigDecimal sumaPesosActivos(Integer idObra, Integer idPartidaExcluir) { return BigDecimal.ZERO; }
-        @Override public boolean tieneMovimientos(Integer idPartida) { return false; }
         @Override public Partida guardar(Partida partida) { return partida; }
         @Override public void desactivar(Integer idPartida) {}
     }

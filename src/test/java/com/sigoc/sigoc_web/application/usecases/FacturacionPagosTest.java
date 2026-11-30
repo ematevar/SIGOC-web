@@ -256,7 +256,6 @@ class FacturacionPagosTest {
         @Override public List<Partida> findActivasByObra(Integer idObra) { return datos; }
         @Override public Optional<Partida> findById(Integer id) { return datos.stream().filter(p -> Objects.equals(p.getIdPartida(), id)).findFirst(); }
         @Override public BigDecimal sumaPesosActivos(Integer idObra, Integer idEx) { return new BigDecimal("100"); }
-        @Override public boolean tieneMovimientos(Integer id) { return false; }
         @Override public Partida guardar(Partida p) { return p; }
         @Override public void desactivar(Integer id) {}
     }

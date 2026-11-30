@@ -5,7 +5,6 @@ import com.sigoc.sigoc_web.domain.models.Partida;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.infrastructure.entities.PartidaEntity;
 import com.sigoc.sigoc_web.infrastructure.repositories.PartidaJpaRepository;
-import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,11 +17,9 @@ import java.util.Optional;
 public class PartidaJpaAdapter implements PartidaPort {
 
     private final PartidaJpaRepository repository;
-    private final EntityManager em;
 
-    public PartidaJpaAdapter(PartidaJpaRepository repository, EntityManager em) {
+    public PartidaJpaAdapter(PartidaJpaRepository repository) {
         this.repository = repository;
-        this.em = em;
     }
 
     @Override
@@ -50,23 +47,6 @@ public class PartidaJpaAdapter implements PartidaPort {
         return sum == null ? BigDecimal.ZERO : sum;
     }
 
-    private static final String SQL_TIENE_MOVIMIENTOS = """
-            SELECT 1 FROM (
-                SELECT id_partida FROM avance_partida WHERE activo = 1
-                UNION ALL SELECT id_partida FROM consumo_material WHERE activo = 1
-                UNION ALL SELECT id_partida FROM produccion_empleado WHERE activo = 1
-            ) t WHERE t.id_partida = :idPartida
-            """;
-
-    @Override
-    @Transactional(readOnly = true)
-    public boolean tieneMovimientos(Integer idPartida) {
-        return !em.createNativeQuery(SQL_TIENE_MOVIMIENTOS)
-                .setParameter("idPartida", idPartida)
-                .setMaxResults(1)
-                .getResultList()
-                .isEmpty();
-    }
 
     @Override
     @Transactional

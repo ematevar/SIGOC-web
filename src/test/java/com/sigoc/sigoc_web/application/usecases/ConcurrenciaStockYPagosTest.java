@@ -63,7 +63,6 @@ class ConcurrenciaStockYPagosTest {
             @Override public List<Partida> findActivasByObra(Integer id) { return List.of(partida); }
             @Override public Optional<Partida> findById(Integer id) { return Optional.of(partida); }
             @Override public BigDecimal sumaPesosActivos(Integer idObra, Integer idEx) { return new BigDecimal("50"); }
-            @Override public boolean tieneMovimientos(Integer id) { return false; }
             @Override public Partida guardar(Partida p) { return p; }
             @Override public void desactivar(Integer id) {}
         };
