@@ -12,6 +12,13 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.Clock;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import java.util.concurrent.*;
+import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @Testcontainers(disabledWithoutDocker = true)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -28,6 +35,11 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
     @Autowired JdbcTemplate jdbc;
     @Autowired Clock clock;
     @Autowired CompraPort compraPort;
+    @Autowired MaterialPort materiales;
+    @Autowired ObraPort obras;
+    @Autowired ComprobantePort comprobantes;
+    @Autowired ValorizacionPort valorizaciones;
+    @Autowired PlatformTransactionManager txManager;
     @BeforeEach void datos(){
         MySqlLineaBaseDatos.reiniciar(jdbc,clock);
         MySqlLineaBaseDatos.comprobante(jdbc,clock);
@@ -35,4 +47,34 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
     }
     public CompraPort compras(){return compraPort;}
     public int numeroDetalles(){return jdbc.queryForObject("SELECT COUNT(*) FROM detalle_compra",Integer.class);}
+    @ParameterizedTest
+    @CsvSource({"material,id_material,300","obra,id_obra,100","comprobante,id_comprobante,800","valorizacion,id_valorizacion,700"})
+    void lecturaParaActualizarRetieneLockHastaCommit(String tabla,String pk,int id) throws Exception {
+        var pool=Executors.newSingleThreadExecutor();
+        var tx=new TransactionTemplate(txManager);
+        var iniciada=new CountDownLatch(1);
+        try {
+            Future<?>[] escritura=new Future<?>[1];
+            tx.executeWithoutResult(status->{
+                assertTrue(TransactionSynchronizationManager.isActualTransactionActive());
+                var encontrada=switch(tabla){
+                    case "material" -> materiales.findByIdParaActualizar(id);
+                    case "obra" -> obras.findByIdParaActualizar(id);
+                    case "comprobante" -> comprobantes.findByIdParaActualizar(id);
+                    default -> valorizaciones.findByIdParaActualizar(id);
+                };
+                assertTrue(encontrada.isPresent());
+                escritura[0]=pool.submit(()->tx.executeWithoutResult(otra->{
+                    // Conexion adquirida antes de anunciar el intento de escritura concurrente.
+                    jdbc.queryForObject("SELECT CONNECTION_ID()",Long.class);
+                    iniciada.countDown();
+                    jdbc.update("UPDATE "+tabla+" SET activo=activo WHERE "+pk+"=?",id);
+                }));
+                try { assertTrue(iniciada.await(5,TimeUnit.SECONDS)); }
+                catch(InterruptedException e){Thread.currentThread().interrupt();throw new AssertionError(e);}
+                assertThrows(TimeoutException.class,()->escritura[0].get(250,TimeUnit.MILLISECONDS));
+            });
+            escritura[0].get(5,TimeUnit.SECONDS);
+        } finally {pool.shutdownNow();assertTrue(pool.awaitTermination(5,TimeUnit.SECONDS));}
+    }
 }
