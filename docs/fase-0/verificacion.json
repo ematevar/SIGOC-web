@@ -1,0 +1,148 @@
+{
+  "reference": "PR-0.00",
+  "branch": "fase-0-caracterizacion",
+  "base": "2157b97c142ae60cb3fcc0848828a54041487a79",
+  "scope": "FASE-0 exclusivamente: inventario, caracterizacion y verificacion.",
+  "initial_gates": {
+    "surefire": 63,
+    "failsafe_mysql": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "integral_behavior_before_lifecycle_annotation": {
+    "commit": "554a9ca87b7147d26a237027cdc5867ccca9cf8d",
+    "command": "mvnw.cmd -B <Mockito+JaCoCo argLine> clean verify",
+    "surefire": {
+      "tests": 84,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failsafe": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "frontend": {
+      "tests": 7,
+      "failures": 0,
+      "skipped": 0
+    },
+    "maven_exit_code": 0
+  },
+  "lifecycle_focal": {
+    "commit": "7ee4fdfb7cba286d38f641332f9f10399d1f7426",
+    "command": "test-compile failsafe:integration-test failsafe:verify (tres IT nuevos)",
+    "mysql_tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "maven_exit_code": 0
+  },
+  "git_trees_unit_tested": [
+    {
+      "commit": "d66a8be385defaa0356b193c3137a60cf00262de",
+      "exit_code": 0,
+      "seconds": 44.67,
+      "tests": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "d1b33195120327b7bb450edf5e807ac1f9649d67",
+      "exit_code": 0,
+      "seconds": 39.25,
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "107e07f07ac7ed18d981d09a0e2517e648808eec",
+      "exit_code": 0,
+      "seconds": 38.17,
+      "tests": 76,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "5f96c8ed27a97fe0a43cb96afec96c7256cc2b18",
+      "exit_code": 0,
+      "seconds": 47.84,
+      "tests": 76,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "f756fa116743e019c8b592e65fa65cf03dcacaf5",
+      "exit_code": 0,
+      "seconds": 24.36,
+      "tests": 76,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "d489d1d5676d1c2244d890809a0e3aaf1d8b4608",
+      "exit_code": 0,
+      "seconds": 24.2,
+      "tests": 76,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "fc84b5180db84cc05614671fc9c9bcae007d3134",
+      "exit_code": 0,
+      "seconds": 37.25,
+      "tests": 84,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "554a9ca87b7147d26a237027cdc5867ccca9cf8d",
+      "exit_code": 0,
+      "seconds": 43.11,
+      "tests": 84,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "7ee4fdfb7cba286d38f641332f9f10399d1f7426",
+      "exit_code": 0,
+      "seconds": 49.55,
+      "tests": 84,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "unchanged_baseline_files": 262,
+  "preexisting_uncommitted_changes_not_included": [
+    "M src/main/java/com/sigoc/sigoc_web/infrastructure/config/TransaccionalProxy.java",
+    " M src/main/java/com/sigoc/sigoc_web/infrastructure/security/AutenticacionInterceptor.java"
+  ],
+  "sql_source_hashes": {
+    "sql/sigoc_datos_iniciales.sql": "6d1fc24329ec870a13069c440948a6e6e693154c32f80c51f7fbf56591bef959",
+    "sql/sigoc_datos_prueba.sql": "9710fa5adc4885c993d367b7e3afe0d4628ca64edcb6e3ae3547aed6d5cceda6",
+    "sql/sigoc_esquema.sql": "6ca3dea7419ccfe77caba5dee4f12aa640a2f697755bdc33d0a82fd1d4dd07ee",
+    "sql/sigoc_web_migracion_v2.sql": "9a855db3332fb1b7a87e16539bd5b3d39b238a964feee7239f95b7ddd5bc6496",
+    "sql/sigoc_web_migracion_v3_1_seguridad.sql": "bb6582ffdad7303159439308b400512fc58fc2675fb2cfef7c46ff7d7840b513",
+    "sql/sigoc_web_migracion_v3_iso27001.sql": "a1347988d7de4689f8483c77cddd9c930edcabf5a5d8aaf97c1b7db2b69812a5",
+    "sql/sigoc_web_modulo_pagos.sql": "d99e9025b16aa2c1a5ea9d488f1ef7182c12c63ff49222b934cab8e73e28a4c7"
+  },
+  "final_acceptance": "Despues del commit documental: clean verify y fase0-gates.py; reportes en target y resumen en la respuesta final.",
+  "limits": [
+    "No se invoca una pasarela real.",
+    "Reinicio de contexto/pool, no terminacion OS.",
+    "Node ejecuta el JS real con DOM minimo, sin navegador visual.",
+    "MySQL efimero usa el DDL JPA, no una BD productiva."
+  ]
+}
