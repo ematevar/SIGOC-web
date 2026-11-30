@@ -5,7 +5,6 @@ import com.sigoc.sigoc_web.domain.models.PartidaMaterial;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaMaterialPort;
 import com.sigoc.sigoc_web.infrastructure.entities.PartidaMaterialEntity;
 import com.sigoc.sigoc_web.infrastructure.repositories.PartidaMaterialJpaRepository;
-import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,11 +17,9 @@ import java.util.Optional;
 public class PartidaMaterialJpaAdapter implements PartidaMaterialPort {
 
     private final PartidaMaterialJpaRepository repository;
-    private final EntityManager em;
 
-    public PartidaMaterialJpaAdapter(PartidaMaterialJpaRepository repository, EntityManager em) {
+    public PartidaMaterialJpaAdapter(PartidaMaterialJpaRepository repository) {
         this.repository = repository;
-        this.em = em;
     }
 
     @Override
@@ -38,16 +35,6 @@ public class PartidaMaterialJpaAdapter implements PartidaMaterialPort {
         return repository.findById(idPartidaMaterial).map(this::toModel);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public boolean existeMaterialActivo(Integer idMaterial) {
-        return !em.createNativeQuery(
-                        "SELECT 1 FROM material WHERE id_material = :idMaterial AND activo = 1")
-                .setParameter("idMaterial", idMaterial)
-                .setMaxResults(1)
-                .getResultList()
-                .isEmpty();
-    }
 
     @Override
     @Transactional
