@@ -16,7 +16,7 @@ class ConsultaEnlacePagableTest {
     final ValorizacionPort vals=mock(ValorizacionPort.class);
     final ObraPort obras=mock(ObraPort.class);
     final PagoPort pagos=mock(PagoPort.class);
-    final ConsultaEnlacePagable consulta=new ConsultaEnlacePagable(comps,vals,obras,pagos,clock,72);
+    final ConsultaEnlacePagable consulta=new ConsultaEnlacePagable(comps,vals,obras,pagos,clock,72, new IntentosPago(pagos, clock, 72));
     Comprobante c;Valorizacion v;Obra o;
     @BeforeEach void datos(){
         c=new Comprobante();c.setIdComprobante(1);c.setCodigoPago("codigo");c.setIdValorizacion(2);c.setActivo(true);c.setEstado("EMITIDO");c.setVenceEl(LocalDateTime.now(clock).plusHours(72));

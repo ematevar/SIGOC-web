@@ -24,6 +24,7 @@ import java.time.Clock;
 public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
 
     private final ConsultaEnlacePagable enlaces;
+    private final IntentosPago intentos;
     private final PagoPort pagoPort;
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
@@ -37,7 +38,8 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
     public ProcesarPagoTarjeta(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
                                ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
                                PasarelaTarjetaPort pasarelaTarjetaPort, Clock clock,
-                               int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces) {
+                               int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
+        this.intentos = intentos;
         this.enlaces = enlaces;
         this.pagoPort = pagoPort;
         this.obraPort = obraPort;
@@ -65,12 +67,12 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
                 numeroTarjeta, titular, vencimiento, cvv, comp.getTotal());
 
         if (!res.aprobado()) {
-            GestionarCobranza.registrarIntentoRechazado(pagoPort, clock, obra.getIdObra(), val.getIdValorizacion(),
+            this.intentos.registrarIntentoRechazado(obra.getIdObra(), val.getIdValorizacion(),
                     comp.getIdComprobante(), comp.getTotal(), "TARJETA_SIMULADA", "PASARELA_SIMULADA",
                     null, null, comp.getTotal(), "PEN", null, res.marcaTarjeta(), res.ultimos4(), res.motivo());
             auditar("PAGO_TARJETA_RECHAZADO", String.valueOf(comp.getIdComprobante()), "RECHAZADO", res.motivo());
             throw new PagoRechazadoException(
-                    GestionarCobranza.mensajeTrasRechazo(pagoPort, clock, comp, horasVigenciaEnlace, res.motivo()));
+                    this.intentos.mensajeTrasRechazo(comp, res.motivo()));
         }
 
         Pago aprobado = GestionarCobranza.persistirPagoAprobado(
