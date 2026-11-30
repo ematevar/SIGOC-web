@@ -232,6 +232,9 @@ async function renderConsumos() {
         ps.forEach(p => partidasAll.push({ ...p, obraNombre: o.nombre }));
     }
 
+    const partMap = new Map(partidasAll.map(p => [p.idPartida, p]));
+    const matMap = new Map(materiales.map(m => [m.idMaterial, m]));
+
     moduleContainer.innerHTML = `
         ${esResidente ? `
         <div class="card">
@@ -248,11 +251,29 @@ async function renderConsumos() {
             <h3>Consumos Registrados</h3>
             <div class="table-wrap"><table>
                 <thead><tr><th>ID</th><th>Partida</th><th>Material</th><th>Fecha</th><th>Cantidad</th></tr></thead>
-                <tbody>${consumos.map(c => `<tr><td>${c.idConsumo}</td><td>#${c.idPartida}</td><td>#${c.idMaterial}</td><td>${esc(c.fechaConsumo)}</td><td>${c.cantidad}</td></tr>`).join('')}</tbody>
+                <tbody>${consumos.map(c => {
+                    const par = partMap.get(c.idPartida);
+                    const mat = matMap.get(c.idMaterial);
+                    const partidaTxt = par ? `${par.obraNombre} — ${par.nombre}` : `#${c.idPartida}`;
+                    const materialTxt = mat ? mat.nombre : `#${c.idMaterial}`;
+                    const cantTxt = `${Number(c.cantidad).toFixed(2)}${mat?.unidadMedida ? ` ${esc(mat.unidadMedida)}` : ''}`;
+                    return `<tr><td>${c.idConsumo}</td><td>${esc(partidaTxt)}</td><td>${esc(materialTxt)}</td><td>${esc(c.fechaConsumo)}</td><td>${cantTxt}</td></tr>`;
+                }).join('')}</tbody>
             </table></div>
         </div>`;
 
     if (!esResidente) return;
+    const csMatEl = document.getElementById('csMat');
+    const csCantLbl = document.getElementById('csCant')?.closest('.form-group')?.querySelector('label');
+    const actualizarUnidadConsumo = () => {
+        const mat = matMap.get(Number(csMatEl.value));
+        if (csCantLbl) {
+            csCantLbl.textContent = mat?.unidadMedida ? `Cantidad (${mat.unidadMedida}) *` : 'Cantidad *';
+        }
+    };
+    csMatEl.onchange = actualizarUnidadConsumo;
+    actualizarUnidadConsumo();
+
     document.getElementById('formConsumo').onsubmit = async (e) => {
         e.preventDefault();
         try {
@@ -438,13 +459,16 @@ async function renderProduccion() {
         const ps = await api(`/api/partidas?idObra=${o.idObra}`);
         ps.forEach(p => partidasAll.push({ ...p, obraNombre: o.nombre }));
     }
+    const empMap = new Map(empleados.map(e => [e.idEmpleado, e]));
+    const partMap = new Map(partidasAll.map(p => [p.idPartida, p]));
+
     moduleContainer.innerHTML = `
         ${esResidente ? `
         <div class="card">
             <h3>Registrar Producción por Trabajador y Partida (RF-12)</h3>
             <form id="formProd" class="form-grid">
                 <div class="form-group"><label>Trabajador</label><select id="pdEmp">${empleados.map(e => `<option value="${e.idEmpleado}">${esc(e.nombresApellidos)}</option>`).join('')}</select></div>
-                <div class="form-group"><label>Partida</label><select id="pdPar">${partidasAll.map(p => `<option value="${p.idPartida}">${esc(p.obraNombre)} — ${esc(p.nombre)}</option>`).join('')}</select></div>
+                <div class="form-group"><label>Partida</label><select id="pdPar">${partidasAll.map(p => `<option value="${p.idPartida}">${esc(p.obraNombre)} — ${esc(p.nombre)}${p.unidadMedida ? ` (${esc(p.unidadMedida)})` : ''}</option>`).join('')}</select></div>
                 <div class="form-group"><label>Fecha</label><input id="pdFecha" type="date" value="${hoyIso()}" required></div>
                 <div class="form-group"><label>Cantidad Producida *</label><input id="pdCant" type="number" step="0.01" min="0.01" required></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Registrar Producción</button></div>
@@ -454,11 +478,29 @@ async function renderProduccion() {
             <h3>Historial de Producción</h3>
             <div class="table-wrap"><table>
                 <thead><tr><th>ID</th><th>Trabajador</th><th>Partida</th><th>Fecha</th><th>Cantidad</th></tr></thead>
-                <tbody>${lista.map(p => `<tr><td>${p.idProduccion}</td><td>#${p.idEmpleado}</td><td>#${p.idPartida}</td><td>${esc(p.fecha)}</td><td>${p.cantidadProducida}</td></tr>`).join('')}</tbody>
+                <tbody>${lista.map(p => {
+                    const emp = empMap.get(p.idEmpleado);
+                    const par = partMap.get(p.idPartida);
+                    const empTxt = emp ? emp.nombresApellidos : `#${p.idEmpleado}`;
+                    const parTxt = par ? `${par.obraNombre} — ${par.nombre}` : `#${p.idPartida}`;
+                    const cantTxt = `${Number(p.cantidadProducida).toFixed(2)}${par?.unidadMedida ? ` ${esc(par.unidadMedida)}` : ''}`;
+                    return `<tr><td>${p.idProduccion}</td><td>${esc(empTxt)}</td><td>${esc(parTxt)}</td><td>${esc(p.fecha)}</td><td>${cantTxt}</td></tr>`;
+                }).join('')}</tbody>
             </table></div>
         </div>`;
 
     if (!esResidente) return;
+    const pdParEl = document.getElementById('pdPar');
+    const pdCantLbl = document.getElementById('pdCant')?.closest('.form-group')?.querySelector('label');
+    const actualizarUnidadProd = () => {
+        const par = partMap.get(Number(pdParEl.value));
+        if (pdCantLbl) {
+            pdCantLbl.textContent = par?.unidadMedida ? `Cantidad Producida (${par.unidadMedida}) *` : 'Cantidad Producida *';
+        }
+    };
+    pdParEl.onchange = actualizarUnidadProd;
+    actualizarUnidadProd();
+
     document.getElementById('formProd').onsubmit = async (e) => {
         e.preventDefault();
         try {
