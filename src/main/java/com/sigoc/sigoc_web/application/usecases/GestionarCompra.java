@@ -9,6 +9,7 @@ import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.Proveedor;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarCompraUseCase;
+import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.CompraPort;
 import com.sigoc.sigoc_web.domain.ports.out.EgresoPort;
 import com.sigoc.sigoc_web.domain.ports.out.MaterialPort;
@@ -35,16 +36,16 @@ public class GestionarCompra implements GestionarCompraUseCase {
     private final ProveedorPort proveedorPort;
     private final ObraPort obraPort;
     private final MaterialPort materialPort;
-    private final EgresoPort egresoPort;
+    private final RegistroFinancieroPorOrigen registroFinanciero;
     private final Clock clock;
 
     public GestionarCompra(CompraPort compraPort, ProveedorPort proveedorPort, ObraPort obraPort,
-                           MaterialPort materialPort, EgresoPort egresoPort, Clock clock) {
+                           MaterialPort materialPort, RegistroFinancieroPorOrigen registroFinanciero, Clock clock) {
         this.compraPort = compraPort;
         this.proveedorPort = proveedorPort;
         this.obraPort = obraPort;
         this.materialPort = materialPort;
-        this.egresoPort = egresoPort;
+        this.registroFinanciero = registroFinanciero;
         this.clock = clock;
     }
 
@@ -150,10 +151,8 @@ public class GestionarCompra implements GestionarCompraUseCase {
             materialPort.actualizarStock(n.idMaterial(), nuevoStock, n.precioUnitario());
         }
 
-        Egreso egreso = new Egreso(null, idObra, fechaCompra, "Material",
-                "Compra " + tipoComprobante + " " + comprobanteLimpio,
-                totalBd, guardada.getIdCompra(), null, true, null);
-        egresoPort.guardar(egreso);
+        registroFinanciero.registrarCompra(new RegistroFinancieroPorOrigen.Compra(
+                idObra, guardada.getIdCompra(), fechaCompra, tipoComprobante, comprobanteLimpio, totalBd));
         return guardada;
     }
 }

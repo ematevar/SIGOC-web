@@ -110,10 +110,10 @@ public class CasosUsoConfig {
     @Bean
     public GestionarCompraUseCase gestionarCompraUseCase(CompraPort compraPort, ProveedorPort proveedorPort,
                                                          ObraPort obraPort, MaterialPort materialPort,
-                                                         EgresoPort egresoPort, Clock clock,
+                                                         RegistroFinancieroPorOrigen registroFinanciero, Clock clock,
                                                          PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarCompraUseCase.class,
-                new GestionarCompra(compraPort, proveedorPort, obraPort, materialPort, egresoPort, clock), txManager);
+                new GestionarCompra(compraPort, proveedorPort, obraPort, materialPort, registroFinanciero, clock), txManager);
     }
 
     @Bean
