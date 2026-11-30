@@ -25,4 +25,10 @@ public interface CompraPortContrato {
         assertEquals(guardada.getIdCompra(),lista.getFirst().getIdCompra());
         assertEquals(2,numeroDetalles());
     }
+    @Test default void listaVaciaONulaNoEscribeCabecera() {
+        assertThrows(IllegalArgumentException.class,()->compras().guardarCompraConDetalles(cabecera(),List.of()));
+        assertThrows(IllegalArgumentException.class,()->compras().guardarCompraConDetalles(cabecera(),null));
+        assertTrue(compras().findAllActivas().isEmpty());
+        assertEquals(0,numeroDetalles());
+    }
 }

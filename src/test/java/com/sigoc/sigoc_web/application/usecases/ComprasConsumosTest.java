@@ -158,6 +158,9 @@ class ComprasConsumosTest {
             return guardarCompraConDetalles(compra, List.of(detalle));
         }
         @Override public CompraMaterial guardarCompraConDetalles(CompraMaterial compra, List<DetalleCompra> detalles) {
+            if (detalles == null || detalles.isEmpty()) {
+                throw new IllegalArgumentException("Se requiere al menos un detalle de compra.");
+            }
             compra.setIdCompra(seq++);
             ultimosDetalles = detalles.size();
             compras.add(compra);
