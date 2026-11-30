@@ -68,4 +68,23 @@ class GuardasSqlMySqlIT {
         jdbc.update("UPDATE "+tabla+" SET activo=0");assertFalse(partidas.tieneMovimientos(200));
         jdbc.update("UPDATE "+tabla+" SET activo=1");assertTrue(partidas.tieneMovimientos(200));
     }
+    @Autowired ConsultaMaterialPresupuestable materiales;
+    @Autowired com.sigoc.sigoc_web.domain.ports.in.GestionarPartidaUseCase gestionarPartida;
+    @Test void materialActivoInactivoYAusente(){
+        assertTrue(materiales.existeMaterialActivo(300));assertFalse(materiales.existeMaterialActivo(999));
+        jdbc.update("UPDATE material SET activo=0 WHERE id_material=300");
+        assertFalse(materiales.existeMaterialActivo(300));
+    }
+    @Test void asignacionYReactivacionConservanIdentidadYRechazanMaterialInactivo(){
+        partida();
+        var actor=new com.sigoc.sigoc_web.domain.models.UsuarioSesion(2,"res","Residente",com.sigoc.sigoc_web.domain.models.RolSistema.RESIDENTE,false);
+        var primera=gestionarPartida.asignarMaterial(actor,200,300,java.math.BigDecimal.TEN);
+        gestionarPartida.eliminarMaterial(actor,primera.getIdPartidaMaterial());
+        var segunda=gestionarPartida.asignarMaterial(actor,200,300,new java.math.BigDecimal("20"));
+        assertEquals(primera.getIdPartidaMaterial(),segunda.getIdPartidaMaterial());
+        assertEquals(0,new java.math.BigDecimal("20.00").compareTo(segunda.getCantidadPresupuestada()));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM partida_material",Integer.class));
+        jdbc.update("UPDATE material SET activo=0 WHERE id_material=300");
+        assertThrows(com.sigoc.sigoc_web.domain.exceptions.RecursoNoEncontradoException.class,()->gestionarPartida.asignarMaterial(actor,200,300,java.math.BigDecimal.TEN));
+    }
 }
