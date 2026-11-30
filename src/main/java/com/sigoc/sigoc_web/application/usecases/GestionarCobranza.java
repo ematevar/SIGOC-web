@@ -224,23 +224,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
 
 
 
-    static ControlIntentosPago.Estado estadoIntentos(PagoPort pagoPort, Comprobante comp,
-                                                     int horasVigenciaEnlace, LocalDateTime ahora) {
-        LocalDateTime desde = comp.getVenceEl() != null ? comp.getVenceEl().minusHours(horasVigenciaEnlace) : null;
-        return ControlIntentosPago.evaluar(pagoPort.findFechasRechazosDesde(comp.getIdComprobante(), desde), ahora);
-    }
 
-    static String mensajeTrasRechazo(PagoPort pagoPort, Clock clock, Comprobante comp,
-                                     int horasVigenciaEnlace, String motivo) {
-        LocalDateTime ahora = LocalDateTime.now(clock);
-        ControlIntentosPago.Estado intentos = estadoIntentos(pagoPort, comp, horasVigenciaEnlace, ahora);
-        String base = motivo == null || motivo.isBlank() ? "Pago rechazado." : motivo.trim();
-        if (intentos.bloqueado()) {
-            return base + " Llegaste al límite de " + ControlIntentosPago.MAX_INTENTOS_RECHAZADOS
-                    + " intentos: el enlace queda bloqueado por " + ControlIntentosPago.BLOQUEO.toMinutes() + " minutos.";
-        }
-        return base + " Te quedan " + intentos.intentosRestantes() + " intento(s).";
-    }
 
     static BigDecimal obtenerTipoCambioUsdPen(TipoCambioPort tipoCambioPort) {
         if (tipoCambioPort == null) {
@@ -252,32 +236,6 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
                 .orElse(GestionarTipoCambio.TIPO_CAMBIO_DEFECTO);
     }
 
-    static void registrarIntentoRechazado(PagoPort pagoPort, Clock clock, Integer idObra, Integer idValorizacion,
-                                          Integer idComprobante, BigDecimal monto, String metodoPago, String pasarela,
-                                          String idOrdenExterna, String idCapturaExterna,
-                                          BigDecimal montoCobro, String monedaCobro, BigDecimal tc,
-                                          String marca, String ultimos4, String motivo) {
-        Pago intento = new Pago();
-        intento.setIdObra(idObra);
-        intento.setIdValorizacion(idValorizacion);
-        intento.setIdComprobante(idComprobante);
-        intento.setMonto(monto);
-        intento.setMetodoPago(metodoPago);
-        intento.setCodigoOperacion("REJ-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-        intento.setPasarela(pasarela);
-        intento.setIdOrdenExterna(idOrdenExterna);
-        intento.setIdCapturaExterna(idCapturaExterna);
-        intento.setMontoCobro(montoCobro);
-        intento.setMonedaCobro(monedaCobro);
-        intento.setTipoCambio(tc);
-        intento.setMarcaTarjeta(marca);
-        intento.setUltimos4(ultimos4);
-        intento.setMotivo(motivo != null && motivo.length() > 250 ? motivo.substring(0, 250) : motivo);
-        intento.setFechaPago(LocalDateTime.now(clock));
-        intento.setEstado("RECHAZADO");
-        intento.setActivo(true);
-        pagoPort.guardar(intento);
-    }
 
     static Pago persistirPagoAprobado(PagoPort pagoPort, RegistroFinancieroPorOrigen registroFinanciero, ComprobantePort comprobantePort,
                                       ValorizacionPort valorizacionPort, Clock clock, Obra obra, Valorizacion val,
