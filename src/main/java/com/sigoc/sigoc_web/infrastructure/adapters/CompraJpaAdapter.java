@@ -45,6 +45,9 @@ public class CompraJpaAdapter implements CompraPort {
     @Override
     @Transactional
     public CompraMaterial guardarCompraConDetalles(CompraMaterial compra, List<DetalleCompra> detalles) {
+            if (detalles == null || detalles.isEmpty()) {
+                throw new IllegalArgumentException("Se requiere al menos un detalle de compra.");
+            }
         CompraMaterialEntity ce = new CompraMaterialEntity();
         ce.setIdProveedor(compra.getIdProveedor());
         ce.setTipoComprobante(compra.getTipoComprobante());
