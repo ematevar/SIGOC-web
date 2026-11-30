@@ -9,6 +9,7 @@ import com.sigoc.sigoc_web.domain.models.Empleado;
 import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarPlanillaUseCase;
+import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.AsistenciaPort;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.CierrePlanillaPort;
@@ -36,24 +37,24 @@ public class GestionarPlanilla implements GestionarPlanillaUseCase {
     private final ObraPort obraPort;
     private final AsistenciaPort asistenciaPort;
     private final EmpleadoPort empleadoPort;
-    private final EgresoPort egresoPort;
+    private final RegistroFinancieroPorOrigen registroFinanciero;
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
 
     public GestionarPlanilla(CierrePlanillaPort cierrePort, ObraPort obraPort,
                              AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
-                             EgresoPort egresoPort, Clock clock) {
-        this(cierrePort, obraPort, asistenciaPort, empleadoPort, egresoPort, clock, null);
+                             RegistroFinancieroPorOrigen registroFinanciero, Clock clock) {
+        this(cierrePort, obraPort, asistenciaPort, empleadoPort, registroFinanciero, clock, null);
     }
 
     public GestionarPlanilla(CierrePlanillaPort cierrePort, ObraPort obraPort,
                              AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
-                             EgresoPort egresoPort, Clock clock, AuditoriaEventoPort auditoriaPort) {
+                             RegistroFinancieroPorOrigen registroFinanciero, Clock clock, AuditoriaEventoPort auditoriaPort) {
         this.cierrePort = cierrePort;
         this.obraPort = obraPort;
         this.asistenciaPort = asistenciaPort;
         this.empleadoPort = empleadoPort;
-        this.egresoPort = egresoPort;
+        this.registroFinanciero = registroFinanciero;
         this.clock = clock;
         this.auditoriaPort = auditoriaPort;
     }
@@ -113,20 +114,9 @@ public class GestionarPlanilla implements GestionarPlanillaUseCase {
         CierrePlanilla guardado = cierrePort.guardar(cierre);
 
         for (LineaPlanilla linea : calculo.lineas()) {
-            String concepto = "Planilla " + desde + " al " + hasta + ": "
-                    + linea.empleado().getNombresApellidos() + " (" + linea.dias() + "d)";
-            if (concepto.length() > 150) {
-                concepto = concepto.substring(0, 150);
-            }
-            Egreso egreso = new Egreso();
-            egreso.setIdObra(idObra);
-            egreso.setFecha(hasta);
-            egreso.setTipoEgreso("Planilla");
-            egreso.setConcepto(concepto);
-            egreso.setMonto(linea.subtotal());
-            egreso.setIdCierre(guardado.getIdCierre());
-            egreso.setActivo(true);
-            egresoPort.guardar(egreso);
+            registroFinanciero.registrarPlanilla(new RegistroFinancieroPorOrigen.Planilla(
+                    idObra, guardado.getIdCierre(), desde, hasta,
+                    linea.empleado().getNombresApellidos(), linea.dias(), linea.subtotal()));
         }
 
         if (auditoriaPort != null) {
