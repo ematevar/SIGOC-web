@@ -37,21 +37,24 @@ public final class RecuperarCaptura implements RecuperarCapturaUseCase {
         autorizar(actor);
         if(id==null || id.isBlank() || id.length()>36 || version<0)throw new ReglaNegocioException("Identidad o version de tentativa invalida; no inventar correlaciones historicas.");
         tentativas.verificarEsquema();
+        // Leer solo la identidad inmutable antes de la TX evita fijar un snapshot RR antes del lock.
+        var referencia=transacciones.ejecutarSinTransaccion(()->tentativas.findById(id)
+                .orElseThrow(()->new ReglaNegocioException("La tentativa no existe; inventariar la reserva historica.")));
         try{
             // La evidencia confirmada se hace durable antes de intentar el asiento financiero.
             transacciones.ejecutarNueva(()->{
-                var t=aplicador.comprobarAntesDeResolver(id);
+                var t=aplicador.comprobarAntesDeResolver(referencia);
                 var resultado=ValidacionEvidenciaCaptura.validar(t,evidencia);
                 boolean confirmada=t.estado()==Estado.CONFIRMADA || t.estado()==Estado.RECHAZO_CONFIRMADO;
                 if(version>t.version() || (version!=t.version() && !confirmada && !t.estado().terminal()))
                     throw new ReglaNegocioException("La version cambio: vuelve a comprobar estado e idempotencia.");
                 if(version!=t.version())aplicador.verificarResultadoConfirmado(t,resultado);
-                var observada=aplicador.observar(id,resultado,actor,evidencia.referencia(),evidencia.huellaSha256());
+                var observada=aplicador.observar(referencia,resultado,actor,evidencia.referencia(),evidencia.huellaSha256());
                 aplicador.auditarResolucion(observada,actor,"CAPTURA_EVIDENCIA_VERIFICADA","EXITO",evidencia.referencia(),evidencia.huellaSha256(),"Manifiesto y huella de documento verificados.");
                 return observada;
             });
             return transacciones.ejecutarNueva(()->{
-                var a=aplicador.aplicar(id,actor);var t=a.tentativa();
+                var a=aplicador.aplicar(referencia,actor);var t=a.tentativa();
                 aplicador.auditarResolucion(t,actor,"CAPTURA_RESOLUCION_SUPERVISADA",t.estado().terminal()?"EXITO":"REVISION",evidencia.referencia(),evidencia.huellaSha256(),"Estado e integridad 1:1 comprobados.");
                 return new Resolucion(t.id(),t.estado().name(),t.version(),t.idPago());
             });
