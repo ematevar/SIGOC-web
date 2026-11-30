@@ -34,7 +34,7 @@ class ObrasPartidasTest {
         partidaPort = new PartidasEnMemoria();
         pmPort = new PartidaMaterialEnMemoria();
         gestionarObra = new GestionarObra(obraPort, null, obraPort::tieneMovimientos);
-        gestionarPartida = new GestionarPartida(partidaPort, obraPort, pmPort);
+        gestionarPartida = new GestionarPartida(partidaPort, obraPort, pmPort, partidaPort::tieneMovimientos);
     }
 
     // ---------- CU-03 Obras ----------
