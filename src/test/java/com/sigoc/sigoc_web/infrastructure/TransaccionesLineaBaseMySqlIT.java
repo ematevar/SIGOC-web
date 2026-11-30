@@ -6,6 +6,8 @@ import com.sigoc.sigoc_web.domain.ports.in.*;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -47,6 +49,11 @@ class TransaccionesLineaBaseMySqlIT {
     @Autowired ProcesarPagoTarjetaUseCase tarjetas;
     @MockitoSpyBean EgresoPort egresos;
     @MockitoSpyBean IngresoPort ingresos;
+    @MockitoSpyBean PagoPort pagos;
+    @MockitoSpyBean ComprobantePort comprobantes;
+    @MockitoSpyBean ValorizacionPort valorizaciones;
+    @MockitoSpyBean CompraPort compraPort;
+    @MockitoSpyBean MaterialPort materiales;
     private static final UsuarioSesion ALM = new UsuarioSesion(3,"alm","Almacen",RolSistema.ALMACENERO,false);
     private static final UsuarioSesion CONT = new UsuarioSesion(4,"cont","Contador",RolSistema.CONTADOR,false);
 
@@ -113,5 +120,44 @@ class TransaccionesLineaBaseMySqlIT {
     private Throwable raiz(Throwable error) {
         while (error.getCause() != null) error = error.getCause();
         return error;
+    }
+    @ParameterizedTest @ValueSource(strings={"pago","enlace","comprobante","valorizacion"})
+    void falloTrasCadaEscrituraDePagoRevierteLaConsolidacion(String etapa){
+        AtomicInteger escrituras=new AtomicInteger();
+        if(etapa.equals("pago") || etapa.equals("enlace")) doAnswer(i->{
+            Object resultado=i.callRealMethod();
+            if(escrituras.incrementAndGet()==(etapa.equals("pago")?1:2)) throw new IllegalStateException("frontera "+etapa);
+            return resultado;
+        }).when(pagos).guardar(any());
+        if(etapa.equals("comprobante")) doAnswer(i->{i.callRealMethod();throw new IllegalStateException("frontera "+etapa);}).when(comprobantes).guardar(any());
+        if(etapa.equals("valorizacion")) doAnswer(i->{i.callRealMethod();throw new IllegalStateException("frontera "+etapa);}).when(valorizaciones).guardar(any());
+        var error=assertThrows(RuntimeException.class,this::cobrar);
+        assertEquals("frontera "+etapa,raiz(error).getMessage());
+        assertEquals(0L,contar("pago"));assertEquals(0L,contar("ingreso"));
+        assertEquals("EMITIDO",estado("comprobante"));assertEquals("FACTURADA",estado("valorizacion"));
+    }
+    @ParameterizedTest @ValueSource(strings={"compra","stock","egreso"})
+    void falloTrasFronterasDeCompraRevierteDosDetallesStockYEgreso(String etapa){
+        jdbc.update("INSERT INTO material(id_material,nombre,unidad_medida,stock_actual,stock_minimo,costo_unitario_ref,activo) VALUES(301,'Segundo','u',100,10,5,1)");
+        if(etapa.equals("compra")) doAnswer(i->{i.callRealMethod();throw new IllegalStateException("frontera "+etapa);}).when(compraPort).guardarCompraConDetalles(any(),any());
+        AtomicInteger stock=new AtomicInteger();
+        if(etapa.equals("stock")) doAnswer(i->{i.callRealMethod();if(stock.incrementAndGet()==2) throw new IllegalStateException("frontera "+etapa);return null;}).when(materiales).actualizarStock(any(),any(),any());
+        if(etapa.equals("egreso")) doAnswer(i->{i.callRealMethod();throw new IllegalStateException("frontera "+etapa);}).when(egresos).guardar(any());
+        var error=assertThrows(RuntimeException.class,()->compras.registrarConItems(ALM,400,100,"Factura","F1-MULTI",LocalDate.now(clock).minusDays(2),java.util.List.of(
+                new GestionarCompraUseCase.ItemCompra(301,new BigDecimal("3"),new BigDecimal("5")),
+                new GestionarCompraUseCase.ItemCompra(300,new BigDecimal("2"),new BigDecimal("5")))));
+        assertEquals("frontera "+etapa,raiz(error).getMessage());
+        for(String tabla:new String[]{"compra_material","detalle_compra","egreso"}) assertEquals(0L,contar(tabla));
+        assertEquals(200,jdbc.queryForObject("SELECT SUM(stock_actual) FROM material",Integer.class));
+        assertEquals(10,jdbc.queryForObject("SELECT SUM(costo_unitario_ref) FROM material",Integer.class));
+    }
+    @ParameterizedTest @ValueSource(ints={1,2})
+    void falloDespuesDeEgresoPlanillaRevierteTodosLosAsientos(int posicion){
+        AtomicInteger llamadas=new AtomicInteger();
+        doAnswer(i->{Object resultado=i.callRealMethod();if(llamadas.incrementAndGet()==posicion)throw new IllegalStateException("frontera planilla");return resultado;}).when(egresos).guardar(any());
+        LocalDate fecha=LocalDate.now(clock).minusDays(2);
+        var error=assertThrows(RuntimeException.class,()->planillas.cerrar(CONT,100,fecha,fecha));
+        assertEquals("frontera planilla",raiz(error).getMessage());
+        assertEquals(0L,contar("cierre_planilla"));assertEquals(0L,contar("egreso"));
     }
 }
