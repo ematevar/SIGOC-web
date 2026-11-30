@@ -10,6 +10,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarPartidaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaMaterialPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaDependenciasPartida;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -26,11 +27,13 @@ public class GestionarPartida implements GestionarPartidaUseCase {
     private static final BigDecimal PESO_MIN = new BigDecimal("0.01");
 
     private final PartidaPort partidaPort;
+    private final ConsultaDependenciasPartida dependencias;
     private final ObraPort obraPort;
     private final PartidaMaterialPort partidaMaterialPort;
 
-    public GestionarPartida(PartidaPort partidaPort, ObraPort obraPort, PartidaMaterialPort partidaMaterialPort) {
+    public GestionarPartida(PartidaPort partidaPort, ObraPort obraPort, PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias) {
         this.partidaPort = partidaPort;
+        this.dependencias = dependencias;
         this.obraPort = obraPort;
         this.partidaMaterialPort = partidaMaterialPort;
     }
@@ -78,7 +81,7 @@ public class GestionarPartida implements GestionarPartidaUseCase {
             partida = partidaPort.findById(idPartida)
                     .filter(Partida::isActivo)
                     .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la partida."));
-            if (partidaPort.tieneMovimientos(idPartida)) {
+            if (dependencias.tieneMovimientos(idPartida)) {
                 if (!idObra.equals(partida.getIdObra())) {
                     throw new ReglaNegocioException(
                             "No puedes mover una partida con avances, consumos o producción a otra obra.");
@@ -118,7 +121,7 @@ public class GestionarPartida implements GestionarPartidaUseCase {
         partidaPort.findById(idPartida)
                 .filter(Partida::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la partida."));
-        if (partidaPort.tieneMovimientos(idPartida)) {
+        if (dependencias.tieneMovimientos(idPartida)) {
             throw new ReglaNegocioException(
                     "No se puede eliminar una partida que ya registra avances, consumos o producción.");
         }

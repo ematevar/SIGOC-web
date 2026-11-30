@@ -84,10 +84,10 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarPartidaUseCase gestionarPartidaUseCase(PartidaPort partidaPort, ObraPort obraPort,
-                                                           PartidaMaterialPort partidaMaterialPort,
+                                                           PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias,
                                                            PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarPartidaUseCase.class,
-                new GestionarPartida(partidaPort, obraPort, partidaMaterialPort), txManager);
+                new GestionarPartida(partidaPort, obraPort, partidaMaterialPort, dependencias), txManager);
     }
 
     @Bean
