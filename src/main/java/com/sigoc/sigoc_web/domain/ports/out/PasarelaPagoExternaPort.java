@@ -19,7 +19,19 @@ public interface PasarelaPagoExternaPort {
     record OrdenExterna(String idOrdenExterna, String estado, String approvalUrl) {
     }
 
+    enum Resultado { APROBADO, RECHAZADO, DESCONOCIDO }
     record ResultadoCaptura(boolean aprobado, String idCapturaExterna,
-                            BigDecimal montoCapturado, String moneda, String motivo) {
+                            BigDecimal montoCapturado, String moneda, String motivo, Resultado resultado) {
+        public ResultadoCaptura {
+            java.util.Objects.requireNonNull(resultado,"resultado");
+            if(aprobado != (resultado==Resultado.APROBADO)) throw new IllegalArgumentException("Resultado de captura inconsistente.");
+        }
+        /** Compatibilidad de proveedores/dobles que ya declaran un resultado definitivo. */
+        public ResultadoCaptura(boolean aprobado,String captura,BigDecimal monto,String moneda,String motivo){
+            this(aprobado,captura,monto,moneda,motivo,aprobado?Resultado.APROBADO:Resultado.RECHAZADO);
+        }
+        public static ResultadoCaptura desconocido(String motivo){
+            return new ResultadoCaptura(false,null,null,null,motivo,Resultado.DESCONOCIDO);
+        }
     }
 }
