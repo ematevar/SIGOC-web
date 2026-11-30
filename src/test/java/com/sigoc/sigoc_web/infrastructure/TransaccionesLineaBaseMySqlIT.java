@@ -160,4 +160,28 @@ class TransaccionesLineaBaseMySqlIT {
         assertEquals("frontera planilla",raiz(error).getMessage());
         assertEquals(0L,contar("cierre_planilla"));assertEquals(0L,contar("egreso"));
     }
+    @Test void compraMultitemConservaOrdenDeLocksYUnSoloEgreso(){
+        jdbc.update("INSERT INTO material(id_material,nombre,unidad_medida,stock_actual,stock_minimo,costo_unitario_ref,activo) VALUES(301,'Segundo','u',100,10,5,1)");
+        var compra=compras.registrarConItems(ALM,400,100,"Factura","F1-OK",LocalDate.now(clock).minusDays(2),java.util.List.of(
+                new GestionarCompraUseCase.ItemCompra(301,new BigDecimal("3"),new BigDecimal("5")),
+                new GestionarCompraUseCase.ItemCompra(300,new BigDecimal("2"),new BigDecimal("5"))));
+        assertEquals(1L,contar("compra_material"));assertEquals(2L,contar("detalle_compra"));assertEquals(1L,contar("egreso"));
+        assertEquals(compra.getIdCompra(),jdbc.queryForObject("SELECT id_compra FROM egreso",Integer.class));
+        assertEquals(0,new BigDecimal("25.00").compareTo(jdbc.queryForObject("SELECT monto FROM egreso",BigDecimal.class)));
+        assertEquals("Compra Factura F1-OK",jdbc.queryForObject("SELECT concepto FROM egreso",String.class));
+        assertEquals(102,jdbc.queryForObject("SELECT stock_actual FROM material WHERE id_material=300",Integer.class));
+        assertEquals(103,jdbc.queryForObject("SELECT stock_actual FROM material WHERE id_material=301",Integer.class));
+        var orden=inOrder(materiales,compraPort,egresos);
+        orden.verify(materiales).findByIdParaActualizar(300);orden.verify(materiales).findByIdParaActualizar(301);
+        orden.verify(compraPort).guardarCompraConDetalles(any(),any());
+        orden.verify(materiales).actualizarStock(eq(300),any(),any());orden.verify(materiales).actualizarStock(eq(301),any(),any());
+        orden.verify(egresos).guardar(any());
+    }
+    @Test void tarjetaAprobadaConservaIngresoUnicoVinculosYEstados(){
+        var pago=tarjetas.cobrarTarjetaPublica("fase0-codigo","4111111111111111","JUAN PEREZ","12/39","123");
+        assertEquals(1L,contar("pago"));assertEquals(1L,contar("ingreso"));
+        assertEquals(pago.getIdPago(),jdbc.queryForObject("SELECT id_pago FROM ingreso",Integer.class));
+        assertEquals(pago.getIdIngresoGenerado(),jdbc.queryForObject("SELECT id_ingreso FROM ingreso",Integer.class));
+        assertEquals("PAGADO",estado("comprobante"));assertEquals("PAGADA",estado("valorizacion"));
+    }
 }
