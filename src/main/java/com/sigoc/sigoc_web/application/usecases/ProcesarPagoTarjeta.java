@@ -23,6 +23,7 @@ import java.time.Clock;
  */
 public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
 
+    private final ConsultaEnlacePagable enlaces;
     private final PagoPort pagoPort;
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
@@ -36,7 +37,8 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
     public ProcesarPagoTarjeta(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
                                ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
                                PasarelaTarjetaPort pasarelaTarjetaPort, Clock clock,
-                               int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort) {
+                               int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces) {
+        this.enlaces = enlaces;
         this.pagoPort = pagoPort;
         this.obraPort = obraPort;
         this.valorizacionPort = valorizacionPort;
@@ -54,9 +56,7 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
         if (pasarelaTarjetaPort == null) {
             throw new ReglaNegocioException("Pasarela de tarjeta simulada no disponible.");
         }
-        GestionarCobranza.ContextoEnlace ctx = GestionarCobranza.validarEnlacePagable(
-                comprobantePort, valorizacionPort, obraPort, pagoPort, clock,
-                horasVigenciaEnlace, codigoPago, true);
+        ConsultaEnlacePagable.ContextoEnlace ctx = enlaces.validar(codigoPago, true);
         Comprobante comp = ctx.comprobante();
         Valorizacion val = ctx.valorizacion();
         Obra obra = ctx.obra();

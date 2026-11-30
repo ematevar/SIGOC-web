@@ -38,6 +38,7 @@ import java.util.UUID;
  */
 public class GestionarCobranza implements GestionarCobranzaUseCase {
 
+    private final ConsultaEnlacePagable enlaces;
     private final PagoPort pagoPort;
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
@@ -53,15 +54,16 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
                              ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
                              TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
-                             Clock clock, int horasVigenciaEnlace) {
+                             Clock clock, int horasVigenciaEnlace, ConsultaEnlacePagable enlaces) {
         this(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero, clientePort,
-                tipoCambioPort, pasarelaExternaPort, clock, horasVigenciaEnlace, null);
+                tipoCambioPort, pasarelaExternaPort, clock, horasVigenciaEnlace, null, enlaces);
     }
 
     public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
                              ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
                              TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
-                             Clock clock, int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort) {
+                             Clock clock, int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces) {
+        this.enlaces = enlaces;
         this.pagoPort = pagoPort;
         this.obraPort = obraPort;
         this.valorizacionPort = valorizacionPort;
@@ -160,9 +162,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
 
     @Override
     public DetalleEnlacePublico consultarEnlacePublico(String codigoPago) {
-        Comprobante comp = comprobantePort.findByCodigoPago(codigoPago == null ? "" : codigoPago.trim())
-                .filter(Comprobante::isActivo)
-                .orElseThrow(() -> new RecursoNoEncontradoException("El enlace de pago no existe o ya no está disponible."));
+        Comprobante comp = enlaces.consultar(codigoPago);
 
         Valorizacion val = valorizacionPort.findById(comp.getIdValorizacion()).orElse(null);
         Obra obra = val != null ? obraPort.findById(val.getIdObra()).orElse(null) : null;
