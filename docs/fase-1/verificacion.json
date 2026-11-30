@@ -1,0 +1,371 @@
+{
+  "base": "f5b07a8aabf4f8b566d90973d0b5b1a53003b88b",
+  "unit_verified_commits_before_documentary_commit": [
+    {
+      "commit": "5297d44abc54e61eec7a343d124b25c447fca289",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.01",
+      "title": "add: caracteriza el contrato multitem en fake y MySQL",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.01-1796070483.log",
+      "tests": 85,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "76ac68d7810bfb692664c4522718eb910e62278c",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.01",
+      "title": "change: exige guardado multitem atomico y rechaza listas vacias",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.01-1796070521.log",
+      "tests": 86,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "3d0707adea39743bb35b62f290a59b7921c50b49",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.02",
+      "title": "add: prueba retencion de los cuatro locks hasta commit en MySQL",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.02-1796070564.log",
+      "tests": 86,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "93d0539c7fa423f3048b66443ea8581e42bf9502",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.02",
+      "title": "change: exige lecturas con bloqueo y explicita los dobles",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.02-1796070599.log",
+      "tests": 86,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "cb47e784bc07f95adadf72d1b3cd6c209cab075b",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.03",
+      "title": "add: prueba transacciones nuevas y aisla el fixture sin BD",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.03-1796070643.log",
+      "tests": 86,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "ef5745d21806d497149290f1f0ef9e82aeac2d83",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.03",
+      "title": "change: exige transacciones explicitas en el pago externo",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.03-1796070678.log",
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "8dd63452bc5c50949cdfd06bd9b24f6670551a7d",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.03",
+      "title": "remove: retira el ejecutor sin transacciones de produccion",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.03-1796070707.log",
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "163a012b0edbca677ef5946d5189e3f6aa018e13",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.04",
+      "title": "add: caracteriza capturas rechazos y codigos publicos en MySQL",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.04-1796070752.log",
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "311b84d1c9ead3290be74f537000715d7693edd3",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.04",
+      "title": "remove: elimina respuestas vacias de las busquedas criticas",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.04-1796070781.log",
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "c1d0a4cf7e4bad569b47bc0963333335c28e3a49",
+      "branch": "refactor/fase1-contratos-lsp",
+      "ref": "1.01",
+      "title": "fix: verifica el rechazo multitem tras la traduccion de Spring",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.01-1796070882.log",
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "8c94459f2e3a4b034eeedf284281a5e30ceffeae",
+      "branch": "refactor/fase1-propiedad-financiera",
+      "ref": "1.05",
+      "title": "add: define el registro financiero por origen y sus contratos",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.05-1796071013.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "da297cbb38a15077ea22507651dafd78679e32df",
+      "branch": "refactor/fase1-propiedad-financiera",
+      "ref": "1.05",
+      "title": "add: exige la transaccion del origen en el cableado financiero",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.05-1796071042.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "520fd85ab202c9b039e9bed054d764c81116614c",
+      "branch": "refactor/fase1-propiedad-financiera",
+      "ref": "1.06",
+      "title": "change: delega el egreso de compra al propietario financiero",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.06-1796071073.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "56a27e1bc1ef120cdcb4cb3b32a12c3feac2b348",
+      "branch": "refactor/fase1-propiedad-financiera",
+      "ref": "1.07",
+      "title": "add: caracteriza cierre concurrente y carrera previa de asistencia",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.07-1796071124.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "6b00ad10277758d6860ba7819da78e430cede3c1",
+      "branch": "refactor/fase1-propiedad-financiera",
+      "ref": "1.07",
+      "title": "change: delega los egresos de planilla al registro financiero",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.07-1796071201.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "f93705f3e405f9e4ceef6d7cc42554179f7c3b28",
+      "branch": "refactor/fase1-propiedad-financiera",
+      "ref": "1.08",
+      "title": "add: verifica rollback tras cada frontera financiera de escritura",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.08-1796071248.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "15959e79bd0f1ea3b1e13974fff5aab32c27202d",
+      "branch": "refactor/fase1-propiedad-financiera",
+      "ref": "1.08",
+      "title": "change: registra ingresos de los tres pagos por la API financiera",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.08-1796071312.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "412b61b2c1aecf52f4aa841e1d6173d5dbd8d2e4",
+      "branch": "refactor/fase1-propiedad-financiera",
+      "ref": "1.08",
+      "title": "remove: retira imports de escritura financiera en los origenes",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.08-1796071349.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "fb891d25bddf412a6bc06145e4b077849e7be2c9",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.09",
+      "title": "add: define la guarda explicita de obra con sus siete origenes",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.09-1796071519.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "a84f6bdb619d7052f05292e58aacd7245c7e7840",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.09",
+      "title": "change: consulta dependencias de obra mediante su capacidad propia",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.09-1796071549.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "c2ecc35663c427de9ea8f19f6f12cca3e0683909",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.09",
+      "title": "remove: retira la guarda oculta y su SQL del adaptador de obra",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.09-1796071588.log",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "d040be735af0b63b2fb73f2596bc7186d6238468",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.10",
+      "title": "add: caracteriza los tres origenes y restricciones de partida",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.10-1796071627.log",
+      "tests": 91,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "38cf2c6c9b87a994ecd6fe449a9d39b89c4b97f0",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.10",
+      "title": "change: aplica la guarda explicita en baja y cambios de partida",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.10-1796071658.log",
+      "tests": 91,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "13526b995258fa13f853a1cd48809833b1dff7d9",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.10",
+      "title": "remove: retira dependencias de movimientos del puerto de partida",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.10-1796071692.log",
+      "tests": 91,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "7006243ce4ad002ebab496532612c16404e093db",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.11",
+      "title": "add: define la consulta explicita de material presupuestable",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.11-1796071723.log",
+      "tests": 91,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "0eb8f0f10f5650d53e845382419898dbafcc7118",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.11",
+      "title": "change: valida material presupuestable mediante consulta propia",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.11-1796071762.log",
+      "tests": 91,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "d52e12d173d991030cf69146f6feaf9e4ff0c6b3",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.11",
+      "title": "remove: limita PartidaMaterialPort a sus asignaciones propias",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.11-1796071802.log",
+      "tests": 91,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "70b17faa015c3b485f04c2013185bda05a07b21c",
+      "branch": "refactor/fase1-guardas-sql",
+      "ref": "1.11",
+      "title": "add: verifica regresion financiera tras extraer las guardas",
+      "log": "C:\\Users\\emate\\Documents\\Codex\\2026-11-30\\an\\work\\f1-1.11-1796071854.log",
+      "tests": 91,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "focal_runs": [
+    {
+      "scope": "LSP y concurrencia MySQL",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "Escritura financiera, transacciones y caracterizacion P14",
+      "tests": 34,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "Guardas y regresion financiera final",
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "final_gate": "Despues del commit documental: mvnw.cmd clean verify y python scripts/fase1-gates.py. Conteos reales en XML de target y respuesta final.",
+  "sql_inventory": [
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/integration/read/ConsultaDependenciasObraSqlAdapter.java",
+      "tables": [
+        "partida",
+        "asistencia",
+        "ingreso",
+        "egreso",
+        "cierre_planilla",
+        "valorizacion",
+        "pago"
+      ],
+      "writes": false,
+      "sha256": "728731195298a20cf8eeea07a2919af440d7e3534437382acdef990b0290085d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/integration/read/ConsultaDependenciasPartidaSqlAdapter.java",
+      "tables": [
+        "avance_partida",
+        "consumo_material",
+        "produccion_empleado"
+      ],
+      "writes": false,
+      "sha256": "67c72adaff371e56a685ad140de4673bf7579f5eb4816ed924947b3b69f5e3d2"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/integration/read/ConsultaMaterialPresupuestableSqlAdapter.java",
+      "tables": [
+        "material"
+      ],
+      "writes": false,
+      "sha256": "be09efe16ca1b7ccb17eaebb59fd2c19631f230fff646edb3769594bf26f71c4"
+    }
+  ]
+}
