@@ -25,6 +25,7 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
 
     private final ConsultaEnlacePagable enlaces;
     private final IntentosPago intentos;
+    private final ConsolidacionPago consolidacion;
     private final PagoPort pagoPort;
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
@@ -38,7 +39,8 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
     public ProcesarPagoTarjeta(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
                                ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
                                PasarelaTarjetaPort pasarelaTarjetaPort, Clock clock,
-                               int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
+                               int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+        this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;
         this.pagoPort = pagoPort;
@@ -75,9 +77,7 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
                     this.intentos.mensajeTrasRechazo(comp, res.motivo()));
         }
 
-        Pago aprobado = GestionarCobranza.persistirPagoAprobado(
-                pagoPort, registroFinanciero, comprobantePort, valorizacionPort, clock,
-                obra, val, comp, comp.getTotal(), "TARJETA_SIMULADA", res.codigoOperacion(),
+        Pago aprobado = consolidacion.consolidar(obra, val, comp, comp.getTotal(), "TARJETA_SIMULADA", res.codigoOperacion(),
                 "PASARELA_SIMULADA", null, null, comp.getTotal(), "PEN", null,
                 res.marcaTarjeta(), res.ultimos4(),
                 "Cobro tarjeta " + res.marcaTarjeta() + " *" + res.ultimos4() + " - " + comp.getSerieNumero());

@@ -86,11 +86,11 @@ class FacturacionPagosTest {
         PasarelaExternaFake externaPort = new PasarelaExternaFake(compPort);
         PasarelaTarjetaFake tarjetaPort = new PasarelaTarjetaFake();
         GestionarCobranza cobranza = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
-                new ClientesFake(), tcPort, externaPort, FIJO, 72, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, FIJO, 72, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72));
+                new ClientesFake(), tcPort, externaPort, FIJO, 72, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, FIJO, 72, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
         ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
-                tcPort, externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), FIJO, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, FIJO, 72, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72));
+                tcPort, externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), FIJO, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, FIJO, 72, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
         ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
-                tarjetaPort, FIJO, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, FIJO, 72, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72));
+                tarjetaPort, FIJO, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, FIJO, 72, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
 
         assertThrows(AccesoDenegadoException.class, () ->
                 regVal.registrar(ALMACENERO, 1, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), null));
@@ -170,11 +170,11 @@ class FacturacionPagosTest {
         GestionarValorizacion regVal = new GestionarValorizacion(valPort, obraPort, partidaPort, avancePort, reloj);
         GestionarComprobante emComp = new GestionarComprobante(compPort, valPort, obraPort, new ClientesFake(), new ComprobantePdfAdapter(), reloj, 72);
         ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
-                new TipoCambioFake(), externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), reloj, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, reloj, 72, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72));
+                new TipoCambioFake(), externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), reloj, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, reloj, 72, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, reloj));
         ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
-                tarjetaPort, reloj, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, reloj, 72, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72));
+                tarjetaPort, reloj, 72, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, reloj, 72, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, reloj));
         GestionarCobranza consulta = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
-                new ClientesFake(), new TipoCambioFake(), externaPort, reloj, 72, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, reloj, 72, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72));
+                new ClientesFake(), new TipoCambioFake(), externaPort, reloj, 72, new ConsultaEnlacePagable(compPort, valPort, obraPort, pagoPort, reloj, 72, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, reloj));
 
         Valorizacion val = regVal.registrar(RESIDENTE, 1, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), null);
         Comprobante comp = emComp.emitir(CONTADOR, val.getIdValorizacion(), null, null);

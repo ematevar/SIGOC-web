@@ -35,6 +35,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
 
     private final ConsultaEnlacePagable enlaces;
     private final IntentosPago intentos;
+    private final ConsolidacionPago consolidacion;
     private final PagoPort pagoPort;
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
@@ -51,7 +52,8 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
                                ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
                                TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
                                TransaccionPort transaccionPort, Clock clock, int horasVigenciaEnlace,
-                               AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
+                               AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+        this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;
         this.pagoPort = pagoPort;
@@ -164,9 +166,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
             }
 
             String codigoOp = "EXT-" + cap.idCapturaExterna();
-            Pago aprobado = GestionarCobranza.persistirPagoAprobado(
-                    pagoPort, registroFinanciero, comprobantePort, valorizacionPort, clock,
-                    obra, val, comp, reserva.totalPen(), proveedor, codigoOp,
+            Pago aprobado = consolidacion.consolidar(obra, val, comp, reserva.totalPen(), proveedor, codigoOp,
                     proveedor, idOrdenExterna, cap.idCapturaExterna(),
                     cap.montoCapturado(), "USD", reserva.tipoCambio(), null, null,
                     "Cobro externo " + reserva.serieNumero() + " (" + cap.idCapturaExterna() + ")");
