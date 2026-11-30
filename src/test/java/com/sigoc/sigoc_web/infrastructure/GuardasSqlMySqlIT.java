@@ -54,4 +54,18 @@ class GuardasSqlMySqlIT {
         assertFalse(obras.tieneMovimientos(100));
         jdbc.update("UPDATE "+tabla+" SET activo=1");assertTrue(obras.tieneMovimientos(100));
     }
+    @Autowired ConsultaDependenciasPartida partidas;
+    @ParameterizedTest @ValueSource(strings={"avance_partida","consumo_material","produccion_empleado"})
+    void partidaReconoceCadaOrigenYExcluyeInactivos(String tabla){
+        partida();assertFalse(partidas.tieneMovimientos(200));
+        switch(tabla){
+            case "avance_partida" -> jdbc.update("INSERT INTO avance_partida(id_partida,fecha_reporte,porcentaje_avance,id_usuario,activo) VALUES(200,CURRENT_DATE,10,1,1)");
+            case "consumo_material" -> jdbc.update("INSERT INTO consumo_material(id_partida,id_material,fecha_consumo,cantidad,id_usuario,activo) VALUES(200,300,CURRENT_DATE,10,1,1)");
+            case "produccion_empleado" -> jdbc.update("INSERT INTO produccion_empleado(id_empleado,id_partida,fecha,cantidad_producida,activo) VALUES(500,200,CURRENT_DATE,10,1)");
+            default -> throw new AssertionError(tabla);
+        }
+        assertTrue(partidas.tieneMovimientos(200));assertFalse(partidas.tieneMovimientos(999));
+        jdbc.update("UPDATE "+tabla+" SET activo=0");assertFalse(partidas.tieneMovimientos(200));
+        jdbc.update("UPDATE "+tabla+" SET activo=1");assertTrue(partidas.tieneMovimientos(200));
+    }
 }
