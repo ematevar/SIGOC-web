@@ -122,4 +122,19 @@ class CapturaInterrumpidaLineaBaseMySqlIT {
 
     private String estado() { return jdbc.queryForObject("SELECT estado FROM comprobante WHERE id_comprobante=800",String.class); }
     private static final class InterrupcionSimulada extends Error {}
+    @Test void capturaAprobadaConsolidaUnIngresoYElReplayNoRecaptura(){
+        when(pasarela.capturarOrden("orden-f1")).thenAnswer(i->{
+            assertFalse(TransactionSynchronizationManager.isActualTransactionActive());
+            assertEquals("PENDIENTE_CAPTURA",estado());
+            return new PasarelaPagoExternaPort.ResultadoCaptura(true,"captura-f1",new BigDecimal("31.47"),"USD","COMPLETED");
+        });
+        var pago=externo.capturarPublico("fase0-codigo","orden-f1");
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM pago",Integer.class));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM ingreso",Integer.class));
+        assertEquals(pago.getIdPago(),jdbc.queryForObject("SELECT id_pago FROM ingreso",Integer.class));
+        assertEquals(pago.getIdIngresoGenerado(),jdbc.queryForObject("SELECT id_ingreso FROM ingreso",Integer.class));
+        assertEquals("PAGADO",estado());
+        assertThrows(ReglaNegocioException.class,()->externo.capturarPublico("fase0-codigo","orden-f1"));
+        verify(pasarela,times(1)).capturarOrden("orden-f1");
+    }
 }
