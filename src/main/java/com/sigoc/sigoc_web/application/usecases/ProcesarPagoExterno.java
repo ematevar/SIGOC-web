@@ -19,6 +19,7 @@ import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
 import com.sigoc.sigoc_web.domain.ports.out.TransaccionPort;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 
+import com.sigoc.sigoc_web.domain.services.CotizacionCobro;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -86,8 +87,8 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
             throw new ReglaNegocioException("Pasarela externa de pagos no disponible.");
         }
         ConsultaEnlacePagable.ContextoEnlace ctx = enlaces.validar(codigoPago, false);
-        BigDecimal tc = GestionarCobranza.obtenerTipoCambioUsdPen(tipoCambioPort);
-        BigDecimal montoUsd = ctx.comprobante().getTotal().divide(tc, 2, RoundingMode.HALF_UP);
+        BigDecimal tc = CotizacionCobro.valor(tipoCambioPort);
+        BigDecimal montoUsd = CotizacionCobro.aUsd(ctx.comprobante().getTotal(), tc);
         PasarelaPagoExternaPort.OrdenExterna orden = pasarelaExternaPort.crearOrden(
                 montoUsd, "USD", ctx.comprobante().getSerieNumero(),
                 "SIGOC " + ctx.comprobante().getSerieNumero() + " - " + ctx.obra().getNombre(),
@@ -109,8 +110,8 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
             Comprobante comp = ctx.comprobante();
             comp.setEstado(ESTADO_PENDIENTE_CAPTURA);
             comprobantePort.guardar(comp);
-            BigDecimal tc = GestionarCobranza.obtenerTipoCambioUsdPen(tipoCambioPort);
-            BigDecimal montoUsdEsperado = comp.getTotal().divide(tc, 2, RoundingMode.HALF_UP);
+            BigDecimal tc = CotizacionCobro.valor(tipoCambioPort);
+            BigDecimal montoUsdEsperado = CotizacionCobro.aUsd(comp.getTotal(), tc);
             return new ReservaCaptura(
                     comp.getIdComprobante(),
                     ctx.valorizacion().getIdValorizacion(),
