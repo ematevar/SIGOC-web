@@ -88,7 +88,7 @@ class FacturacionPagosTest {
         GestionarCobranza cobranza = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, ingresoPort,
                 new ClientesFake(), tcPort, externaPort, FIJO, 72);
         ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, ingresoPort,
-                tcPort, externaPort, TransaccionPort.directo(), FIJO, 72, null);
+                tcPort, externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), FIJO, 72, null);
         ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, ingresoPort,
                 tarjetaPort, FIJO, 72, null);
 
@@ -170,7 +170,7 @@ class FacturacionPagosTest {
         GestionarValorizacion regVal = new GestionarValorizacion(valPort, obraPort, partidaPort, avancePort, reloj);
         GestionarComprobante emComp = new GestionarComprobante(compPort, valPort, obraPort, new ClientesFake(), new ComprobantePdfAdapter(), reloj, 72);
         ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, ingresoPort,
-                new TipoCambioFake(), externaPort, TransaccionPort.directo(), reloj, 72, null);
+                new TipoCambioFake(), externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), reloj, 72, null);
         ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, ingresoPort,
                 tarjetaPort, reloj, 72, null);
         GestionarCobranza consulta = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, ingresoPort,
