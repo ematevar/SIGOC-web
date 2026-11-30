@@ -91,7 +91,6 @@ class AvancesTest {
         @Override public List<Obra> findAllActivas() { return List.of(); }
         @Override public Optional<Obra> findById(Integer idObra) { return Optional.ofNullable(datos.get(idObra)); }
         @Override public Obra guardar(Obra obra) { return obra; }
-        @Override public boolean tieneMovimientos(Integer idObra) { return false; }
         @Override public void desactivar(Integer idObra) {}
         @Override public void cerrar(Integer idObra) {}
     }

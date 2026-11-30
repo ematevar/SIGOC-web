@@ -239,7 +239,6 @@ class FacturacionPagosTest {
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer i) { return Objects.equals(i, id) ? Optional.of(obra) : Optional.empty(); }
             @Override public Obra guardar(Obra o) { return o; }
-            @Override public boolean tieneMovimientos(Integer idObra) { return false; }
             @Override public void cerrar(Integer idObra) {}
             @Override public void desactivar(Integer idObra) {}
         };

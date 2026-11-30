@@ -5,7 +5,6 @@ import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.infrastructure.entities.ObraEntity;
 import com.sigoc.sigoc_web.infrastructure.repositories.ObraJpaRepository;
-import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +16,9 @@ import java.util.Optional;
 public class ObraJpaAdapter implements ObraPort {
 
     private final ObraJpaRepository repository;
-    private final EntityManager em;
 
-    public ObraJpaAdapter(ObraJpaRepository repository, EntityManager em) {
+    public ObraJpaAdapter(ObraJpaRepository repository) {
         this.repository = repository;
-        this.em = em;
     }
 
     @Override
@@ -61,27 +58,6 @@ public class ObraJpaAdapter implements ObraPort {
         return toModel(repository.saveAndFlush(e));
     }
 
-    private static final String SQL_TIENE_MOVIMIENTOS = """
-            SELECT 1 FROM (
-                SELECT id_obra FROM partida WHERE activo = 1
-                UNION ALL SELECT id_obra FROM asistencia WHERE activo = 1
-                UNION ALL SELECT id_obra FROM ingreso WHERE activo = 1
-                UNION ALL SELECT id_obra FROM egreso WHERE activo = 1
-                UNION ALL SELECT id_obra FROM cierre_planilla WHERE activo = 1
-                UNION ALL SELECT id_obra FROM valorizacion WHERE activo = 1
-                UNION ALL SELECT id_obra FROM pago WHERE activo = 1
-            ) t WHERE t.id_obra = :idObra
-            """;
-
-    @Override
-    @Transactional(readOnly = true)
-    public boolean tieneMovimientos(Integer idObra) {
-        return !em.createNativeQuery(SQL_TIENE_MOVIMIENTOS)
-                .setParameter("idObra", idObra)
-                .setMaxResults(1)
-                .getResultList()
-                .isEmpty();
-    }
 
     @Override
     @Transactional

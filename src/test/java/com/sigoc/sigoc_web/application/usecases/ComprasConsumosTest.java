@@ -217,7 +217,6 @@ class ComprasConsumosTest {
         @Override public List<Obra> findAllActivas() { return List.of(); }
         @Override public Optional<Obra> findById(Integer id) { return Optional.ofNullable(datos.get(id)); }
         @Override public Obra guardar(Obra o) { return o; }
-        @Override public boolean tieneMovimientos(Integer id) { return false; }
         @Override public void desactivar(Integer id) {}
         @Override public void cerrar(Integer id) {}
     }

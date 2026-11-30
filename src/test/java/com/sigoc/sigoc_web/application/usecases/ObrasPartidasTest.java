@@ -170,7 +170,7 @@ class ObrasPartidasTest {
             datos.put(obra.getIdObra(), obra);
             return obra;
         }
-        @Override public boolean tieneMovimientos(Integer idObra) { return conMovimientos.contains(idObra); }
+        public boolean tieneMovimientos(Integer idObra) { return conMovimientos.contains(idObra); }
         @Override public void desactivar(Integer idObra) { datos.get(idObra).setActivo(false); }
         @Override public void cerrar(Integer idObra) { datos.get(idObra).setEstado("Finalizada"); }
     }
