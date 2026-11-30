@@ -220,48 +220,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
 
     // ---------- Utilidades de dominio compartidas con CU-20 y CU-24 ----------
 
-    record ContextoEnlace(Comprobante comprobante, Valorizacion valorizacion, Obra obra) {
-    }
 
-    static ContextoEnlace validarEnlacePagable(ComprobantePort comprobantePort, ValorizacionPort valorizacionPort,
-                                               ObraPort obraPort, PagoPort pagoPort, Clock clock,
-                                               int horasVigenciaEnlace, String codigoPago, boolean bloquear) {
-        if (codigoPago == null || codigoPago.isBlank()) {
-            throw new RecursoNoEncontradoException("Enlace de pago inválido.");
-        }
-        Comprobante comp = comprobantePort.findByCodigoPago(codigoPago.trim())
-                .filter(Comprobante::isActivo)
-                .orElseThrow(() -> new RecursoNoEncontradoException("El enlace de pago no existe o fue anulado."));
-        if (bloquear) {
-            comp = comprobantePort.findByIdParaActualizar(comp.getIdComprobante()).orElse(comp);
-        }
-        if (!comp.esPagable()) {
-            throw new ReglaNegocioException("Este comprobante ya fue pagado o se encuentra en proceso de cobro.");
-        }
-        LocalDateTime ahora = LocalDateTime.now(clock);
-        if (!comp.esEnlaceVigente(ahora)) {
-            throw new ReglaNegocioException("El enlace de pago ha expirado (vigencia 72h). Solicita su renovación al contador.");
-        }
-        ControlIntentosPago.Estado intentos = estadoIntentos(pagoPort, comp, horasVigenciaEnlace, ahora);
-        if (intentos.bloqueado()) {
-            throw new ReglaNegocioException("Superaste el límite de " + ControlIntentosPago.MAX_INTENTOS_RECHAZADOS
-                    + " intentos de pago. Por seguridad el enlace está bloqueado. Vuelve a intentar en "
-                    + intentos.minutosRestantes(ahora) + " minuto(s) o comunícate con la empresa.");
-        }
-        Valorizacion val = (bloquear
-                ? valorizacionPort.findByIdParaActualizar(comp.getIdValorizacion())
-                : valorizacionPort.findById(comp.getIdValorizacion()))
-                .filter(Valorizacion::isActivo)
-                .orElseThrow(() -> new RecursoNoEncontradoException("La valorización asociada no existe."));
-        if (val.estaPagada()) {
-            throw new ReglaNegocioException("La valorización ya fue pagada.");
-        }
-        Obra obra = obraPort.findById(val.getIdObra()).orElse(null);
-        if (obra == null || !obra.isOperable()) {
-            throw new ReglaNegocioException("La obra asociada se encuentra cerrada.");
-        }
-        return new ContextoEnlace(comp, val, obra);
-    }
 
     static ControlIntentosPago.Estado estadoIntentos(PagoPort pagoPort, Comprobante comp,
                                                      int horasVigenciaEnlace, LocalDateTime ahora) {
