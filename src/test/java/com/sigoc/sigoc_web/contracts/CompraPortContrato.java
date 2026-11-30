@@ -26,9 +26,15 @@ public interface CompraPortContrato {
         assertEquals(2,numeroDetalles());
     }
     @Test default void listaVaciaONulaNoEscribeCabecera() {
-        assertThrows(IllegalArgumentException.class,()->compras().guardarCompraConDetalles(cabecera(),List.of()));
-        assertThrows(IllegalArgumentException.class,()->compras().guardarCompraConDetalles(cabecera(),null));
+        verificarRechazo(List.of());
+        verificarRechazo(null);
         assertTrue(compras().findAllActivas().isEmpty());
         assertEquals(0,numeroDetalles());
+    }
+    private void verificarRechazo(List<DetalleCompra> detalles){
+        Throwable causa=assertThrows(RuntimeException.class,()->compras().guardarCompraConDetalles(cabecera(),detalles));
+        while(causa.getCause()!=null) causa=causa.getCause();
+        assertInstanceOf(IllegalArgumentException.class,causa);
+        assertEquals("Se requiere al menos un detalle de compra.",causa.getMessage());
     }
 }
