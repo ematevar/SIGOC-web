@@ -147,6 +147,9 @@ class ConcurrenciaStockYPagosTest {
         AtomicInteger llamadasPasarela = new AtomicInteger();
 
         TransaccionPort txPort = new TransaccionPort() {
+    // Doble unitario; no acredita suspension de una TX de BD.
+    @Override public <T> T ejecutarSinTransaccion(java.util.function.Supplier<T> accion){return accion.get();}
+
             @Override
             public <T> T ejecutarNueva(java.util.function.Supplier<T> accion) {
                 txLock.lock();
