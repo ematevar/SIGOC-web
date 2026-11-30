@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * de las 5 consultas SQL de {@link ReporteQueryPort} ({@code ReporteJdbcAdapter})
  * y la exportación PDF/XLSX de {@link ExportadorReportePort}.
  */
+@org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest
 @Testcontainers(disabledWithoutDocker = true)
 class RendimientoReportesMySqlIT {

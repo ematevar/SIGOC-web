@@ -34,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Se ejecuta automáticamente en {@code ./mvnw verify} (Failsafe / CI GitHub Actions) y se
  * omite de forma segura si Docker no está disponible en la estación local.
  */
+@org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest
 @Testcontainers(disabledWithoutDocker = true)
 class ConcurrenciaMySqlInnoDbIT {
