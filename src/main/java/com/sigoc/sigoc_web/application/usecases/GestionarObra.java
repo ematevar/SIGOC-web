@@ -10,6 +10,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarObraUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaDependenciasObra;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -28,17 +29,19 @@ public class GestionarObra implements GestionarObraUseCase {
             "Planificada", "En Ejecución", "Suspendida", "Finalizada");
 
     private final ObraPort obraPort;
+    private final ConsultaDependenciasObra dependencias;
     private final ClientePort clientePort;
     private final AuditoriaEventoPort auditoriaPort;
     private final Clock clock;
 
-    public GestionarObra(ObraPort obraPort, ClientePort clientePort) {
-        this(obraPort, clientePort, null, Clock.systemDefaultZone());
+    public GestionarObra(ObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias) {
+        this(obraPort, clientePort, dependencias, null, Clock.systemDefaultZone());
     }
 
-    public GestionarObra(ObraPort obraPort, ClientePort clientePort,
+    public GestionarObra(ObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias,
                          AuditoriaEventoPort auditoriaPort, Clock clock) {
         this.obraPort = obraPort;
+        this.dependencias = dependencias;
         this.clientePort = clientePort;
         this.auditoriaPort = auditoriaPort;
         this.clock = clock != null ? clock : Clock.systemDefaultZone();
@@ -134,7 +137,7 @@ public class GestionarObra implements GestionarObraUseCase {
         obraPort.findById(idObra)
                 .filter(Obra::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la obra."));
-        if (obraPort.tieneMovimientos(idObra)) {
+        if (dependencias.tieneMovimientos(idObra)) {
             throw new ReglaNegocioException(
                     "No se puede eliminar una obra que tiene partidas o movimientos registrados (RF-03). Utilice la opción de cerrar/finalizar obra.");
         }

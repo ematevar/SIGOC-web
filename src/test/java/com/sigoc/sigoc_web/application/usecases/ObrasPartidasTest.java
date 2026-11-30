@@ -33,7 +33,7 @@ class ObrasPartidasTest {
         obraPort = new ObrasEnMemoria();
         partidaPort = new PartidasEnMemoria();
         pmPort = new PartidaMaterialEnMemoria();
-        gestionarObra = new GestionarObra(obraPort, null);
+        gestionarObra = new GestionarObra(obraPort, null, obraPort::tieneMovimientos);
         gestionarPartida = new GestionarPartida(partidaPort, obraPort, pmPort);
     }
 
