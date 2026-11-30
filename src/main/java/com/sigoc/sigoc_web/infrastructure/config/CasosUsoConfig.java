@@ -22,6 +22,21 @@ import java.time.ZoneId;
 public class CasosUsoConfig {
 
     @Bean
+    public AplicarResultadoCaptura aplicarResultadoCaptura(TentativaCapturaPort tentativas,PagoPort pagos,
+            ComprobantePort comprobantes,ValorizacionPort valorizaciones,ObraPort obras,
+            ConsultaIntegridadPagoPort integridad,ConsolidacionPago consolidacion,IntentosPago intentos,
+            AuditoriaEventoPort auditoria,Clock clock){
+        return new AplicarResultadoCaptura(tentativas,pagos,comprobantes,valorizaciones,obras,integridad,consolidacion,intentos,auditoria,clock);
+    }
+
+    @Bean
+    public org.springframework.boot.ApplicationRunner verificarModoCaptura(TentativaCapturaPort tentativas,
+            @Value("${sigoc.pago.modo-captura:LEGACY}") String modo){
+        var seleccionado=CapturaExternaConmutada.Modo.valueOf(modo.trim().toUpperCase(java.util.Locale.ROOT));
+        return argumentos->{if(seleccionado==CapturaExternaConmutada.Modo.DURABLE)tentativas.verificarEsquema();};
+    }
+
+    @Bean
     public ConsolidacionPago consolidacionPago(PagoPort pagos,RegistroFinancieroPorOrigen registro,
             ComprobantePort comprobantes,ValorizacionPort valorizaciones,Clock clock){
         return new ConsolidacionPago(pagos,registro,comprobantes,valorizaciones,clock);
@@ -255,10 +270,15 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public ProcesarPagoExternoUseCase procesarPagoExternoUseCase(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public ProcesarPagoExternoUseCase procesarPagoExternoUseCase(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion, TentativaCapturaPort tentativas, AplicarResultadoCaptura aplicador,
+            @Value("${sigoc.pago.modo-captura:LEGACY}") String modoCaptura) {
         // Sin TransaccionalProxy envolvente: gestiona sus dos transacciones cortas vía TransaccionPort
         // para ejecutar la llamada HTTP externa fuera de PESSIMISTIC_WRITE.
-        return new ProcesarPagoExterno(pagoPort, obraPort, valorizacionPort, comprobantePort, tipoCambioPort, pasarelaExternaPort, transaccionPort, clock, auditoriaPort, enlaces, intentos, consolidacion);
+        var legacy = new ProcesarPagoExterno(pagoPort, obraPort, valorizacionPort, comprobantePort, tipoCambioPort, pasarelaExternaPort, transaccionPort, clock, auditoriaPort, enlaces, intentos, consolidacion);
+        var durable=new CapturaExternaDurable(enlaces,comprobantePort,tipoCambioPort,pasarelaExternaPort,
+                tentativas,transaccionPort,aplicador,intentos,clock);
+        return new CapturaExternaConmutada(CapturaExternaConmutada.Modo.valueOf(modoCaptura.trim().toUpperCase(java.util.Locale.ROOT)),
+                legacy,durable,tentativas,pasarelaExternaPort);
     }
 
     @Bean
