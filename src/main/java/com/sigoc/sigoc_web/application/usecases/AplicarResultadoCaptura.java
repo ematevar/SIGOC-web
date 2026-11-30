@@ -30,8 +30,8 @@ public final class AplicarResultadoCaptura {
         this.consolidacion=Objects.requireNonNull(consolidacion);this.intentos=Objects.requireNonNull(intentos);
         this.auditoria=Objects.requireNonNull(auditoria);this.clock=Objects.requireNonNull(clock);
     }
-    private Contexto cargar(String id){
-        var base=tentativas.findById(id).orElseThrow(()->new ReglaNegocioException("La tentativa no existe; no se puede inventar su correlacion."));
+    private Contexto cargar(TentativaCaptura base){
+        String id=base.id();
         var c=comprobantes.findByIdParaActualizar(base.idComprobante()).orElseThrow(()->discrepancia("Comprobante ausente."));
         var v=valorizaciones.findByIdParaActualizar(base.idValorizacion()).orElseThrow(()->discrepancia("Valorizacion ausente."));
         var t=tentativas.findByIdParaActualizar(id).orElseThrow(()->discrepancia("Tentativa ausente."));
@@ -42,16 +42,16 @@ public final class AplicarResultadoCaptura {
                 || !c.isActivo() || !v.isActivo()) throw discrepancia("Identidad o snapshot del comprobante alterados.");
         return new Contexto(t,c,v,o);
     }
-    public TentativaCaptura comprobarAntesDeResolver(String id){
-        var x=cargar(id);var t=x.tentativa();
+    public TentativaCaptura comprobarAntesDeResolver(TentativaCaptura referencia){
+        var x=cargar(referencia);var t=x.tentativa();
         if(t.estado().terminal()){validarFinal(x);return t;}
         exigirPendiente(x);
         if(t.idPago()!=null || (t.idCapturaExterna()!=null && pagos.findByIdCapturaExterna(t.idCapturaExterna()).isPresent()))
             throw discrepancia("Existe un pago previo sin finalizacion 1:1 de la tentativa.");
         return t;
     }
-    public TentativaCaptura observar(String id,ResultadoCaptura resultado,UsuarioSesion actor,String evidencia,String huella){
-        var x=cargar(id);var t=x.tentativa();
+    public TentativaCaptura observar(TentativaCaptura referencia,ResultadoCaptura resultado,UsuarioSesion actor,String evidencia,String huella){
+        var x=cargar(referencia);var t=x.tentativa();
         var r=resultado==null?ResultadoCaptura.desconocido("Respuesta ausente."):resultado;
         if(t.estado().terminal()){
             validarFinal(x);if(r.resultado()!=Resultado.DESCONOCIDO)exigirMismoResultado(t,r);return t;
@@ -82,8 +82,8 @@ public final class AplicarResultadoCaptura {
                 nuevo==Estado.DESCONOCIDA?"REVISION":"EXITO",motivo);
         return observada;
     }
-    public Aplicacion aplicar(String id,UsuarioSesion actor){
-        var x=cargar(id);var t=x.tentativa();
+    public Aplicacion aplicar(TentativaCaptura referencia,UsuarioSesion actor){
+        var x=cargar(referencia);var t=x.tentativa();
         if(t.estado().terminal()){
             var pago=validarFinal(x);auditar(t,actor,"CAPTURA_REPLAY_VERIFICADO","EXITO","Relacion 1:1 verificada; sin nueva captura ni asiento.");
             return new Aplicacion(t,pago);

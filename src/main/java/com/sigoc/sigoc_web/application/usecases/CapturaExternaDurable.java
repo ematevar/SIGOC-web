@@ -61,9 +61,9 @@ public final class CapturaExternaDurable implements ProcesarPagoExternoUseCase {
                 try {resultado=transacciones.ejecutarSinTransaccion(()->pasarela.capturarOrden(idOrden));}
                 catch(RuntimeException ex){resultado=ResultadoCaptura.desconocido("Fallo tecnico sin resultado confirmado; mantener reserva.");}
                 ResultadoCaptura observado=resultado;
-                transacciones.ejecutarNueva(()->aplicador.observar(id,observado,null,null,null));
+                transacciones.ejecutarNueva(()->aplicador.observar(reserva.tentativa(),observado,null,null,null));
             }
-            var aplicacion=transacciones.ejecutarNueva(()->aplicador.aplicar(id,null));
+            var aplicacion=transacciones.ejecutarNueva(()->aplicador.aplicar(reserva.tentativa(),null));
             if(aplicacion.tentativa().estado()==TentativaCaptura.Estado.CONSOLIDADA)return aplicacion.pago();
             if(aplicacion.tentativa().estado()==TentativaCaptura.Estado.RECHAZADA){
                 var comp=comprobantes.findById(aplicacion.tentativa().idComprobante()).orElseThrow();
