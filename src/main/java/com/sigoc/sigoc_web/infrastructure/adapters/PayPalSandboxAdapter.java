@@ -100,50 +100,48 @@ public class PayPalSandboxAdapter implements PasarelaPagoExternaPort {
         if (idOrdenExterna == null || idOrdenExterna.isBlank()) {
             throw new ReglaNegocioException("Falta el identificador de orden de la pasarela externa.");
         }
-        String token = obtenerTokenOAuth();
         try {
-            Map<String, Object> resp = restClient.post()
-                    .uri("/v2/checkout/orders/{id}/capture", idOrdenExterna.trim())
-                    .header("Authorization", "Bearer " + token)
+            String token=obtenerTokenOAuth();
+            Map<String,Object> respuesta=restClient.post()
+                    .uri("/v2/checkout/orders/{id}/capture",idOrdenExterna.trim())
+                    .header("Authorization","Bearer "+token)
+                    .header("PayPal-Request-Id",java.util.UUID.nameUUIDFromBytes(("sigoc-capture:"+idOrdenExterna.trim()).getBytes(StandardCharsets.UTF_8)).toString())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of())
-                    .retrieve()
-                    .body(Map.class);
-            if (resp == null) {
-                return new ResultadoCaptura(false, null, null, null, "Respuesta vacía de la pasarela externa.");
-            }
-            String status = String.valueOf(resp.getOrDefault("status", ""));
-            boolean ok = "COMPLETED".equalsIgnoreCase(status);
-            String idCaptura = idOrdenExterna.trim();
-            BigDecimal monto = null;
-            String moneda = "USD";
-
-            Object puObj = resp.get("purchase_units");
-            if (puObj instanceof List<?> pus && !pus.isEmpty() && pus.get(0) instanceof Map<?, ?> pu) {
-                Object payObj = pu.get("payments");
-                if (payObj instanceof Map<?, ?> payments && payments.get("captures") instanceof List<?> caps && !caps.isEmpty()) {
-                    Object cap0 = caps.get(0);
-                    if (cap0 instanceof Map<?, ?> cap) {
-                        if (cap.get("id") != null) {
-                            idCaptura = cap.get("id").toString();
-                        }
-                        if (cap.get("amount") instanceof Map<?, ?> amount) {
-                            if (amount.get("value") != null) {
-                                monto = new BigDecimal(amount.get("value").toString());
-                            }
-                            if (amount.get("currency_code") != null) {
-                                moneda = amount.get("currency_code").toString();
-                            }
-                        }
-                    }
-                }
-            }
-            return new ResultadoCaptura(ok, idCaptura, monto, moneda,
-                    ok ? "COMPLETED" : "Estado pasarela externa: " + status);
-        } catch (RestClientException ex) {
-            return new ResultadoCaptura(false, null, null, null,
-                    "Error al capturar orden externa: " + ex.getMessage());
+                    .body(Map.of()).retrieve().body(Map.class);
+            return interpretarCaptura(idOrdenExterna.trim(),respuesta);
+        } catch (RestClientException | ReglaNegocioException ex) {
+            return ResultadoCaptura.desconocido("No se pudo confirmar el resultado de captura; requiere revisión.");
         }
+    }
+
+    /** La evidencia definitiva procede de captures.status, no solo del estado de la orden.
+     * https://developer.paypal.com/api/payments/v2/definitions/capture_status/
+     */
+    static ResultadoCaptura interpretarCaptura(String orden,Map<String,Object> respuesta){
+        try {
+            if(respuesta==null || !orden.equals(respuesta.get("id"))) return desconocida();
+            if(!(respuesta.get("purchase_units") instanceof List<?> unidades) || unidades.size()!=1
+                    || !(unidades.getFirst() instanceof Map<?,?> unidad)
+                    || !(unidad.get("payments") instanceof Map<?,?> pagos)
+                    || !(pagos.get("captures") instanceof List<?> capturas) || capturas.size()!=1
+                    || !(capturas.getFirst() instanceof Map<?,?> captura)) return desconocida();
+            String estado=String.valueOf(captura.get("status"));
+            String id=captura.get("id") instanceof String valor && !valor.isBlank() && valor.length()<=80?valor:null;
+            BigDecimal monto=null;String moneda=null;
+            if(captura.get("amount") instanceof Map<?,?> importe){
+                if(importe.get("value")!=null)monto=new BigDecimal(importe.get("value").toString());
+                if(importe.get("currency_code") instanceof String codigo)moneda=codigo;
+            }
+            if("DECLINED".equals(estado) || "FAILED".equals(estado))
+                return new ResultadoCaptura(false,id,monto,moneda,"Estado pasarela externa: "+estado,Resultado.RECHAZADO);
+            if(!"COMPLETED".equals(estado) || !"COMPLETED".equals(respuesta.get("status"))
+                    || id==null || monto==null || monto.signum()<=0 || moneda==null || moneda.length()!=3)
+                return desconocida();
+            return new ResultadoCaptura(true,id,monto,moneda,"COMPLETED",Resultado.APROBADO);
+        }catch(IllegalArgumentException ex){return desconocida();}
+    }
+    private static ResultadoCaptura desconocida(){
+        return ResultadoCaptura.desconocido("Respuesta incompleta o no definitiva de la pasarela; requiere revisión.");
     }
 
     private String obtenerTokenOAuth() {
