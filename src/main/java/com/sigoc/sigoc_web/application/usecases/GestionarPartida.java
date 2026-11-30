@@ -10,6 +10,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarPartidaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaMaterialPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaMaterialPresupuestable;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaDependenciasPartida;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
@@ -27,12 +28,14 @@ public class GestionarPartida implements GestionarPartidaUseCase {
     private static final BigDecimal PESO_MIN = new BigDecimal("0.01");
 
     private final PartidaPort partidaPort;
+    private final ConsultaMaterialPresupuestable materialPresupuestable;
     private final ConsultaDependenciasPartida dependencias;
     private final ObraPort obraPort;
     private final PartidaMaterialPort partidaMaterialPort;
 
-    public GestionarPartida(PartidaPort partidaPort, ObraPort obraPort, PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias) {
+    public GestionarPartida(PartidaPort partidaPort, ObraPort obraPort, PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable) {
         this.partidaPort = partidaPort;
+        this.materialPresupuestable = materialPresupuestable;
         this.dependencias = dependencias;
         this.obraPort = obraPort;
         this.partidaMaterialPort = partidaMaterialPort;
@@ -157,7 +160,7 @@ public class GestionarPartida implements GestionarPartidaUseCase {
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("Solo se puede presupuestar materiales en partidas de una obra activa.");
         }
-        if (!partidaMaterialPort.existeMaterialActivo(idMaterial)) {
+        if (!materialPresupuestable.existeMaterialActivo(idMaterial)) {
             throw new RecursoNoEncontradoException("El material indicado no existe o está inactivo.");
         }
         return partidaMaterialPort.guardarOActualizar(idPartida, idMaterial, cantBd);
