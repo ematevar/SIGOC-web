@@ -170,4 +170,42 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
         for(String tabla:new String[]{"egreso","ingreso","compra_material","cierre_planilla","pago"})
             assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM "+tabla,Integer.class),tabla);
     }
+    @Autowired com.sigoc.sigoc_web.domain.ports.in.GestionarPlanillaUseCase planillas;
+    @Autowired com.sigoc.sigoc_web.domain.ports.in.GestionarAsistenciaUseCase asistencias;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean AsistenciaPort asistenciaPort;
+    private static final com.sigoc.sigoc_web.domain.models.UsuarioSesion CONT=new com.sigoc.sigoc_web.domain.models.UsuarioSesion(4,"cont","Contador",com.sigoc.sigoc_web.domain.models.RolSistema.CONTADOR,false);
+    @org.junit.jupiter.api.Test void cierresConcurrentesConservanUnCierreYDosEgresos() throws Exception {
+        var fecha=java.time.LocalDate.now(clock).minusDays(2);
+        var inicio=new CountDownLatch(1);var pool=Executors.newFixedThreadPool(2);
+        java.util.concurrent.Callable<Boolean> cerrar=()->{
+            assertTrue(inicio.await(5,TimeUnit.SECONDS));
+            try{planillas.cerrar(CONT,100,fecha,fecha);return true;}
+            catch(com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException e){return false;}
+        };
+        try{
+            var uno=pool.submit(cerrar);var dos=pool.submit(cerrar);inicio.countDown();
+            assertEquals(1,(uno.get(10,TimeUnit.SECONDS)?1:0)+(dos.get(10,TimeUnit.SECONDS)?1:0));
+            assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM cierre_planilla",Integer.class));
+            assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM egreso",Integer.class));
+        }finally{pool.shutdownNow();assertTrue(pool.awaitTermination(5,TimeUnit.SECONDS));}
+    }
+    /** Delta previo: la asistencia no toma el lock de Obra ni repite la guarda al guardar. */
+    @org.junit.jupiter.api.Test void caracterizaCarreraPreviaDeAsistenciaConsultadaAntesDelCierre() throws Exception {
+        var hasta=java.time.LocalDate.now(clock).minusDays(2);var desde=hasta.minusDays(1);
+        var consultada=new CountDownLatch(1);var continuar=new CountDownLatch(1);
+        org.mockito.Mockito.doAnswer(i->{
+            boolean cerrada=(boolean)i.callRealMethod();assertFalse(cerrada);consultada.countDown();
+            assertTrue(continuar.await(10,TimeUnit.SECONDS));return cerrada;
+        }).when(asistenciaPort).estaEnPeriodoCerrado(100,desde);
+        var pool=Executors.newSingleThreadExecutor();
+        try{
+            var nueva=pool.submit(()->asistencias.registrar(new com.sigoc.sigoc_web.domain.models.UsuarioSesion(2,"res","Residente",com.sigoc.sigoc_web.domain.models.RolSistema.RESIDENTE,false),500,100,desde,java.time.LocalTime.of(8,0),null,"PRESENTE"));
+            assertTrue(consultada.await(5,TimeUnit.SECONDS));
+            var cierre=planillas.cerrar(CONT,100,desde,hasta);
+            assertEquals(0,new java.math.BigDecimal("200.00").compareTo(cierre.getMontoTotal()));
+            continuar.countDown();assertNotNull(nueva.get(10,TimeUnit.SECONDS).getIdAsistencia());
+            assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM asistencia",Integer.class));
+            assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM egreso",Integer.class));
+        }finally{continuar.countDown();pool.shutdownNow();assertTrue(pool.awaitTermination(5,TimeUnit.SECONDS));}
+    }
 }
