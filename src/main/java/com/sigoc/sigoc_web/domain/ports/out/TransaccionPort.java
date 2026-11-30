@@ -12,17 +12,4 @@ public interface TransaccionPort {
 
     <T> T ejecutarNuevaSinRollbackPagoRechazado(Supplier<T> accion);
 
-    static TransaccionPort directo() {
-        return new TransaccionPort() {
-            @Override
-            public <T> T ejecutarNueva(Supplier<T> accion) {
-                return accion.get();
-            }
-
-            @Override
-            public <T> T ejecutarNuevaSinRollbackPagoRechazado(Supplier<T> accion) {
-                return accion.get();
-            }
-        };
-    }
 }
