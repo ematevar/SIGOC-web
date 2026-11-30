@@ -75,11 +75,11 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public GestionarObraUseCase gestionarObraUseCase(ObraPort obraPort, ClientePort clientePort,
+    public GestionarObraUseCase gestionarObraUseCase(ObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias,
                                                      AuditoriaEventoPort auditoriaPort, Clock clock,
                                                      PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarObraUseCase.class,
-                new GestionarObra(obraPort, clientePort, auditoriaPort, clock), txManager);
+                new GestionarObra(obraPort, clientePort, dependencias, auditoriaPort, clock), txManager);
     }
 
     @Bean
