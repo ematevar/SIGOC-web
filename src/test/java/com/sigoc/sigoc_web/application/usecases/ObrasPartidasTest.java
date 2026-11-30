@@ -224,7 +224,7 @@ class ObrasPartidasTest {
         @Override public Optional<PartidaMaterial> findById(Integer idPartidaMaterial) {
             return Optional.ofNullable(datos.get(idPartidaMaterial));
         }
-        @Override public boolean existeMaterialActivo(Integer idMaterial) { return materialesActivos.contains(idMaterial); }
+        public boolean existeMaterialActivo(Integer idMaterial) { return materialesActivos.contains(idMaterial); }
         @Override public PartidaMaterial guardarOActualizar(Integer idPartida, Integer idMaterial, BigDecimal cantidad) {
             PartidaMaterial pm = datos.values().stream()
                     .filter(x -> Objects.equals(x.getIdPartida(), idPartida) && Objects.equals(x.getIdMaterial(), idMaterial))

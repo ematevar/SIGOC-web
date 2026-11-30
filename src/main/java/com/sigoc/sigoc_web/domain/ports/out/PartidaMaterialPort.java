@@ -11,8 +11,6 @@ public interface PartidaMaterialPort {
 
     Optional<PartidaMaterial> findById(Integer idPartidaMaterial);
 
-    boolean existeMaterialActivo(Integer idMaterial);
-
     PartidaMaterial guardarOActualizar(Integer idPartida, Integer idMaterial, BigDecimal cantidadPresupuestada);
 
     void desactivar(Integer idPartidaMaterial);
