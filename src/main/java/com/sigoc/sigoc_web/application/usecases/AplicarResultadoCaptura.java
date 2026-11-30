@@ -42,18 +42,19 @@ public final class AplicarResultadoCaptura {
                 || !c.isActivo() || !v.isActivo()) throw discrepancia("Identidad o snapshot del comprobante alterados.");
         return new Contexto(t,c,v,o);
     }
-    public void comprobarAntesDeResolver(String id){
+    public TentativaCaptura comprobarAntesDeResolver(String id){
         var x=cargar(id);var t=x.tentativa();
-        if(t.estado().terminal()){validarFinal(x);return;}
+        if(t.estado().terminal()){validarFinal(x);return t;}
         exigirPendiente(x);
         if(t.idPago()!=null || (t.idCapturaExterna()!=null && pagos.findByIdCapturaExterna(t.idCapturaExterna()).isPresent()))
             throw discrepancia("Existe un pago previo sin finalizacion 1:1 de la tentativa.");
+        return t;
     }
     public TentativaCaptura observar(String id,ResultadoCaptura resultado,UsuarioSesion actor,String evidencia,String huella){
         var x=cargar(id);var t=x.tentativa();
         var r=resultado==null?ResultadoCaptura.desconocido("Respuesta ausente."):resultado;
         if(t.estado().terminal()){
-            validarFinal(x);exigirMismoResultado(t,r);return t;
+            validarFinal(x);if(r.resultado()!=Resultado.DESCONOCIDO)exigirMismoResultado(t,r);return t;
         }
         exigirPendiente(x);
         Estado nuevo;
@@ -133,6 +134,7 @@ public final class AplicarResultadoCaptura {
                 || (aprobada && (!coincideUsd(t,r.montoCapturado()) || !"USD".equalsIgnoreCase(r.moneda()))))
             throw discrepancia("La respuesta tardia o la evidencia contradice el resultado confirmado.");
     }
+    public void verificarResultadoConfirmado(TentativaCaptura t,ResultadoCaptura r){exigirMismoResultado(t,r);}
     private boolean coincideUsd(TentativaCaptura t,BigDecimal monto){return monto!=null && monto.signum()>0 && monto.subtract(t.montoUsd()).abs().compareTo(new BigDecimal("0.02"))<=0;}
     private boolean mismoMonto(BigDecimal a,BigDecimal b){return a!=null && b!=null && a.compareTo(b)==0;}
     private DiscrepanciaCapturaException discrepancia(String razon){return new DiscrepanciaCapturaException(razon+" Mantener reserva y escalar a GERENTE.");}
