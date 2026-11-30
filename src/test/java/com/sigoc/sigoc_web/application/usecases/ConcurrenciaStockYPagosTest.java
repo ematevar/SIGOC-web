@@ -46,6 +46,9 @@ class ConcurrenciaStockYPagosTest {
             }
         };
         MaterialPort materialPort = new MaterialPort() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Material> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Material> findAllActivos() { return List.of(cemento); }
             @Override public List<Material> findAlertasStockMinimo() { return List.of(); }
             @Override public Optional<Material> findById(Integer id) { return Optional.of(cemento); }
@@ -65,6 +68,9 @@ class ConcurrenciaStockYPagosTest {
             @Override public void desactivar(Integer id) {}
         };
         ObraPort obraPort = new ObraPort() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer id) { return Optional.of(obra); }
             @Override public Obra guardar(Obra o) { return o; }
@@ -197,6 +203,9 @@ class ConcurrenciaStockYPagosTest {
             }
         };
         ObraPort obraPort = new ObraPort() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer id) { return Optional.of(obra); }
             @Override public Obra guardar(Obra o) { return o; }
@@ -205,12 +214,18 @@ class ConcurrenciaStockYPagosTest {
             @Override public void cerrar(Integer id) {}
         };
         ValorizacionPort valPort = new ValorizacionPort() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Valorizacion> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Valorizacion> findAllActivas() { return List.of(val); }
             @Override public List<Valorizacion> findActivasByObra(Integer idObra) { return List.of(val); }
             @Override public Optional<Valorizacion> findById(Integer id) { return Optional.of(val); }
             @Override public Valorizacion guardar(Valorizacion v) { return v; }
         };
         ComprobantePort compPort = new ComprobantePort() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Comprobante> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Comprobante> findAllActivos() { return List.of(comp); }
             @Override public Optional<Comprobante> findById(Integer id) { return Optional.of(comp); }
             @Override public Optional<Comprobante> findActivoByValorizacion(Integer idVal) { return Optional.of(comp); }

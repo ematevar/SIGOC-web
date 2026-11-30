@@ -233,6 +233,9 @@ class FacturacionPagosTest {
         Obra obra = new Obra(id, "Hospital Norte", "MINSA", "Piura", new BigDecimal("500000"),
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), "En Ejecución", true, null);
         return new ObraPort() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer i) { return Objects.equals(i, id) ? Optional.of(obra) : Optional.empty(); }
             @Override public Obra guardar(Obra o) { return o; }
@@ -281,6 +284,9 @@ class FacturacionPagosTest {
     }
 
     private static final class ValorizacionesFake implements ValorizacionPort {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Valorizacion> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Valorizacion> datos = new LinkedHashMap<>();
         int seq = 1;
         @Override public List<Valorizacion> findAllActivas() { return List.copyOf(datos.values()); }
@@ -290,6 +296,9 @@ class FacturacionPagosTest {
     }
 
     private static final class ComprobantesFake implements ComprobantePort {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Comprobante> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Comprobante> datos = new LinkedHashMap<>();
         int seq = 1;
         @Override public List<Comprobante> findAllActivos() { return List.copyOf(datos.values()); }

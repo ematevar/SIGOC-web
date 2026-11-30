@@ -99,6 +99,9 @@ class MaterialesProveedoresTest {
     }
 
     private static final class MaterialesFake implements MaterialPort {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Material> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Material> datos = new LinkedHashMap<>();
         int seq = 1;
 

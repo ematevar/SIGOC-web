@@ -10,9 +10,8 @@ public interface ComprobantePort {
 
     Optional<Comprobante> findById(Integer idComprobante);
 
-    default Optional<Comprobante> findByIdParaActualizar(Integer idComprobante) {
-        return findById(idComprobante);
-    }
+    /** Requiere TX de escritura; retiene exclusion pesimista de la fila hasta commit/rollback. */
+    Optional<Comprobante> findByIdParaActualizar(Integer idComprobante);
 
     Optional<Comprobante> findActivoByValorizacion(Integer idValorizacion);
 
