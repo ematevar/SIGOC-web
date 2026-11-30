@@ -144,7 +144,7 @@ class ComprasConsumosTest {
 
     // ---------- Fakes ----------
 
-    private static final class ComprasFake implements CompraPort {
+    static final class ComprasFake implements CompraPort {
         final List<CompraMaterial> compras = new ArrayList<>();
         int seq = 1;
         int ultimosDetalles = 0;
