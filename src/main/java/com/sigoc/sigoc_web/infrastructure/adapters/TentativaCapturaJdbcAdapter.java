@@ -25,6 +25,24 @@ public class TentativaCapturaJdbcAdapter implements TentativaCapturaPort {
     public void verificarEsquema(){
         if(!disponible())throw new IllegalStateException("Falta aplicar la migracion v4 de captura antes de activar DURABLE.");
         jdbc.queryForList("SELECT "+COLUMNAS+" FROM tentativa_captura WHERE 1=0");
+        var indices=jdbc.execute((ConnectionCallback<Map<String,SortedMap<Integer,String>>>) c->{
+            Map<String,SortedMap<Integer,String>> encontrados=new HashMap<>();
+            try(var filas=c.getMetaData().getIndexInfo(c.getCatalog(),null,"tentativa_captura",true,false)){
+                while(filas.next()){
+                    String indice=filas.getString("INDEX_NAME"),columna=filas.getString("COLUMN_NAME");
+                    if(indice!=null && columna!=null)encontrados.computeIfAbsent(indice.toLowerCase(java.util.Locale.ROOT),k->new TreeMap<>())
+                            .put(filas.getInt("ORDINAL_POSITION"),columna.toLowerCase(java.util.Locale.ROOT));
+                }
+            }
+            return encontrados;
+        });
+        Map<String,List<String>> exigidos=Map.of("primary",List.of("id_tentativa"),
+                "uq_tentativa_orden",List.of("proveedor","id_orden_externa"),
+                "uq_tentativa_captura",List.of("proveedor","id_captura_externa"),
+                "uq_tentativa_abierta",List.of("comprobante_abierto"));
+        for(var entrada:exigidos.entrySet())if(indices==null || !new ArrayList<>(indices.getOrDefault(entrada.getKey(),new TreeMap<>()).values()).equals(entrada.getValue()))
+            throw new IllegalStateException("Indice de identidad incompatible: "+entrada.getKey()+".");
+
     }
     private void exigirTx(){
         if(!TransactionSynchronizationManager.isActualTransactionActive() || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
