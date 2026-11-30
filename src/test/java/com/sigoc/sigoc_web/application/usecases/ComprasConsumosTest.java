@@ -43,7 +43,7 @@ class ComprasConsumosTest {
         partidaPort = new PartidasFake();
         materialPort = new MaterialesFake();
 
-        gestionarCompra = new GestionarCompra(compraPort, proveedorPort, obraPort, materialPort, egresoPort, clock);
+        gestionarCompra = new GestionarCompra(compraPort, proveedorPort, obraPort, materialPort, new RegistrarFinanzasPorOrigen(null, egresoPort), clock);
         gestionarConsumo = new GestionarConsumo(consumoPort, materialPort, partidaPort, obraPort, clock);
 
         proveedorPort.datos.put(1, new Proveedor(1, "Proveedora SAC", "20123456789", null, null, true));
