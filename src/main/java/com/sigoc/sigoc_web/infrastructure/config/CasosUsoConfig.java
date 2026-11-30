@@ -34,10 +34,8 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public ConsultaEnlacePagable consultaEnlacePagable(ComprobantePort comprobantes, ValorizacionPort valorizaciones,
-            ObraPort obras, PagoPort pagos, Clock clock,
-            @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horas, IntentosPago intentos){
-        return new ConsultaEnlacePagable(comprobantes, valorizaciones, obras, pagos, clock, horas, intentos);
+    public ConsultaEnlacePagable consultaEnlacePagable(ComprobantePort comprobantes, ValorizacionPort valorizaciones, ObraPort obras, Clock clock, IntentosPago intentos){
+        return new ConsultaEnlacePagable(comprobantes, valorizaciones, obras, clock, intentos);
     }
 
     @Bean
@@ -250,56 +248,23 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public GestionarCobranzaUseCase gestionarCobranzaUseCase(PagoPort pagoPort,
-                                                             ObraPort obraPort,
-                                                             ValorizacionPort valorizacionPort,
-                                                             ComprobantePort comprobantePort,
-                                                             RegistroFinancieroPorOrigen registroFinanciero,
-                                                             ClientePort clientePort,
-                                                             TipoCambioPort tipoCambioPort,
-                                                             PasarelaPagoExternaPort pasarelaExternaPort,
-                                                             Clock clock,
-                                                             @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horasVigencia,
-                                                             AuditoriaEventoPort auditoriaPort,
-                                                             PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranzaUseCase gestionarCobranzaUseCase(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         return TransaccionalProxy.envolver(GestionarCobranzaUseCase.class,
-                new GestionarCobranza(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero,
-                        clientePort, tipoCambioPort, pasarelaExternaPort, clock, horasVigencia, auditoriaPort, enlaces, intentos, consolidacion),
+                new GestionarCobranza(pagoPort, obraPort, valorizacionPort, comprobantePort, clientePort, tipoCambioPort, pasarelaExternaPort, clock, auditoriaPort, enlaces, intentos, consolidacion),
                 txManager, PagoRechazadoException.class);
     }
 
     @Bean
-    public ProcesarPagoExternoUseCase procesarPagoExternoUseCase(PagoPort pagoPort,
-                                                                 ObraPort obraPort,
-                                                                 ValorizacionPort valorizacionPort,
-                                                                 ComprobantePort comprobantePort,
-                                                                 RegistroFinancieroPorOrigen registroFinanciero,
-                                                                 TipoCambioPort tipoCambioPort,
-                                                                 PasarelaPagoExternaPort pasarelaExternaPort,
-                                                                 TransaccionPort transaccionPort,
-                                                                 Clock clock,
-                                                                 @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horasVigencia,
-                                                                 AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public ProcesarPagoExternoUseCase procesarPagoExternoUseCase(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         // Sin TransaccionalProxy envolvente: gestiona sus dos transacciones cortas vía TransaccionPort
         // para ejecutar la llamada HTTP externa fuera de PESSIMISTIC_WRITE.
-        return new ProcesarPagoExterno(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero,
-                tipoCambioPort, pasarelaExternaPort, transaccionPort, clock, horasVigencia, auditoriaPort, enlaces, intentos, consolidacion);
+        return new ProcesarPagoExterno(pagoPort, obraPort, valorizacionPort, comprobantePort, tipoCambioPort, pasarelaExternaPort, transaccionPort, clock, auditoriaPort, enlaces, intentos, consolidacion);
     }
 
     @Bean
-    public ProcesarPagoTarjetaUseCase procesarPagoTarjetaUseCase(PagoPort pagoPort,
-                                                                 ObraPort obraPort,
-                                                                 ValorizacionPort valorizacionPort,
-                                                                 ComprobantePort comprobantePort,
-                                                                 RegistroFinancieroPorOrigen registroFinanciero,
-                                                                 PasarelaTarjetaPort pasarelaTarjetaPort,
-                                                                 Clock clock,
-                                                                 @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horasVigencia,
-                                                                 AuditoriaEventoPort auditoriaPort,
-                                                                 PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public ProcesarPagoTarjetaUseCase procesarPagoTarjetaUseCase(PasarelaTarjetaPort pasarelaTarjetaPort, Clock clock, AuditoriaEventoPort auditoriaPort, PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         return TransaccionalProxy.envolver(ProcesarPagoTarjetaUseCase.class,
-                new ProcesarPagoTarjeta(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero,
-                        pasarelaTarjetaPort, clock, horasVigencia, auditoriaPort, enlaces, intentos, consolidacion),
+                new ProcesarPagoTarjeta(pasarelaTarjetaPort, clock, auditoriaPort, enlaces, intentos, consolidacion),
                 txManager, PagoRechazadoException.class);
     }
 }

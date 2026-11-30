@@ -7,14 +7,12 @@ import com.sigoc.sigoc_web.domain.models.Cliente;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
 import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.Pago;
-import com.sigoc.sigoc_web.domain.models.TipoCambio;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarCobranzaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
@@ -28,7 +26,6 @@ import com.sigoc.sigoc_web.domain.services.CotizacionCobro;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -46,26 +43,17 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
-    private final RegistroFinancieroPorOrigen registroFinanciero;
     private final ClientePort clientePort;
     private final TipoCambioPort tipoCambioPort;
     private final PasarelaPagoExternaPort pasarelaExternaPort;
     private final Clock clock;
-    private final int horasVigenciaEnlace;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
-                             ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
-                             TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
-                             Clock clock, int horasVigenciaEnlace, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
-        this(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero, clientePort,
-                tipoCambioPort, pasarelaExternaPort, clock, horasVigenciaEnlace, null, enlaces, intentos, consolidacion);
+    public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+        this(pagoPort, obraPort, valorizacionPort, comprobantePort, clientePort, tipoCambioPort, pasarelaExternaPort, clock, null, enlaces, intentos, consolidacion);
     }
 
-    public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
-                             ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
-                             TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
-                             Clock clock, int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;
@@ -73,12 +61,12 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
         this.obraPort = obraPort;
         this.valorizacionPort = valorizacionPort;
         this.comprobantePort = comprobantePort;
-        this.registroFinanciero = registroFinanciero;
+
         this.clientePort = clientePort;
         this.tipoCambioPort = tipoCambioPort;
         this.pasarelaExternaPort = pasarelaExternaPort;
         this.clock = clock;
-        this.horasVigenciaEnlace = Math.max(1, horasVigenciaEnlace);
+
         this.auditoriaPort = auditoriaPort;
     }
 
@@ -221,22 +209,5 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
         }
         return norm;
     }
-
-    // ---------- Utilidades de dominio compartidas con CU-20 y CU-24 ----------
-
-
-
-
-
-    static BigDecimal obtenerTipoCambioUsdPen(TipoCambioPort tipoCambioPort) {
-        if (tipoCambioPort == null) {
-            return GestionarTipoCambio.TIPO_CAMBIO_DEFECTO;
-        }
-        return tipoCambioPort.findByPar("USD", "PEN")
-                .map(TipoCambio::getValor)
-                .filter(v -> v != null && v.compareTo(BigDecimal.ZERO) > 0)
-                .orElse(GestionarTipoCambio.TIPO_CAMBIO_DEFECTO);
-    }
-
 
 }

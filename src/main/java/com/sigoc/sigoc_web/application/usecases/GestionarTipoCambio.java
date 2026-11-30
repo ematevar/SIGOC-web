@@ -21,8 +21,6 @@ import java.time.LocalDateTime;
  */
 public class GestionarTipoCambio implements GestionarTipoCambioUseCase {
 
-    public static final BigDecimal TIPO_CAMBIO_DEFECTO = new BigDecimal("3.7500");
-
     private final TipoCambioPort tipoCambioPort;
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
