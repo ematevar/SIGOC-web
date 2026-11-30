@@ -16,6 +16,7 @@ import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.domain.ports.out.IngresoPort;
+import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
@@ -43,7 +44,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
-    private final IngresoPort ingresoPort;
+    private final RegistroFinancieroPorOrigen registroFinanciero;
     private final ClientePort clientePort;
     private final TipoCambioPort tipoCambioPort;
     private final PasarelaPagoExternaPort pasarelaExternaPort;
@@ -52,22 +53,22 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     private final AuditoriaEventoPort auditoriaPort;
 
     public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
-                             ComprobantePort comprobantePort, IngresoPort ingresoPort, ClientePort clientePort,
+                             ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
                              TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
                              Clock clock, int horasVigenciaEnlace) {
-        this(pagoPort, obraPort, valorizacionPort, comprobantePort, ingresoPort, clientePort,
+        this(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero, clientePort,
                 tipoCambioPort, pasarelaExternaPort, clock, horasVigenciaEnlace, null);
     }
 
     public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
-                             ComprobantePort comprobantePort, IngresoPort ingresoPort, ClientePort clientePort,
+                             ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
                              TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
                              Clock clock, int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort) {
         this.pagoPort = pagoPort;
         this.obraPort = obraPort;
         this.valorizacionPort = valorizacionPort;
         this.comprobantePort = comprobantePort;
-        this.ingresoPort = ingresoPort;
+        this.registroFinanciero = registroFinanciero;
         this.clientePort = clientePort;
         this.tipoCambioPort = tipoCambioPort;
         this.pasarelaExternaPort = pasarelaExternaPort;
@@ -148,7 +149,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
             conceptoIngreso = "Pago de Valorización N° " + val.getNumero() + " (" + codigoOp + ")";
         }
 
-        Pago guardado = persistirPagoAprobado(pagoPort, ingresoPort, comprobantePort, valorizacionPort, clock,
+        Pago guardado = persistirPagoAprobado(pagoPort, registroFinanciero, comprobantePort, valorizacionPort, clock,
                 obra, val, comp, montoEscala, metodo, codigoOp,
                 "COBRO_INTERNO", null, null, montoEscala, "PEN", null, null, null, conceptoIngreso);
         if (auditoriaPort != null) {
@@ -319,7 +320,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
         pagoPort.guardar(intento);
     }
 
-    static Pago persistirPagoAprobado(PagoPort pagoPort, IngresoPort ingresoPort, ComprobantePort comprobantePort,
+    static Pago persistirPagoAprobado(PagoPort pagoPort, RegistroFinancieroPorOrigen registroFinanciero, ComprobantePort comprobantePort,
                                       ValorizacionPort valorizacionPort, Clock clock, Obra obra, Valorizacion val,
                                       Comprobante comp, BigDecimal montoPen, String metodo, String codigoOp,
                                       String pasarela, String idOrdenExterna, String idCapturaExterna,
@@ -346,16 +347,10 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
         pago.setActivo(true);
         Pago pagoGuardado = pagoPort.guardar(pago);
 
-        Ingreso ing = new Ingreso();
-        ing.setIdObra(obra.getIdObra());
-        ing.setIdPago(pagoGuardado.getIdPago());
-        ing.setFecha(LocalDate.now(clock));
-        ing.setConcepto(conceptoIngreso.length() > 150 ? conceptoIngreso.substring(0, 150) : conceptoIngreso);
-        ing.setMonto(montoPen);
-        ing.setActivo(true);
-        Ingreso ingresoGuardado = ingresoPort.guardar(ing);
+        Integer idIngreso = registroFinanciero.registrarPagoAprobado(new RegistroFinancieroPorOrigen.PagoAprobado(
+                obra.getIdObra(), pagoGuardado.getIdPago(), LocalDate.now(clock), conceptoIngreso, montoPen));
 
-        pagoGuardado.setIdIngresoGenerado(ingresoGuardado.getIdIngreso());
+        pagoGuardado.setIdIngresoGenerado(idIngreso);
         pagoGuardado = pagoPort.guardar(pagoGuardado);
 
         if (comp != null) {

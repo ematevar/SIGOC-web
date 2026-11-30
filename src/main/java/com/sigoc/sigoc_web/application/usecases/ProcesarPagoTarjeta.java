@@ -11,6 +11,7 @@ import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoTarjetaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.domain.ports.out.IngresoPort;
+import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaTarjetaPort;
@@ -27,21 +28,21 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
-    private final IngresoPort ingresoPort;
+    private final RegistroFinancieroPorOrigen registroFinanciero;
     private final PasarelaTarjetaPort pasarelaTarjetaPort;
     private final Clock clock;
     private final int horasVigenciaEnlace;
     private final AuditoriaEventoPort auditoriaPort;
 
     public ProcesarPagoTarjeta(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
-                               ComprobantePort comprobantePort, IngresoPort ingresoPort,
+                               ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
                                PasarelaTarjetaPort pasarelaTarjetaPort, Clock clock,
                                int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort) {
         this.pagoPort = pagoPort;
         this.obraPort = obraPort;
         this.valorizacionPort = valorizacionPort;
         this.comprobantePort = comprobantePort;
-        this.ingresoPort = ingresoPort;
+        this.registroFinanciero = registroFinanciero;
         this.pasarelaTarjetaPort = pasarelaTarjetaPort;
         this.clock = clock;
         this.horasVigenciaEnlace = Math.max(1, horasVigenciaEnlace);
@@ -74,7 +75,7 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
         }
 
         Pago aprobado = GestionarCobranza.persistirPagoAprobado(
-                pagoPort, ingresoPort, comprobantePort, valorizacionPort, clock,
+                pagoPort, registroFinanciero, comprobantePort, valorizacionPort, clock,
                 obra, val, comp, comp.getTotal(), "TARJETA_SIMULADA", res.codigoOperacion(),
                 "PASARELA_SIMULADA", null, null, comp.getTotal(), "PEN", null,
                 res.marcaTarjeta(), res.ultimos4(),

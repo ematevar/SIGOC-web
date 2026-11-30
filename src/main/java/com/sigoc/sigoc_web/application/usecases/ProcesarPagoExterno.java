@@ -12,6 +12,7 @@ import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoExternoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.domain.ports.out.IngresoPort;
+import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
@@ -37,7 +38,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
-    private final IngresoPort ingresoPort;
+    private final RegistroFinancieroPorOrigen registroFinanciero;
     private final TipoCambioPort tipoCambioPort;
     private final PasarelaPagoExternaPort pasarelaExternaPort;
     private final TransaccionPort transaccionPort;
@@ -46,7 +47,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
     private final AuditoriaEventoPort auditoriaPort;
 
     public ProcesarPagoExterno(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
-                               ComprobantePort comprobantePort, IngresoPort ingresoPort,
+                               ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
                                TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
                                TransaccionPort transaccionPort, Clock clock, int horasVigenciaEnlace,
                                AuditoriaEventoPort auditoriaPort) {
@@ -54,7 +55,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
         this.obraPort = obraPort;
         this.valorizacionPort = valorizacionPort;
         this.comprobantePort = comprobantePort;
-        this.ingresoPort = ingresoPort;
+        this.registroFinanciero = registroFinanciero;
         this.tipoCambioPort = tipoCambioPort;
         this.pasarelaExternaPort = pasarelaExternaPort;
         this.transaccionPort = java.util.Objects.requireNonNull(transaccionPort, "TransaccionPort es obligatorio");
@@ -165,7 +166,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
 
             String codigoOp = "EXT-" + cap.idCapturaExterna();
             Pago aprobado = GestionarCobranza.persistirPagoAprobado(
-                    pagoPort, ingresoPort, comprobantePort, valorizacionPort, clock,
+                    pagoPort, registroFinanciero, comprobantePort, valorizacionPort, clock,
                     obra, val, comp, reserva.totalPen(), proveedor, codigoOp,
                     proveedor, idOrdenExterna, cap.idCapturaExterna(),
                     cap.montoCapturado(), "USD", reserva.tipoCambio(), null, null,
