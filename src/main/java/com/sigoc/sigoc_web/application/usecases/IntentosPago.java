@@ -33,7 +33,7 @@ public final class IntentosPago {
         return base + " Te quedan " + intentos.intentosRestantes() + " intento(s).";
     }
 
-    public void registrarIntentoRechazado(Integer idObra, Integer idValorizacion,
+    public Pago registrarIntentoRechazado(Integer idObra, Integer idValorizacion,
                                           Integer idComprobante, BigDecimal monto, String metodoPago, String pasarela,
                                           String idOrdenExterna, String idCapturaExterna,
                                           BigDecimal montoCobro, String monedaCobro, BigDecimal tc,
@@ -57,6 +57,6 @@ public final class IntentosPago {
         intento.setFechaPago(LocalDateTime.now(clock));
         intento.setEstado("RECHAZADO");
         intento.setActivo(true);
-        pagoPort.guardar(intento);
+        return pagoPort.guardar(intento);
     }
 }
