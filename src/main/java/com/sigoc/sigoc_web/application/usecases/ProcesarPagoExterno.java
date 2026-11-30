@@ -34,6 +34,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
     public static final String ESTADO_PENDIENTE_CAPTURA = "PENDIENTE_CAPTURA";
 
     private final ConsultaEnlacePagable enlaces;
+    private final IntentosPago intentos;
     private final PagoPort pagoPort;
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
@@ -50,7 +51,8 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
                                ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero,
                                TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
                                TransaccionPort transaccionPort, Clock clock, int horasVigenciaEnlace,
-                               AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces) {
+                               AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
+        this.intentos = intentos;
         this.enlaces = enlaces;
         this.pagoPort = pagoPort;
         this.obraPort = obraPort;
@@ -152,13 +154,13 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
                 String motivo = !cap.aprobado() ? cap.motivo()
                         : "El importe capturado (" + cap.montoCapturado() + " " + cap.moneda()
                         + ") no coincide con el esperado (" + reserva.montoUsdEsperado() + " USD).";
-                GestionarCobranza.registrarIntentoRechazado(pagoPort, clock, obra.getIdObra(), val.getIdValorizacion(),
+                this.intentos.registrarIntentoRechazado(obra.getIdObra(), val.getIdValorizacion(),
                         comp.getIdComprobante(), reserva.totalPen(), proveedor, proveedor, idOrdenExterna,
                         cap.idCapturaExterna(), reserva.montoUsdEsperado(), "USD", reserva.tipoCambio(),
                         null, null, motivo);
                 auditar("PAGO_EXTERNO_RECHAZADO", String.valueOf(comp.getIdComprobante()), "RECHAZADO", motivo);
                 throw new PagoRechazadoException(
-                        GestionarCobranza.mensajeTrasRechazo(pagoPort, clock, comp, horasVigenciaEnlace, motivo));
+                        this.intentos.mensajeTrasRechazo(comp, motivo));
             }
 
             String codigoOp = "EXT-" + cap.idCapturaExterna();

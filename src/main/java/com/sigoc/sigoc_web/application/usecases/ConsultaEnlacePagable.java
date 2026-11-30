@@ -37,11 +37,13 @@ public final class ConsultaEnlacePagable {
     private final ComprobantePort comprobantePort;
     private final ValorizacionPort valorizacionPort;
     private final ObraPort obraPort;
+    private final IntentosPago intentos;
     private final PagoPort pagoPort;
     private final Clock clock;
     private final int horasVigenciaEnlace;
     public ConsultaEnlacePagable(ComprobantePort comprobantePort, ValorizacionPort valorizacionPort,
-            ObraPort obraPort, PagoPort pagoPort, Clock clock, int horasVigenciaEnlace){
+            ObraPort obraPort, PagoPort pagoPort, Clock clock, int horasVigenciaEnlace, IntentosPago intentos){
+        this.intentos=intentos;
         this.comprobantePort=comprobantePort;this.valorizacionPort=valorizacionPort;
         this.obraPort=obraPort;this.pagoPort=pagoPort;this.clock=clock;this.horasVigenciaEnlace=horasVigenciaEnlace;
     }
@@ -68,8 +70,7 @@ public final class ConsultaEnlacePagable {
         if (!comp.esEnlaceVigente(ahora)) {
             throw new ReglaNegocioException("El enlace de pago ha expirado (vigencia 72h). Solicita su renovación al contador.");
         }
-        ControlIntentosPago.Estado intentos = ControlIntentosPago.evaluar(pagoPort.findFechasRechazosDesde(comp.getIdComprobante(),
-                comp.getVenceEl() != null ? comp.getVenceEl().minusHours(horasVigenciaEnlace) : null), ahora);
+        ControlIntentosPago.Estado intentos = this.intentos.estadoIntentos(comp, ahora);
         if (intentos.bloqueado()) {
             throw new ReglaNegocioException("Superaste el límite de " + ControlIntentosPago.MAX_INTENTOS_RECHAZADOS
                     + " intentos de pago. Por seguridad el enlace está bloqueado. Vuelve a intentar en "

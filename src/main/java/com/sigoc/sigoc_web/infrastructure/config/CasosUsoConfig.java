@@ -22,10 +22,16 @@ import java.time.ZoneId;
 public class CasosUsoConfig {
 
     @Bean
+    public IntentosPago intentosPago(PagoPort pagos, Clock clock,
+            @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horas){
+        return new IntentosPago(pagos, clock, horas);
+    }
+
+    @Bean
     public ConsultaEnlacePagable consultaEnlacePagable(ComprobantePort comprobantes, ValorizacionPort valorizaciones,
             ObraPort obras, PagoPort pagos, Clock clock,
-            @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horas){
-        return new ConsultaEnlacePagable(comprobantes, valorizaciones, obras, pagos, clock, horas);
+            @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horas, IntentosPago intentos){
+        return new ConsultaEnlacePagable(comprobantes, valorizaciones, obras, pagos, clock, horas, intentos);
     }
 
     @Bean
@@ -249,10 +255,10 @@ public class CasosUsoConfig {
                                                              Clock clock,
                                                              @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horasVigencia,
                                                              AuditoriaEventoPort auditoriaPort,
-                                                             PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces) {
+                                                             PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
         return TransaccionalProxy.envolver(GestionarCobranzaUseCase.class,
                 new GestionarCobranza(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero,
-                        clientePort, tipoCambioPort, pasarelaExternaPort, clock, horasVigencia, auditoriaPort, enlaces),
+                        clientePort, tipoCambioPort, pasarelaExternaPort, clock, horasVigencia, auditoriaPort, enlaces, intentos),
                 txManager, PagoRechazadoException.class);
     }
 
@@ -267,11 +273,11 @@ public class CasosUsoConfig {
                                                                  TransaccionPort transaccionPort,
                                                                  Clock clock,
                                                                  @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horasVigencia,
-                                                                 AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces) {
+                                                                 AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
         // Sin TransaccionalProxy envolvente: gestiona sus dos transacciones cortas vía TransaccionPort
         // para ejecutar la llamada HTTP externa fuera de PESSIMISTIC_WRITE.
         return new ProcesarPagoExterno(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero,
-                tipoCambioPort, pasarelaExternaPort, transaccionPort, clock, horasVigencia, auditoriaPort, enlaces);
+                tipoCambioPort, pasarelaExternaPort, transaccionPort, clock, horasVigencia, auditoriaPort, enlaces, intentos);
     }
 
     @Bean
@@ -284,10 +290,10 @@ public class CasosUsoConfig {
                                                                  Clock clock,
                                                                  @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horasVigencia,
                                                                  AuditoriaEventoPort auditoriaPort,
-                                                                 PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces) {
+                                                                 PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
         return TransaccionalProxy.envolver(ProcesarPagoTarjetaUseCase.class,
                 new ProcesarPagoTarjeta(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero,
-                        pasarelaTarjetaPort, clock, horasVigencia, auditoriaPort, enlaces),
+                        pasarelaTarjetaPort, clock, horasVigencia, auditoriaPort, enlaces, intentos),
                 txManager, PagoRechazadoException.class);
     }
 }

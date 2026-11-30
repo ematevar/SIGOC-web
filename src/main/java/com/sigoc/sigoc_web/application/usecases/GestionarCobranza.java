@@ -39,6 +39,7 @@ import java.util.UUID;
 public class GestionarCobranza implements GestionarCobranzaUseCase {
 
     private final ConsultaEnlacePagable enlaces;
+    private final IntentosPago intentos;
     private final PagoPort pagoPort;
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
@@ -54,15 +55,16 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
                              ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
                              TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
-                             Clock clock, int horasVigenciaEnlace, ConsultaEnlacePagable enlaces) {
+                             Clock clock, int horasVigenciaEnlace, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
         this(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero, clientePort,
-                tipoCambioPort, pasarelaExternaPort, clock, horasVigenciaEnlace, null, enlaces);
+                tipoCambioPort, pasarelaExternaPort, clock, horasVigenciaEnlace, null, enlaces, intentos);
     }
 
     public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
                              ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
                              TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
-                             Clock clock, int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces) {
+                             Clock clock, int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
+        this.intentos = intentos;
         this.enlaces = enlaces;
         this.pagoPort = pagoPort;
         this.obraPort = obraPort;
@@ -179,7 +181,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
         ControlIntentosPago.Estado intentos = new ControlIntentosPago.Estado(
                 false, null, ControlIntentosPago.MAX_INTENTOS_RECHAZADOS);
         if (pagoPort != null && !pagado && !expirado) {
-            intentos = estadoIntentos(pagoPort, comp, horasVigenciaEnlace, ahora);
+            intentos = this.intentos.estadoIntentos(comp, ahora);
         }
 
         return new DetalleEnlacePublico(
