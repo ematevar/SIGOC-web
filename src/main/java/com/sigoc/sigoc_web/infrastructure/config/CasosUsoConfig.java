@@ -235,7 +235,7 @@ public class CasosUsoConfig {
                                                              ObraPort obraPort,
                                                              ValorizacionPort valorizacionPort,
                                                              ComprobantePort comprobantePort,
-                                                             IngresoPort ingresoPort,
+                                                             RegistroFinancieroPorOrigen registroFinanciero,
                                                              ClientePort clientePort,
                                                              TipoCambioPort tipoCambioPort,
                                                              PasarelaPagoExternaPort pasarelaExternaPort,
@@ -244,7 +244,7 @@ public class CasosUsoConfig {
                                                              AuditoriaEventoPort auditoriaPort,
                                                              PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarCobranzaUseCase.class,
-                new GestionarCobranza(pagoPort, obraPort, valorizacionPort, comprobantePort, ingresoPort,
+                new GestionarCobranza(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero,
                         clientePort, tipoCambioPort, pasarelaExternaPort, clock, horasVigencia, auditoriaPort),
                 txManager, PagoRechazadoException.class);
     }
@@ -254,7 +254,7 @@ public class CasosUsoConfig {
                                                                  ObraPort obraPort,
                                                                  ValorizacionPort valorizacionPort,
                                                                  ComprobantePort comprobantePort,
-                                                                 IngresoPort ingresoPort,
+                                                                 RegistroFinancieroPorOrigen registroFinanciero,
                                                                  TipoCambioPort tipoCambioPort,
                                                                  PasarelaPagoExternaPort pasarelaExternaPort,
                                                                  TransaccionPort transaccionPort,
@@ -263,7 +263,7 @@ public class CasosUsoConfig {
                                                                  AuditoriaEventoPort auditoriaPort) {
         // Sin TransaccionalProxy envolvente: gestiona sus dos transacciones cortas vía TransaccionPort
         // para ejecutar la llamada HTTP externa fuera de PESSIMISTIC_WRITE.
-        return new ProcesarPagoExterno(pagoPort, obraPort, valorizacionPort, comprobantePort, ingresoPort,
+        return new ProcesarPagoExterno(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero,
                 tipoCambioPort, pasarelaExternaPort, transaccionPort, clock, horasVigencia, auditoriaPort);
     }
 
@@ -272,14 +272,14 @@ public class CasosUsoConfig {
                                                                  ObraPort obraPort,
                                                                  ValorizacionPort valorizacionPort,
                                                                  ComprobantePort comprobantePort,
-                                                                 IngresoPort ingresoPort,
+                                                                 RegistroFinancieroPorOrigen registroFinanciero,
                                                                  PasarelaTarjetaPort pasarelaTarjetaPort,
                                                                  Clock clock,
                                                                  @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horasVigencia,
                                                                  AuditoriaEventoPort auditoriaPort,
                                                                  PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(ProcesarPagoTarjetaUseCase.class,
-                new ProcesarPagoTarjeta(pagoPort, obraPort, valorizacionPort, comprobantePort, ingresoPort,
+                new ProcesarPagoTarjeta(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero,
                         pasarelaTarjetaPort, clock, horasVigencia, auditoriaPort),
                 txManager, PagoRechazadoException.class);
     }

@@ -85,11 +85,11 @@ class FacturacionPagosTest {
         GestionarComprobante emComp = new GestionarComprobante(compPort, valPort, obraPort, new ClientesFake(), new ComprobantePdfAdapter(), FIJO, 72);
         PasarelaExternaFake externaPort = new PasarelaExternaFake(compPort);
         PasarelaTarjetaFake tarjetaPort = new PasarelaTarjetaFake();
-        GestionarCobranza cobranza = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, ingresoPort,
+        GestionarCobranza cobranza = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
                 new ClientesFake(), tcPort, externaPort, FIJO, 72);
-        ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, ingresoPort,
+        ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
                 tcPort, externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), FIJO, 72, null);
-        ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, ingresoPort,
+        ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
                 tarjetaPort, FIJO, 72, null);
 
         assertThrows(AccesoDenegadoException.class, () ->
@@ -169,11 +169,11 @@ class FacturacionPagosTest {
 
         GestionarValorizacion regVal = new GestionarValorizacion(valPort, obraPort, partidaPort, avancePort, reloj);
         GestionarComprobante emComp = new GestionarComprobante(compPort, valPort, obraPort, new ClientesFake(), new ComprobantePdfAdapter(), reloj, 72);
-        ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, ingresoPort,
+        ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
                 new TipoCambioFake(), externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), reloj, 72, null);
-        ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, ingresoPort,
+        ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
                 tarjetaPort, reloj, 72, null);
-        GestionarCobranza consulta = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, ingresoPort,
+        GestionarCobranza consulta = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, new RegistrarFinanzasPorOrigen(ingresoPort, null),
                 new ClientesFake(), new TipoCambioFake(), externaPort, reloj, 72);
 
         Valorizacion val = regVal.registrar(RESIDENTE, 1, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), null);
