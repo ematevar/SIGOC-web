@@ -40,6 +40,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
 
     private final ConsultaEnlacePagable enlaces;
     private final IntentosPago intentos;
+    private final ConsolidacionPago consolidacion;
     private final PagoPort pagoPort;
     private final ObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
@@ -55,15 +56,16 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
                              ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
                              TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
-                             Clock clock, int horasVigenciaEnlace, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
+                             Clock clock, int horasVigenciaEnlace, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this(pagoPort, obraPort, valorizacionPort, comprobantePort, registroFinanciero, clientePort,
-                tipoCambioPort, pasarelaExternaPort, clock, horasVigenciaEnlace, null, enlaces, intentos);
+                tipoCambioPort, pasarelaExternaPort, clock, horasVigenciaEnlace, null, enlaces, intentos, consolidacion);
     }
 
     public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort,
                              ComprobantePort comprobantePort, RegistroFinancieroPorOrigen registroFinanciero, ClientePort clientePort,
                              TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort,
-                             Clock clock, int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos) {
+                             Clock clock, int horasVigenciaEnlace, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+        this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;
         this.pagoPort = pagoPort;
@@ -151,8 +153,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
             conceptoIngreso = "Pago de Valorización N° " + val.getNumero() + " (" + codigoOp + ")";
         }
 
-        Pago guardado = persistirPagoAprobado(pagoPort, registroFinanciero, comprobantePort, valorizacionPort, clock,
-                obra, val, comp, montoEscala, metodo, codigoOp,
+        Pago guardado = consolidacion.consolidar(obra, val, comp, montoEscala, metodo, codigoOp,
                 "COBRO_INTERNO", null, null, montoEscala, "PEN", null, null, null, conceptoIngreso);
         if (auditoriaPort != null) {
             auditoriaPort.registrar(AuditoriaEvento.crear(
