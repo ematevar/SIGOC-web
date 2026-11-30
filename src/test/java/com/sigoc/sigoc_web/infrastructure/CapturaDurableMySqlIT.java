@@ -75,8 +75,8 @@ class CapturaDurableMySqlIT {
         assertThrows(ReglaNegocioException.class,()->externo.capturarPublico("fase0-codigo","ORD-2"));
         verify(pasarela,times(1)).capturarOrden(anyString());assertEquals(1,contar("tentativa_captura"));
     }
-    @ParameterizedTest @ValueSource(strings={"importe","moneda","identidad"}) void respuestaIncompatibleQuedaEnRevision(String caso){
-        var r=new ResultadoCaptura(true,caso.equals("identidad")?null:"CAP-1",caso.equals("importe")?BigDecimal.ONE:new BigDecimal("31.47"),caso.equals("moneda")?"EUR":"USD","COMPLETED");
+    @ParameterizedTest @ValueSource(strings={"importe","moneda","identidad","escala"}) void respuestaIncompatibleQuedaEnRevision(String caso){
+        var r=new ResultadoCaptura(true,caso.equals("identidad")?null:"CAP-1",caso.equals("importe")?BigDecimal.ONE:new BigDecimal(caso.equals("escala")?"31.471":"31.47"),caso.equals("moneda")?"EUR":"USD","COMPLETED");
         doReturn(r).when(pasarela).capturarOrden("ORD-1");assertThrows(ReglaNegocioException.class,this::capturar);
         assertEquals(TentativaCaptura.Estado.DESCONOCIDA,tentativa().estado());assertEquals("PENDIENTE_CAPTURA",estado());
         assertEquals(0,contar("pago"));assertEquals(0,contar("ingreso"));
