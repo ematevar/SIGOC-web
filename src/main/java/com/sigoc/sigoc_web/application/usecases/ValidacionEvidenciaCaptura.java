@@ -16,7 +16,7 @@ public final class ValidacionEvidenciaCaptura {
                 || !e.huellaSha256().matches("(?i)[0-9a-f]{64}"))throw new ReglaNegocioException("Faltan documento y huella SHA-256 verificable.");
         try{
             String calculada=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(documento));
-            if(!calculada.equalsIgnoreCase(e.huellaSha256()))throw new ReglaNegocioException("La huella no corresponde a los bytes de evidencia.");
+            if(!calculada.equalsIgnoreCase(e.huellaSha256()))throw discrepancia("La huella no corresponde a los bytes de evidencia.");
         }catch(NoSuchAlgorithmException ex){throw new IllegalStateException(ex);}
         if(!texto(e.proveedor(),30) || !texto(e.orden(),80) || !t.proveedor().equals(e.proveedor().trim()) || !t.idOrdenExterna().equals(e.orden().trim()))
             throw discrepancia("La evidencia pertenece a otro proveedor u orden.");
