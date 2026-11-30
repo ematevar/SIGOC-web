@@ -57,7 +57,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
         this.ingresoPort = ingresoPort;
         this.tipoCambioPort = tipoCambioPort;
         this.pasarelaExternaPort = pasarelaExternaPort;
-        this.transaccionPort = transaccionPort != null ? transaccionPort : TransaccionPort.directo();
+        this.transaccionPort = java.util.Objects.requireNonNull(transaccionPort, "TransaccionPort es obligatorio");
         this.clock = clock;
         this.horasVigenciaEnlace = Math.max(1, horasVigenciaEnlace);
         this.auditoriaPort = auditoriaPort;

@@ -1,0 +1,9 @@
+package com.sigoc.sigoc_web.application.usecases;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+class TransaccionObligatoriaTest {
+    @Test void constructorRechazaAusenciaDeTransacciones(){
+        var e=assertThrows(NullPointerException.class,()->new ProcesarPagoExterno(null,null,null,null,null,null,null,null,java.time.Clock.systemUTC(),72,null));
+        assertEquals("TransaccionPort es obligatorio",e.getMessage());
+    }
+}
