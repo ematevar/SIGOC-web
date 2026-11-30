@@ -207,4 +207,72 @@ class CapturaDurableMySqlIT {
         provocarDesconocido();var t=tentativa();recuperacion.resolver(CONT,t.id(),t.version(),evidencia(RecuperarCapturaUseCase.ResultadoProveedor.DESCONOCIDO,null));
         assertThrows(ReglaNegocioException.class,()->recuperacion.resolver(CONT,t.id(),t.version(),evidenciaAprobada()));assertEquals(0,contar("pago"));assertEquals("PENDIENTE_CAPTURA",estado());
     }
+    record Proceso(Process proceso,java.nio.file.Path log) {}
+    Proceso iniciarProceso(String fase,String proveedor,java.nio.file.Path evidencia,String huella,String resultado) throws Exception {
+        var directorio=java.nio.file.Path.of("target/fase2-crash").toAbsolutePath();java.nio.file.Files.createDirectories(directorio);
+        var log=directorio.resolve(fase+"-"+UUID.randomUUID()+".log");
+        String ejecutable=System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("windows")?"java.exe":"java";
+        var ejecutableJava=java.nio.file.Path.of(System.getProperty("java.home"),"bin",ejecutable).toString();
+        String cp=System.getProperty("surefire.test.class.path",System.getProperty("java.class.path"));
+        var builder=new ProcessBuilder(ejecutableJava,"-cp",cp,CapturaProcesoProbe.class.getName());
+        var env=builder.environment();env.put("PROBE_FASE",fase);env.put("PROBE_JDBC_URL",MYSQL.getJdbcUrl());env.put("PROBE_JDBC_USER",MYSQL.getUsername());
+        env.put("SPRING_DATASOURCE_PASSWORD",MYSQL.getPassword());env.put("PROBE_PROVEEDOR_URL",proveedor);
+        env.put("PROBE_EVIDENCIA",evidencia.toAbsolutePath().toString());env.put("PROBE_HUELLA",huella);env.put("PROBE_RESULTADO",resultado);
+        builder.redirectErrorStream(true).redirectOutput(log.toFile());return new Proceso(builder.start(),log);
+    }
+    void esperarProceso(Proceso p,int codigo) throws Exception {
+        try{
+            if(!p.proceso().waitFor(45,TimeUnit.SECONDS))fail("El proceso no termino en 45 s: "+p.log());
+            assertEquals(codigo,p.proceso().exitValue(),()->{
+                try{return java.nio.file.Files.readString(p.log());}catch(Exception ex){return p.log().toString();}
+            });
+            java.nio.file.Files.writeString(java.nio.file.Path.of("target/fase2-crash/procesos.tsv"),p.proceso().pid()+"\t"+codigo+"\t"+p.log()+"\n",
+                    java.nio.file.StandardOpenOption.CREATE,java.nio.file.StandardOpenOption.APPEND);
+        }finally{if(p.proceso().isAlive()){p.proceso().destroyForcibly();assertTrue(p.proceso().waitFor(5,TimeUnit.SECONDS));}}
+    }
+    @ParameterizedTest @ValueSource(strings={"RESERVA","PROVEEDOR","FINANZAS","COMMIT"})
+    void caidaRealYReinicioEnNuevaJvmPreservanLaCapturaDurable(String frontera) throws Exception {
+        var proveedor=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
+        var executor=Executors.newCachedThreadPool();proveedor.setExecutor(executor);
+        var cargos=new java.util.concurrent.atomic.AtomicInteger();var recibo=new java.util.concurrent.atomic.AtomicReference<byte[]>();
+        proveedor.createContext("/captura",intercambio->{
+            try{
+                String orden=new String(intercambio.getRequestBody().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+                if(!orden.equals("ORD-1"))throw new AssertionError(orden);
+                cargos.incrementAndGet();recibo.set("PROVEEDOR|ORD-1|CAP-PROCESO|31.47|USD|COMPLETED".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                byte[] b="CAP-PROCESO".getBytes(java.nio.charset.StandardCharsets.UTF_8);intercambio.sendResponseHeaders(201,b.length);intercambio.getResponseBody().write(b);
+            }finally{intercambio.close();}
+        });proveedor.start();
+        var documento=java.nio.file.Path.of("target/fase2-crash/evidencia-"+frontera+".txt");
+        String url="http://127.0.0.1:"+proveedor.getAddress().getPort()+"/captura";
+        try{
+            var caida=iniciarProceso(frontera,url,documento,"pendiente","pendiente");
+            int codigo=switch(frontera){case "RESERVA"->71;case "PROVEEDOR"->72;case "FINANZAS"->73;default->74;};
+            esperarProceso(caida,codigo);assertTrue(MYSQL.isRunning());
+            var t=tentativa();var esperado=switch(frontera){case "FINANZAS"->TentativaCaptura.Estado.CONFIRMADA;case "COMMIT"->TentativaCaptura.Estado.CONSOLIDADA;default->TentativaCaptura.Estado.RESERVADA;};
+            assertEquals(esperado,t.estado());assertEquals(frontera.equals("COMMIT")?1:0,contar("pago"));assertEquals(frontera.equals("COMMIT")?1:0,contar("ingreso"));
+            assertEquals(frontera.equals("RESERVA")?0:1,cargos.get());
+            byte[] bytes=frontera.equals("RESERVA")?"Consulta proveedor sin confirmacion; no recapturar".getBytes(java.nio.charset.StandardCharsets.UTF_8):recibo.get();
+            assertNotNull(bytes);java.nio.file.Files.write(documento,bytes);
+            String hash=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+            jdbc.update("INSERT INTO tipo_cambio(moneda_origen,moneda_destino,valor,fecha_actualizacion) VALUES('USD','PEN',4.2000,CURRENT_TIMESTAMP)");
+            String resultado=frontera.equals("RESERVA")?"DESCONOCIDO":"APROBADO";
+            var reinicio=iniciarProceso("RECUPERAR",url,documento,hash,resultado);
+            Proceso segundo=frontera.equals("FINANZAS")?iniciarProceso("RECUPERAR",url,documento,hash,resultado):null;
+            try{esperarProceso(reinicio,0);if(segundo!=null)esperarProceso(segundo,0);}
+            finally{if(segundo!=null && segundo.proceso().isAlive()){segundo.proceso().destroyForcibly();segundo.proceso().waitFor(5,TimeUnit.SECONDS);}}
+            assertNotEquals(caida.proceso().pid(),reinicio.proceso().pid());
+            if(frontera.equals("RESERVA")){
+                assertEquals(TentativaCaptura.Estado.DESCONOCIDA,tentativa().estado());assertEquals("PENDIENTE_CAPTURA",estado());assertEquals(0,contar("pago"));assertEquals(0,contar("ingreso"));
+                assertThrows(ReglaNegocioException.class,this::capturar);
+            }else{
+                assertEquals(TentativaCaptura.Estado.CONSOLIDADA,tentativa().estado());assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));assertEquals("PAGADO",estado());
+                assertEquals(0,new BigDecimal("3.7500").compareTo(jdbc.queryForObject("SELECT tipo_cambio FROM pago",BigDecimal.class)));
+                assertEquals(0,new BigDecimal("31.47").compareTo(jdbc.queryForObject("SELECT monto_cobro FROM pago",BigDecimal.class)));
+                assertEquals(tentativa().idPago(),capturar().getIdPago());
+            }
+            verify(pasarela,never()).capturarOrden(anyString());assertEquals(frontera.equals("RESERVA")?0:1,cargos.get());
+            assertTrue(jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_RESOLUCION_SUPERVISADA' AND id_usuario=4",Integer.class)>0);
+        }finally{proveedor.stop(0);executor.shutdownNow();assertTrue(executor.awaitTermination(5,TimeUnit.SECONDS));}
+    }
 }
