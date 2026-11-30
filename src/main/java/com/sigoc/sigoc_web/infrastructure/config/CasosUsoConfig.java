@@ -175,11 +175,11 @@ public class CasosUsoConfig {
     @Bean
     public GestionarPlanillaUseCase gestionarPlanillaUseCase(CierrePlanillaPort cierrePort, ObraPort obraPort,
                                                              AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
-                                                             EgresoPort egresoPort, Clock clock,
+                                                             RegistroFinancieroPorOrigen registroFinanciero, Clock clock,
                                                              AuditoriaEventoPort auditoriaPort,
                                                              PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarPlanillaUseCase.class,
-                new GestionarPlanilla(cierrePort, obraPort, asistenciaPort, empleadoPort, egresoPort, clock, auditoriaPort),
+                new GestionarPlanilla(cierrePort, obraPort, asistenciaPort, empleadoPort, registroFinanciero, clock, auditoriaPort),
                 txManager);
     }
 

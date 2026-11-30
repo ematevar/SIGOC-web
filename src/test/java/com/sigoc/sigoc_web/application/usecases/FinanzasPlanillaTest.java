@@ -71,7 +71,7 @@ class FinanzasPlanillaTest {
         asistPort.datos.add(asistencia(3, 10, 1, LocalDate.of(2026, 4, 8), "FALTA"));
         asistPort.datos.add(asistencia(4, 11, 1, LocalDate.of(2026, 4, 6), "PRESENTE"));
 
-        GestionarPlanilla uc = new GestionarPlanilla(cierrePort, obraPort, asistPort, empPort, egresoPort, FIJO);
+        GestionarPlanilla uc = new GestionarPlanilla(cierrePort, obraPort, asistPort, empPort, new RegistrarFinanzasPorOrigen(null, egresoPort), FIJO);
 
         GestionarPlanillaUseCase.ResumenPlanilla preview = uc.previsualizar(
                 CONTADOR, 1, LocalDate.of(2026, 4, 6), LocalDate.of(2026, 4, 12));
@@ -101,7 +101,7 @@ class FinanzasPlanillaTest {
         AsistenciasFake asistPort = new AsistenciasFake();
         asistPort.datos.add(asistencia(1, 10, 1, LocalDate.of(2026, 4, 6), "FALTA"));
 
-        GestionarPlanilla uc = new GestionarPlanilla(cierrePort, obraPort, asistPort, empPort, egresoPort, FIJO);
+        GestionarPlanilla uc = new GestionarPlanilla(cierrePort, obraPort, asistPort, empPort, new RegistrarFinanzasPorOrigen(null, egresoPort), FIJO);
         assertThrows(ReglaNegocioException.class,
                 () -> uc.cerrar(CONTADOR, 1, LocalDate.of(2026, 4, 6), LocalDate.of(2026, 4, 12)));
     }
@@ -119,7 +119,7 @@ class FinanzasPlanillaTest {
         AsistenciasFake asistPort = new AsistenciasFake();
         asistPort.datos.add(asistencia(1, 12, 1, LocalDate.of(2026, 4, 6), "PRESENTE"));
 
-        CierrePlanilla cierre = new GestionarPlanilla(cierrePort, obraPort, asistPort, empPort, egresoPort, FIJO)
+        CierrePlanilla cierre = new GestionarPlanilla(cierrePort, obraPort, asistPort, empPort, new RegistrarFinanzasPorOrigen(null, egresoPort), FIJO)
                 .cerrar(CONTADOR, 1, LocalDate.of(2026, 4, 6), LocalDate.of(2026, 4, 12));
         assertEquals(new BigDecimal("100.00"), cierre.getMontoTotal());
         assertEquals(1, egresoPort.datos.size());
