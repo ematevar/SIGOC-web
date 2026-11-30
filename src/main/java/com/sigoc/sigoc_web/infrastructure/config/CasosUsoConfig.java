@@ -22,6 +22,12 @@ import java.time.ZoneId;
 public class CasosUsoConfig {
 
     @Bean
+    public RecuperarCapturaUseCase recuperarCapturaUseCase(TentativaCapturaPort tentativas,ComprobantePort comprobantes,
+            TransaccionPort transacciones,AplicarResultadoCaptura aplicador){
+        return new RecuperarCaptura(tentativas,comprobantes,transacciones,aplicador);
+    }
+
+    @Bean
     public AplicarResultadoCaptura aplicarResultadoCaptura(TentativaCapturaPort tentativas,PagoPort pagos,
             ComprobantePort comprobantes,ValorizacionPort valorizaciones,ObraPort obras,
             ConsultaIntegridadPagoPort integridad,ConsolidacionPago consolidacion,IntentosPago intentos,
