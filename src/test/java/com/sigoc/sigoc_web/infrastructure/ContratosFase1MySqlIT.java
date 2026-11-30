@@ -77,4 +77,35 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
             escritura[0].get(5,TimeUnit.SECONDS);
         } finally {pool.shutdownNow();assertTrue(pool.awaitTermination(5,TimeUnit.SECONDS));}
     }
+    @Autowired TransaccionPort transacciones;
+    @org.junit.jupiter.api.Test void nuevaSuspendeLaExteriorYConfirmaIndependientemente(){
+        var exterior=new TransactionTemplate(txManager);
+        exterior.executeWithoutResult(status->{
+            long conexion=jdbc.queryForObject("SELECT CONNECTION_ID()",Long.class);
+            transacciones.ejecutarNueva(()->{
+                assertTrue(TransactionSynchronizationManager.isActualTransactionActive());
+                assertNotEquals(conexion,jdbc.queryForObject("SELECT CONNECTION_ID()",Long.class));
+                jdbc.update("UPDATE material SET stock_actual=101 WHERE id_material=300");
+                return null;
+            });
+            assertEquals(conexion,jdbc.queryForObject("SELECT CONNECTION_ID()",Long.class));
+            status.setRollbackOnly();
+        });
+        assertEquals(101,jdbc.queryForObject("SELECT stock_actual FROM material WHERE id_material=300",Integer.class));
+    }
+    @org.junit.jupiter.api.Test void rechazoConfirmaPeroFalloTecnicoRevierteEnTxNueva(){
+        var rechazo=new com.sigoc.sigoc_web.domain.exceptions.PagoRechazadoException("rechazo contrato");
+        assertSame(rechazo,assertThrows(rechazo.getClass(),()->transacciones.ejecutarNuevaSinRollbackPagoRechazado(()->{
+            jdbc.update("UPDATE material SET stock_actual=102 WHERE id_material=300");throw rechazo;
+        })));
+        var tecnico=new IllegalStateException("fallo contrato");
+        assertSame(tecnico,assertThrows(tecnico.getClass(),()->transacciones.ejecutarNuevaSinRollbackPagoRechazado(()->{
+            jdbc.update("UPDATE material SET stock_actual=103 WHERE id_material=300");throw tecnico;
+        })));
+        assertEquals(102,jdbc.queryForObject("SELECT stock_actual FROM material WHERE id_material=300",Integer.class));
+        assertThrows(rechazo.getClass(),()->transacciones.ejecutarNueva(()->{
+            jdbc.update("UPDATE material SET stock_actual=104 WHERE id_material=300");throw rechazo;
+        }));
+        assertEquals(102,jdbc.queryForObject("SELECT stock_actual FROM material WHERE id_material=300",Integer.class));
+    }
 }
