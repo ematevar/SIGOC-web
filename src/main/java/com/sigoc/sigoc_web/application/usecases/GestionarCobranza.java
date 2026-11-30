@@ -24,6 +24,7 @@ import com.sigoc.sigoc_web.domain.services.ControlIntentosPago;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 import com.sigoc.sigoc_web.domain.validators.ValidadorSigoc;
 
+import com.sigoc.sigoc_web.domain.services.CotizacionCobro;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -172,8 +173,8 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
         Cliente cliente = obra != null && obra.getIdCliente() != null && clientePort != null
                 ? clientePort.findById(obra.getIdCliente()).orElse(null) : null;
 
-        BigDecimal tc = obtenerTipoCambioUsdPen(tipoCambioPort);
-        BigDecimal montoUsd = comp.getTotal().divide(tc, 2, RoundingMode.HALF_UP);
+        BigDecimal tc = CotizacionCobro.valor(tipoCambioPort);
+        BigDecimal montoUsd = CotizacionCobro.aUsd(comp.getTotal(), tc);
         LocalDateTime ahora = LocalDateTime.now(clock);
         boolean pagado = "PAGADO".equalsIgnoreCase(comp.getEstado());
         boolean expirado = !pagado && !comp.esEnlaceVigente(ahora);

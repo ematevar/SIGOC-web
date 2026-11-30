@@ -10,6 +10,7 @@ import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
+import com.sigoc.sigoc_web.domain.services.CotizacionCobro;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -38,7 +39,7 @@ public class GestionarTipoCambio implements GestionarTipoCambioUseCase {
 
     public TipoCambio obtenerActual() {
         return tipoCambioPort.findByPar("USD", "PEN")
-                .orElseGet(() -> new TipoCambio(null, "USD", "PEN", TIPO_CAMBIO_DEFECTO, LocalDateTime.now(clock), null));
+                .orElseGet(() -> new TipoCambio(null, "USD", "PEN", CotizacionCobro.POR_DEFECTO, LocalDateTime.now(clock), null));
     }
 
     @Override
