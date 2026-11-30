@@ -154,7 +154,7 @@ class CapturaDurableMySqlIT {
         var e=new RecuperarCapturaUseCase.Evidencia(base.proveedor(),base.orden(),base.captura(),base.monto(),base.moneda(),base.resultado(),base.referencia(),base.huellaSha256(),"alterado".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         assertThrows(ReglaNegocioException.class,()->recuperacion.resolver(CONT,t.id(),t.version(),e));
         assertEquals(0,contar("pago"));assertEquals(t.version(),tentativa().version());
-        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_RESOLUCION_RECHAZADA' AND id_usuario=4",Integer.class));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_ESCALADA_GERENTE' AND id_usuario=4",Integer.class));
     }
     @Test void gerenteNoSustituyeAlContadorNiAutorizaUnaResolucionDiscrepante(){
         provocarDesconocido();var t=tentativa();var gerente=new UsuarioSesion(9,"ger","Gerente",RolSistema.GERENTE,false);
