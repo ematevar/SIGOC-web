@@ -60,7 +60,7 @@ public final class AplicarResultadoCaptura {
         boolean importesValidos=r.montoCapturado()==null || coincideUsd(t,r.montoCapturado());
         boolean monedaValida=r.moneda()==null || "USD".equalsIgnoreCase(r.moneda());
         if(r.resultado()==Resultado.APROBADO && r.idCapturaExterna()!=null && !r.idCapturaExterna().isBlank()
-                && r.idCapturaExterna().length()<=80 && r.montoCapturado()!=null && "USD".equalsIgnoreCase(r.moneda()) && importesValidos)
+                && r.idCapturaExterna().length()<=80 && r.montoCapturado()!=null && r.montoCapturado().stripTrailingZeros().scale()<=2 && "USD".equalsIgnoreCase(r.moneda()) && importesValidos)
             nuevo=Estado.CONFIRMADA;
         else if(r.resultado()==Resultado.RECHAZADO && importesValidos && monedaValida) nuevo=Estado.RECHAZO_CONFIRMADO;
         else nuevo=Estado.DESCONOCIDA;
@@ -93,7 +93,7 @@ public final class AplicarResultadoCaptura {
         if(aprobada){
             if(pagos.findByIdCapturaExterna(t.idCapturaExterna()).isPresent())throw discrepancia("Captura previamente registrada sin finalizacion de tentativa.");
             pago=consolidacion.consolidar(x.obra(),x.valorizacion(),x.comprobante(),t.totalPen(),t.proveedor(),"EXT-"+t.idCapturaExterna(),
-                    t.proveedor(),t.idOrdenExterna(),t.idCapturaExterna(),t.montoCapturado(),"USD",t.tipoCambio(),null,null,
+                    t.proveedor(),t.idOrdenExterna(),t.idCapturaExterna(),t.montoCapturado().setScale(2,java.math.RoundingMode.UNNECESSARY),"USD",t.tipoCambio(),null,null,
                     "Cobro externo "+t.serieNumero()+" ("+t.idCapturaExterna()+")");
         }else{
             x.comprobante().setEstado("EMITIDO");comprobantes.guardar(x.comprobante());
