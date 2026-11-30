@@ -210,6 +210,9 @@ class ComprasConsumosTest {
     }
 
     private static final class ObrasFake implements ObraPort {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Obra> datos = new LinkedHashMap<>();
         @Override public List<Obra> findAllActivas() { return List.of(); }
         @Override public Optional<Obra> findById(Integer id) { return Optional.ofNullable(datos.get(id)); }
@@ -231,6 +234,9 @@ class ComprasConsumosTest {
     }
 
     private static final class MaterialesFake implements MaterialPort {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Material> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Material> datos = new LinkedHashMap<>();
         @Override public List<Material> findAllActivos() { return List.of(); }
         @Override public List<Material> findAlertasStockMinimo() { return List.of(); }

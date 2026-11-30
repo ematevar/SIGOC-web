@@ -132,6 +132,9 @@ class FinanzasPlanillaTest {
     private static ObraPort obraActiva(LocalDate inicio, LocalDate fin) {
         Obra obra = new Obra(1, "Obra Norte", "Lima", "Edificacion", new BigDecimal("50000"), inicio, fin, "En Ejecución", true, null);
         return new ObraPort() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer id) { return Objects.equals(id, 1) ? Optional.of(obra) : Optional.empty(); }
             @Override public Obra guardar(Obra o) { return o; }

@@ -12,9 +12,8 @@ public interface MaterialPort {
 
     Optional<Material> findById(Integer idMaterial);
 
-    default Optional<Material> findByIdParaActualizar(Integer idMaterial) {
-        return findById(idMaterial);
-    }
+    /** Requiere TX de escritura; retiene exclusion pesimista de la fila hasta commit/rollback. */
+    Optional<Material> findByIdParaActualizar(Integer idMaterial);
 
     Material guardar(Material material);
 

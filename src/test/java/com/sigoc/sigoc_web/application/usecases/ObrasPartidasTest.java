@@ -156,6 +156,9 @@ class ObrasPartidasTest {
     // ---------- Fakes ----------
 
     private static final class ObrasEnMemoria implements ObraPort {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Obra> datos = new LinkedHashMap<>();
         final Set<Integer> conMovimientos = new HashSet<>();
         int seq = 1;

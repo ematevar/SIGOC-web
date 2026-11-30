@@ -12,9 +12,8 @@ public interface ValorizacionPort {
 
     Optional<Valorizacion> findById(Integer idValorizacion);
 
-    default Optional<Valorizacion> findByIdParaActualizar(Integer idValorizacion) {
-        return findById(idValorizacion);
-    }
+    /** Requiere TX de escritura; retiene exclusion pesimista de la fila hasta commit/rollback. */
+    Optional<Valorizacion> findByIdParaActualizar(Integer idValorizacion);
 
     Valorizacion guardar(Valorizacion valorizacion);
 }
