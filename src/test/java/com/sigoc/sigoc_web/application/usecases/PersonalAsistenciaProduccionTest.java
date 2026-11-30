@@ -223,7 +223,6 @@ class PersonalAsistenciaProduccionTest {
         @Override public List<Partida> findActivasByObra(Integer id) { return List.of(); }
         @Override public Optional<Partida> findById(Integer id) { return Optional.ofNullable(datos.get(id)); }
         @Override public BigDecimal sumaPesosActivos(Integer idObra, Integer idEx) { return BigDecimal.ZERO; }
-        @Override public boolean tieneMovimientos(Integer id) { return false; }
         @Override public Partida guardar(Partida p) { return p; }
         @Override public void desactivar(Integer id) {}
     }

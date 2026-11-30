@@ -15,8 +15,6 @@ public interface PartidaPort {
 
     BigDecimal sumaPesosActivos(Integer idObra, Integer idPartidaExcluir);
 
-    boolean tieneMovimientos(Integer idPartida);
-
     Partida guardar(Partida partida);
 
     void desactivar(Integer idPartida);

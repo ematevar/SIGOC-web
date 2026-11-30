@@ -202,7 +202,7 @@ class ObrasPartidasTest {
                     .map(Partida::getPesoPresupuestal)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
-        @Override public boolean tieneMovimientos(Integer idPartida) { return conMovimientos.contains(idPartida); }
+        public boolean tieneMovimientos(Integer idPartida) { return conMovimientos.contains(idPartida); }
         @Override public Partida guardar(Partida partida) {
             if (partida.getIdPartida() == null) partida.setIdPartida(seq++);
             datos.put(partida.getIdPartida(), partida);
