@@ -158,6 +158,11 @@ public class CasosUsoConfig {
                 txManager);
     }
 
+    @Bean
+    public RegistroFinancieroPorOrigen registroFinancieroPorOrigen(IngresoPort ingresos,EgresoPort egresos){
+        return new RegistroFinancieroEnTransaccion(new RegistrarFinanzasPorOrigen(ingresos,egresos));
+    }
+
     // ---------- Finanzas, Planillas y Reportes (CU-13..CU-16) ----------
 
     @Bean

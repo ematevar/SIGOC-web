@@ -12,6 +12,7 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.Clock;
+import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -138,5 +139,35 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
         assertTrue(comprobantes.findByCodigoPago("ausente").isEmpty());
         jdbc.update("UPDATE comprobante SET activo=0 WHERE id_comprobante=800");
         assertTrue(comprobantes.findByCodigoPago("fase0-codigo").isEmpty());
+    }
+    @Autowired RegistroFinancieroPorOrigen registro;
+    @org.junit.jupiter.api.Test void registroPorOrigenRechazaAusenciaDeTxYTxSoloLectura(){
+        var c=new RegistroFinancieroPorOrigen.Compra(100,1,java.time.LocalDate.now(clock),"Factura","F1",java.math.BigDecimal.TEN);
+        var n=new RegistroFinancieroPorOrigen.Planilla(100,1,java.time.LocalDate.now(clock),java.time.LocalDate.now(clock),"Ana",1,java.math.BigDecimal.TEN);
+        var p=new RegistroFinancieroPorOrigen.PagoAprobado(100,1,java.time.LocalDate.now(clock),"Pago",java.math.BigDecimal.TEN);
+        assertThrows(IllegalStateException.class,()->registro.registrarCompra(c));
+        assertThrows(IllegalStateException.class,()->registro.registrarPlanilla(n));
+        assertThrows(IllegalStateException.class,()->registro.registrarPagoAprobado(p));
+        var lectura=new TransactionTemplate(txManager);lectura.setReadOnly(true);
+        lectura.executeWithoutResult(status->assertThrows(IllegalStateException.class,()->registro.registrarCompra(c)));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM egreso",Integer.class));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM ingreso",Integer.class));
+    }
+    @org.junit.jupiter.api.Test void registroPorOrigenParticipaEnRollbackExterior(){
+        new TransactionTemplate(txManager).executeWithoutResult(status->{
+            var compra=compraPort.guardarCompraConDetalles(cabecera(),java.util.List.of(detalle(300,"25.00")));
+            var pago=rechazo("ORIGEN",java.time.LocalDateTime.now(clock),true);
+            var fecha=java.time.LocalDate.now(clock).minusDays(2);
+            jdbc.update("INSERT INTO cierre_planilla(id_cierre,id_obra,fecha_inicio_periodo,fecha_fin_periodo,fecha_cierre,monto_total,id_usuario,activo) VALUES(600,100,?,?,?,10,1,1)",fecha,fecha,java.time.LocalDateTime.now(clock));
+            var idCompra=registro.registrarCompra(new RegistroFinancieroPorOrigen.Compra(100,compra.getIdCompra(),fecha,"Factura","F1",java.math.BigDecimal.TEN));
+            var idPlanilla=registro.registrarPlanilla(new RegistroFinancieroPorOrigen.Planilla(100,600,fecha,fecha,"Ana",1,java.math.BigDecimal.TEN));
+            var idPago=registro.registrarPagoAprobado(new RegistroFinancieroPorOrigen.PagoAprobado(100,pago.getIdPago(),fecha,"Pago",java.math.BigDecimal.TEN));
+            assertNotNull(idCompra);assertNotNull(idPlanilla);assertNotNull(idPago);
+            assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM egreso",Integer.class));
+            assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM ingreso",Integer.class));
+            status.setRollbackOnly();
+        });
+        for(String tabla:new String[]{"egreso","ingreso","compra_material","cierre_planilla","pago"})
+            assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM "+tabla,Integer.class),tabla);
     }
 }
