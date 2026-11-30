@@ -15,8 +15,6 @@ public interface ObraPort {
 
     Obra guardar(Obra obra);
 
-    boolean tieneMovimientos(Integer idObra);
-
     void desactivar(Integer idObra);
 
     void cerrar(Integer idObra);

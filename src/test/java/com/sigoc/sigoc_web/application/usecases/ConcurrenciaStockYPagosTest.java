@@ -74,7 +74,6 @@ class ConcurrenciaStockYPagosTest {
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer id) { return Optional.of(obra); }
             @Override public Obra guardar(Obra o) { return o; }
-            @Override public boolean tieneMovimientos(Integer id) { return false; }
             @Override public void desactivar(Integer id) {}
             @Override public void cerrar(Integer id) {}
         };
@@ -209,7 +208,6 @@ class ConcurrenciaStockYPagosTest {
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer id) { return Optional.of(obra); }
             @Override public Obra guardar(Obra o) { return o; }
-            @Override public boolean tieneMovimientos(Integer id) { return false; }
             @Override public void desactivar(Integer id) {}
             @Override public void cerrar(Integer id) {}
         };
