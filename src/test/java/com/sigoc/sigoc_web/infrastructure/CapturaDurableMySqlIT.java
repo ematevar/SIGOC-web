@@ -121,4 +121,90 @@ class CapturaDurableMySqlIT {
             assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));
         }finally{pool.shutdownNow();assertTrue(pool.awaitTermination(5,TimeUnit.SECONDS));}
     }
+    @Autowired RecuperarCapturaUseCase recuperacion;
+    static final UsuarioSesion CONT=new UsuarioSesion(4,"cont","Contador",RolSistema.CONTADOR,false);
+    RecuperarCapturaUseCase.Evidencia evidencia(RecuperarCapturaUseCase.ResultadoProveedor resultado,String captura){
+        String doc="PROVEEDOR|ORD-1|"+captura+"|31.47|USD|"+resultado;
+        byte[] bytes=doc.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        try{return new RecuperarCapturaUseCase.Evidencia("PROVEEDOR","ORD-1",captura,new BigDecimal("31.47"),"USD",resultado,"recibo-sintetico-001",
+                java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes)),bytes);
+        }catch(Exception ex){throw new AssertionError(ex);}
+    }
+    RecuperarCapturaUseCase.Evidencia evidenciaAprobada(){return evidencia(RecuperarCapturaUseCase.ResultadoProveedor.APROBADO,"CAP-1");}
+    @Test void resolucionSupervisadaVerificaEvidenciaVinculosYReplay(){
+        provocarDesconocido();var t=tentativa();var e=evidenciaAprobada();
+        var r=recuperacion.resolver(CONT,t.id(),t.version(),e);var repetida=recuperacion.resolver(CONT,t.id(),t.version(),e);
+        assertEquals("CONSOLIDADA",r.estado());assertEquals(r.idPago(),repetida.idPago());
+        assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));assertEquals("PAGADO",estado());
+        assertEquals(4,tentativa().idOperador());assertEquals(e.huellaSha256(),tentativa().huellaSha256());
+        var detalle=jdbc.queryForObject("SELECT detalle FROM auditoria_evento WHERE accion='CAPTURA_RESOLUCION_SUPERVISADA' ORDER BY id_evento DESC LIMIT 1",String.class);
+        assertTrue(detalle.contains(e.referencia()));assertTrue(detalle.contains(e.huellaSha256()));
+        assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_RESOLUCION_SUPERVISADA' AND id_usuario=4 AND rol='CONTADOR'",Integer.class));
+        verify(pasarela,times(1)).capturarOrden(anyString());
+    }
+    @Test void discrepanciaDeEvidenciaSeEscalaSinCambiarReserva(){
+        provocarDesconocido();var t=tentativa();var base=evidenciaAprobada();
+        var e=new RecuperarCapturaUseCase.Evidencia("OTRO",base.orden(),base.captura(),base.monto(),base.moneda(),base.resultado(),base.referencia(),base.huellaSha256(),base.documentoProveedor());
+        assertThrows(DiscrepanciaCapturaException.class,()->recuperacion.resolver(CONT,t.id(),t.version(),e));
+        assertEquals(t.version(),tentativa().version());assertEquals("PENDIENTE_CAPTURA",estado());assertEquals(0,contar("pago"));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_ESCALADA_GERENTE' AND id_usuario=4",Integer.class));
+    }
+    @Test void permisoNoSustituyeDocumentoYHuella(){
+        provocarDesconocido();var t=tentativa();var base=evidenciaAprobada();
+        var e=new RecuperarCapturaUseCase.Evidencia(base.proveedor(),base.orden(),base.captura(),base.monto(),base.moneda(),base.resultado(),base.referencia(),base.huellaSha256(),"alterado".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        assertThrows(ReglaNegocioException.class,()->recuperacion.resolver(CONT,t.id(),t.version(),e));
+        assertEquals(0,contar("pago"));assertEquals(t.version(),tentativa().version());
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_RESOLUCION_RECHAZADA' AND id_usuario=4",Integer.class));
+    }
+    @Test void gerenteNoSustituyeAlContadorNiAutorizaUnaResolucionDiscrepante(){
+        provocarDesconocido();var t=tentativa();var gerente=new UsuarioSesion(9,"ger","Gerente",RolSistema.GERENTE,false);
+        assertThrows(AccesoDenegadoException.class,()->recuperacion.resolver(gerente,t.id(),t.version(),evidenciaAprobada()));
+        assertThrows(AccesoDenegadoException.class,()->recuperacion.pendientes(gerente));assertEquals(0,contar("pago"));
+    }
+    @Test void integridadUnoAUnoAlteradaSeEscalaSinCrearOtroIngreso(){
+        var pago=capturar();var t=tentativa();jdbc.update("UPDATE pago SET id_ingreso_generado=NULL WHERE id_pago=?",pago.getIdPago());
+        assertThrows(DiscrepanciaCapturaException.class,()->recuperacion.resolver(CONT,t.id(),t.version(),evidenciaAprobada()));
+        assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));assertEquals("PAGADO",estado());
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_ESCALADA_GERENTE' AND id_usuario=4",Integer.class));
+        verify(pasarela,times(1)).capturarOrden(anyString());
+    }
+    @Test void dosResolutoresAplicanUnaSolaConsolidacion() throws Exception {
+        provocarDesconocido();var t=tentativa();var e=evidenciaAprobada();var inicio=new CountDownLatch(1);var pool=Executors.newFixedThreadPool(2);
+        Callable<RecuperarCapturaUseCase.Resolucion> resolver=()->{assertTrue(inicio.await(5,TimeUnit.SECONDS));return recuperacion.resolver(CONT,t.id(),t.version(),e);};
+        try{var uno=pool.submit(resolver);var dos=pool.submit(resolver);inicio.countDown();var a=uno.get(20,TimeUnit.SECONDS);var b=dos.get(20,TimeUnit.SECONDS);assertEquals(a.idPago(),b.idPago());assertEquals("CONSOLIDADA",a.estado());}
+        finally{pool.shutdownNow();assertTrue(pool.awaitTermination(5,TimeUnit.SECONDS));}
+        assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));verify(pasarela,times(1)).capturarOrden(anyString());
+    }
+    @ParameterizedTest @ValueSource(strings={"aprobada","desconocida","contradictoria"})
+    void respuestaTardiaNoDeshaceLaResolucionSupervisada(String caso) throws Exception {
+        var entro=new CountDownLatch(1);var responder=new CountDownLatch(1);var pool=Executors.newSingleThreadExecutor();
+        doAnswer(i->{assertFalse(TransactionSynchronizationManager.isActualTransactionActive());entro.countDown();assertTrue(responder.await(20,TimeUnit.SECONDS));
+            return caso.equals("desconocida")?ResultadoCaptura.desconocido("tardia"):aprobada(caso.equals("contradictoria")?"OTRA-CAP":"CAP-1");
+        }).when(pasarela).capturarOrden("ORD-1");
+        try{
+            var futura=pool.submit(this::capturar);assertTrue(entro.await(5,TimeUnit.SECONDS));var t=tentativa();
+            var r=recuperacion.resolver(CONT,t.id(),t.version(),evidenciaAprobada());responder.countDown();
+            if(caso.equals("contradictoria"))assertThrows(ExecutionException.class,()->futura.get(10,TimeUnit.SECONDS));
+            else assertEquals(r.idPago(),futura.get(10,TimeUnit.SECONDS).getIdPago());
+            assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));assertEquals("PAGADO",estado());
+        }finally{responder.countDown();pool.shutdownNow();assertTrue(pool.awaitTermination(5,TimeUnit.SECONDS));}
+    }
+    @Test void rechazoSupervisadoConservaPagoRechazadoSinIngreso(){
+        provocarDesconocido();var t=tentativa();var r=recuperacion.resolver(CONT,t.id(),t.version(),evidencia(RecuperarCapturaUseCase.ResultadoProveedor.RECHAZADO,null));
+        assertEquals("RECHAZADA",r.estado());assertEquals("EMITIDO",estado());assertEquals(1,contar("pago"));assertEquals(0,contar("ingreso"));verify(pasarela,times(1)).capturarOrden(anyString());
+    }
+    @Test void desconocidoSupervisadoPermaneceEnRevision(){
+        provocarDesconocido();var t=tentativa();var r=recuperacion.resolver(CONT,t.id(),t.version(),evidencia(RecuperarCapturaUseCase.ResultadoProveedor.DESCONOCIDO,null));
+        assertEquals("DESCONOCIDA",r.estado());assertNull(r.idPago());assertEquals("PENDIENTE_CAPTURA",estado());assertEquals(0,contar("pago"));assertEquals(0,contar("ingreso"));
+        assertThrows(ReglaNegocioException.class,this::capturar);verify(pasarela,times(1)).capturarOrden(anyString());
+    }
+    @Test void reservaHistoricaSinCorrelacionNuncaSeInventa(){
+        jdbc.update("UPDATE comprobante SET estado='PENDIENTE_CAPTURA' WHERE id_comprobante=800");
+        var lista=recuperacion.pendientes(CONT);assertEquals(1,lista.size());assertEquals("HISTORICA_SIN_CORRELACION",lista.getFirst().estado());assertNull(lista.getFirst().idTentativa());
+        assertThrows(ReglaNegocioException.class,()->recuperacion.resolver(CONT,null,0,evidenciaAprobada()));assertEquals(0,contar("tentativa_captura"));assertEquals("PENDIENTE_CAPTURA",estado());
+    }
+    @Test void versionObsoletaNoResuelveUnaIncertidumbrePosterior(){
+        provocarDesconocido();var t=tentativa();recuperacion.resolver(CONT,t.id(),t.version(),evidencia(RecuperarCapturaUseCase.ResultadoProveedor.DESCONOCIDO,null));
+        assertThrows(ReglaNegocioException.class,()->recuperacion.resolver(CONT,t.id(),t.version(),evidenciaAprobada()));assertEquals(0,contar("pago"));assertEquals("PENDIENTE_CAPTURA",estado());
+    }
 }
