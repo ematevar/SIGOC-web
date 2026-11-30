@@ -17,9 +17,7 @@ public interface ComprobantePort {
 
     Optional<Comprobante> findBySerieNumero(String serieNumero);
 
-    default Optional<Comprobante> findByCodigoPago(String codigoPago) {
-        return Optional.empty();
-    }
+    Optional<Comprobante> findByCodigoPago(String codigoPago);
 
     default int maxNumeroBySerie(String serie) {
         return findAllActivos().stream()
