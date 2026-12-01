@@ -5,7 +5,7 @@ import com.sigoc.sigoc_web.domain.models.Asistencia;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
 import com.sigoc.sigoc_web.domain.models.CierrePlanilla;
 import com.sigoc.sigoc_web.domain.models.Empleado;
-import com.sigoc.sigoc_web.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarPlanillaUseCase;
 import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
@@ -13,7 +13,7 @@ import com.sigoc.sigoc_web.domain.ports.out.AsistenciaPort;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.CierrePlanillaPort;
 import com.sigoc.sigoc_web.domain.ports.out.EmpleadoPort;
-import com.sigoc.sigoc_web.domain.ports.out.BloqueoObraPort;
+import com.sigoc.sigoc_web.modules.obras.api.BloqueoObrasApi;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -32,20 +32,20 @@ import java.util.Map;
 public class GestionarPlanilla implements GestionarPlanillaUseCase {
 
     private final CierrePlanillaPort cierrePort;
-    private final BloqueoObraPort obraPort;
+    private final BloqueoObrasApi obraPort;
     private final AsistenciaPort asistenciaPort;
     private final EmpleadoPort empleadoPort;
     private final RegistroFinancieroPorOrigen registroFinanciero;
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public GestionarPlanilla(CierrePlanillaPort cierrePort, BloqueoObraPort obraPort,
+    public GestionarPlanilla(CierrePlanillaPort cierrePort, BloqueoObrasApi obraPort,
                              AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
                              RegistroFinancieroPorOrigen registroFinanciero, Clock clock) {
         this(cierrePort, obraPort, asistenciaPort, empleadoPort, registroFinanciero, clock, null);
     }
 
-    public GestionarPlanilla(CierrePlanillaPort cierrePort, BloqueoObraPort obraPort,
+    public GestionarPlanilla(CierrePlanillaPort cierrePort, BloqueoObrasApi obraPort,
                              AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
                              RegistroFinancieroPorOrigen registroFinanciero, Clock clock, AuditoriaEventoPort auditoriaPort) {
         this.cierrePort = cierrePort;
@@ -60,7 +60,7 @@ public class GestionarPlanilla implements GestionarPlanillaUseCase {
     private record LineaPlanilla(Empleado empleado, long dias, BigDecimal subtotal) {
     }
 
-    private record CalculoPlanilla(Obra obra, List<LineaPlanilla> lineas, BigDecimal total) {
+    private record CalculoPlanilla(ObraVista obra, List<LineaPlanilla> lineas, BigDecimal total) {
     }
 
     @Override
@@ -133,7 +133,7 @@ public class GestionarPlanilla implements GestionarPlanillaUseCase {
             throw new ReglaNegocioException("Verifica la obra y el rango de fechas (sin fechas futuras).");
         }
 
-        Obra obra = (bloquearObra ? obraPort.findByIdParaActualizar(idObra) : obraPort.findById(idObra)).orElse(null);
+        ObraVista obra = (bloquearObra ? obraPort.findByIdParaActualizar(idObra) : obraPort.findById(idObra)).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("La obra no existe o no está operativa (RF-14).");
         }

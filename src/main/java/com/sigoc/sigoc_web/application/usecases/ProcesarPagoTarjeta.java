@@ -4,7 +4,7 @@ import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
-import com.sigoc.sigoc_web.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.Pago;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoTarjetaUseCase;
@@ -45,7 +45,7 @@ public class ProcesarPagoTarjeta implements ProcesarPagoTarjetaUseCase {
         ConsultaEnlacePagable.ContextoEnlace ctx = enlaces.validar(codigoPago, true);
         Comprobante comp = ctx.comprobante();
         Valorizacion val = ctx.valorizacion();
-        Obra obra = ctx.obra();
+        ObraVista obra = ctx.obra();
 
         PasarelaTarjetaPort.ResultadoTarjeta res = pasarelaTarjetaPort.cobrarTarjeta(
                 numeroTarjeta, titular, vencimiento, cvv, comp.getTotal());

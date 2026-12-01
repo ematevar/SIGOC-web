@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
@@ -43,7 +44,7 @@ class CalculosLineaBaseTest {
 
         assertEquals(new BigDecimal("38.22"), new GestionarAvance(avances, partidas, obras, CLOCK)
                 .obtenerAvanceObra(ACTOR, 1));
-        var corte = new GestionarValorizacion(valorizaciones, obras, partidas, avances, CLOCK)
+        var corte = new GestionarValorizacion(valorizaciones,PuentesObrasPrueba.bloqueo(obras),PuentesObrasPrueba.partidas(partidas),PuentesObrasPrueba.avances(avances,partidas), CLOCK)
                 .previsualizar(ACTOR, 1, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 15));
         assertAll(() -> assertEquals(new BigDecimal("30.44"), corte.avanceAcumulado()),
                 () -> assertEquals(new BigDecimal("30.44"), corte.porcentajeAvancePeriodo()),

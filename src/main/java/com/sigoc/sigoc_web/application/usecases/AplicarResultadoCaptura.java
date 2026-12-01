@@ -1,4 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
@@ -13,19 +15,19 @@ import java.util.Objects;
 /** Participa en la TX corta del llamador. Orden de locks: comprobante, valorizacion, tentativa. */
 public final class AplicarResultadoCaptura {
     public record Aplicacion(TentativaCaptura tentativa,Pago pago) {}
-    private record Contexto(TentativaCaptura tentativa,Comprobante comprobante,Valorizacion valorizacion,Obra obra) {}
+    private record Contexto(TentativaCaptura tentativa,Comprobante comprobante,Valorizacion valorizacion,ObraVista obra) {}
     private final TentativaCapturaPort tentativas;
     private final PagoPort pagos;
     private final ComprobantePort comprobantes;
     private final ValorizacionPort valorizaciones;
-    private final ConsultaObraPort obras;
+    private final ConsultaObrasApi obras;
     private final ConsultaIntegridadPagoPort integridad;
     private final ConsolidacionPago consolidacion;
     private final IntentosPago intentos;
     private final AuditoriaEventoPort auditoria;
     private final Clock clock;
     public AplicarResultadoCaptura(TentativaCapturaPort tentativas,PagoPort pagos,ComprobantePort comprobantes,
-            ValorizacionPort valorizaciones,ConsultaObraPort obras,ConsultaIntegridadPagoPort integridad,
+            ValorizacionPort valorizaciones,ConsultaObrasApi obras,ConsultaIntegridadPagoPort integridad,
             ConsolidacionPago consolidacion,IntentosPago intentos,AuditoriaEventoPort auditoria,Clock clock){
         this.tentativas=Objects.requireNonNull(tentativas);this.pagos=Objects.requireNonNull(pagos);
         this.comprobantes=Objects.requireNonNull(comprobantes);this.valorizaciones=Objects.requireNonNull(valorizaciones);

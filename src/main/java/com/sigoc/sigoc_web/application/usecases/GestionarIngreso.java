@@ -2,11 +2,11 @@ package com.sigoc.sigoc_web.application.usecases;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.Ingreso;
-import com.sigoc.sigoc_web.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarIngresoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.IngresoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -21,10 +21,10 @@ import java.util.List;
 public class GestionarIngreso implements GestionarIngresoUseCase {
 
     private final IngresoPort ingresoPort;
-    private final ConsultaObraPort obraPort;
+    private final ConsultaObrasApi obraPort;
     private final Clock clock;
 
-    public GestionarIngreso(IngresoPort ingresoPort, ConsultaObraPort obraPort, Clock clock) {
+    public GestionarIngreso(IngresoPort ingresoPort, ConsultaObrasApi obraPort, Clock clock) {
         this.ingresoPort = ingresoPort;
         this.obraPort = obraPort;
         this.clock = clock;
@@ -47,7 +47,7 @@ public class GestionarIngreso implements GestionarIngresoUseCase {
             throw new ReglaNegocioException("Verifica obra, fecha, concepto y monto válido.");
         }
 
-        Obra obra = obraPort.findById(idObra).orElse(null);
+        ObraVista obra = obraPort.findById(idObra).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("La obra no existe o está cerrada (RF-13).");
         }

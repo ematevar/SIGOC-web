@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
-import com.sigoc.sigoc_web.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.Pago;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
@@ -25,7 +25,7 @@ public final class ConsolidacionPago {
         this.pagoPort=pagoPort;this.registroFinanciero=registroFinanciero;
         this.comprobantePort=comprobantePort;this.valorizacionPort=valorizacionPort;this.clock=clock;
     }
-    public Pago consolidar(Obra obra, Valorizacion val,
+    public Pago consolidar(ObraVista obra, Valorizacion val,
                                       Comprobante comp, BigDecimal montoPen, String metodo, String codigoOp,
                                       String pasarela, String idOrdenExterna, String idCapturaExterna,
                                       BigDecimal montoCobro, String monedaCobro, BigDecimal tc,

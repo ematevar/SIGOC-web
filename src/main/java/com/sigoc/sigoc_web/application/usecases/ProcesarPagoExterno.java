@@ -5,13 +5,13 @@ import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
-import com.sigoc.sigoc_web.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.Pago;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoExternoUseCase;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
 import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
@@ -36,7 +36,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
     private final IntentosPago intentos;
     private final ConsolidacionPago consolidacion;
     private final PagoPort pagoPort;
-    private final ConsultaObraPort obraPort;
+    private final ConsultaObrasApi obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
     private final TipoCambioPort tipoCambioPort;
@@ -45,7 +45,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public ProcesarPagoExterno(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public ProcesarPagoExterno(PagoPort pagoPort, ConsultaObrasApi obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;
@@ -130,7 +130,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
                     .orElseThrow(() -> new RecursoNoEncontradoException("El comprobante no existe."));
             Valorizacion val = valorizacionPort.findByIdParaActualizar(reserva.idValorizacion())
                     .orElseThrow(() -> new RecursoNoEncontradoException("La valorización asociada no existe."));
-            Obra obra = obraPort.findById(reserva.idObra())
+            ObraVista obra = obraPort.findById(reserva.idObra())
                     .orElseThrow(() -> new RecursoNoEncontradoException("La obra asociada no existe."));
 
             if (cap.idCapturaExterna() != null && pagoPort.findByIdCapturaExterna(cap.idCapturaExterna()).isPresent()) {

@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
@@ -19,7 +20,7 @@ class ConsultaEnlacePagableTest {
     final ValorizacionPort vals=mock(ValorizacionPort.class);
     final ObrasPrueba obras=mock(ObrasPrueba.class);
     final PagoPort pagos=mock(PagoPort.class);
-    final ConsultaEnlacePagable consulta=new ConsultaEnlacePagable(comps, vals, obras, clock, new IntentosPago(pagos, clock, 72));
+    final ConsultaEnlacePagable consulta=new ConsultaEnlacePagable(comps, vals,PuentesObrasPrueba.lectura(obras), clock, new IntentosPago(pagos, clock, 72));
     Comprobante c;Valorizacion v;Obra o;
     @BeforeEach void datos(){
         c=new Comprobante();c.setIdComprobante(1);c.setCodigoPago("codigo");c.setIdValorizacion(2);c.setActivo(true);c.setEstado("EMITIDO");c.setVenceEl(LocalDateTime.now(clock).plusHours(72));
@@ -30,7 +31,7 @@ class ConsultaEnlacePagableTest {
         when(obras.findById(3)).thenReturn(Optional.of(o));when(pagos.findFechasRechazosDesde(any(),any())).thenReturn(List.of());
     }
     @ParameterizedTest @ValueSource(booleans={false,true}) void lecturaYBloqueoConservanElMismoContexto(boolean bloquear){
-        var r=consulta.validar(" codigo ",bloquear);assertSame(c,r.comprobante());assertSame(v,r.valorizacion());assertSame(o,r.obra());
+        var r=consulta.validar(" codigo ",bloquear);assertSame(c,r.comprobante());assertSame(v,r.valorizacion());assertEquals(PuentesObrasPrueba.vista(o),r.obra());
         verify(comps,bloquear?times(1):never()).findByIdParaActualizar(1);
         verify(vals,bloquear?times(1):never()).findByIdParaActualizar(2);
     }

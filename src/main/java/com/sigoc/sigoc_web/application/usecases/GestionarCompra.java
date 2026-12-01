@@ -4,14 +4,14 @@ import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.CompraMaterial;
 import com.sigoc.sigoc_web.domain.models.DetalleCompra;
 import com.sigoc.sigoc_web.domain.models.Material;
-import com.sigoc.sigoc_web.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.Proveedor;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarCompraUseCase;
 import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.CompraPort;
 import com.sigoc.sigoc_web.domain.ports.out.StockMaterialPort;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
 import com.sigoc.sigoc_web.domain.ports.out.ProveedorPort;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
@@ -32,12 +32,12 @@ public class GestionarCompra implements GestionarCompraUseCase {
 
     private final CompraPort compraPort;
     private final ProveedorPort proveedorPort;
-    private final ConsultaObraPort obraPort;
+    private final ConsultaObrasApi obraPort;
     private final StockMaterialPort materialPort;
     private final RegistroFinancieroPorOrigen registroFinanciero;
     private final Clock clock;
 
-    public GestionarCompra(CompraPort compraPort, ProveedorPort proveedorPort, ConsultaObraPort obraPort,
+    public GestionarCompra(CompraPort compraPort, ProveedorPort proveedorPort, ConsultaObrasApi obraPort,
                            StockMaterialPort materialPort, RegistroFinancieroPorOrigen registroFinanciero, Clock clock) {
         this.compraPort = compraPort;
         this.proveedorPort = proveedorPort;
@@ -86,7 +86,7 @@ public class GestionarCompra implements GestionarCompraUseCase {
         if (proveedor == null) {
             throw new ReglaNegocioException("El proveedor seleccionado no existe o se encuentra inactivo (RF-07).");
         }
-        Obra obra = obraPort.findById(idObra).orElse(null);
+        ObraVista obra = obraPort.findById(idObra).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("La obra seleccionada no existe o no se encuentra activa (RF-07).");
         }
