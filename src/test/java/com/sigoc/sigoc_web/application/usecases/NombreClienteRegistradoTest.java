@@ -65,7 +65,8 @@ class NombreClienteRegistradoTest {
         renombrar();
         assertEquals("Nombre registrado",obra.getCliente());verify(obras,never()).guardar(any());
         assertEquals("Cliente vigente",publico());
-        assertTrue(pdf().contains("Cliente vigente"));assertFalse(pdf().contains("Nombre registrado"));
+        String texto=pdf();assertTrue(texto.contains("Cliente vigente"));assertFalse(texto.contains("Nombre registrado"));
+        assertTrue(texto.contains("Cliente:"));assertFalse(texto.contains("ClienteVista:"));
     }
     @Test void guardarObraActualizaNombreDesdeElClienteVinculado(){
         renombrar();

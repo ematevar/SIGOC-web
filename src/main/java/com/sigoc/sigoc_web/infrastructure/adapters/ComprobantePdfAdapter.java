@@ -75,7 +75,7 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
                     : (obra != null && obra.getCliente() != null ? obra.getCliente() : "No especificado");
             agregarPar(datos, "Obra:", nombreObra, fEtiqueta, fTexto);
             agregarPar(datos, "Valorización N°:", val != null && val.getNumero() != null ? "N° " + val.getNumero() : "-", fEtiqueta, fTexto);
-            agregarPar(datos, "ClienteVista:", nombreCliente, fEtiqueta, fTexto);
+            agregarPar(datos, "Cliente:", nombreCliente, fEtiqueta, fTexto);
             agregarPar(datos, "Periodo:", val != null ? val.getPeriodo() : "-", fEtiqueta, fTexto);
 
             doc.add(datos);
