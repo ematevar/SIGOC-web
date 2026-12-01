@@ -6,7 +6,7 @@ import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import com.sigoc.sigoc_web.support.clientes.api.ClienteVista;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
-import com.sigoc.sigoc_web.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.out.ExportadorComprobantePdfPort;
 import org.springframework.stereotype.Component;
@@ -28,7 +28,7 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
     private static final DateTimeFormatter FECHA_HORA_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @Override
-    public byte[] generarPdf(Comprobante comp, Valorizacion val, Obra obra, ClienteVista cliente) {
+    public byte[] generarPdf(Comprobante comp, Valorizacion val, ObraVista obra, ClienteVista cliente) {
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
             Document doc = new Document(PageSize.A4, 40, 40, 36, 36);
             PdfWriter.getInstance(doc, baos);

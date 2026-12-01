@@ -3,14 +3,14 @@ package com.sigoc.sigoc_web.application.usecases;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.ConsumoMaterial;
 import com.sigoc.sigoc_web.domain.models.Material;
-import com.sigoc.sigoc_web.domain.models.Obra;
-import com.sigoc.sigoc_web.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
+import com.sigoc.sigoc_web.modules.obras.api.PartidaVista;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarConsumoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.ConsumoPort;
 import com.sigoc.sigoc_web.domain.ports.out.StockMaterialPort;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
-import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaPartidasApi;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -26,12 +26,12 @@ public class GestionarConsumo implements GestionarConsumoUseCase {
 
     private final ConsumoPort consumoPort;
     private final StockMaterialPort materialPort;
-    private final PartidaPort partidaPort;
-    private final ConsultaObraPort obraPort;
+    private final ConsultaPartidasApi partidaPort;
+    private final ConsultaObrasApi obraPort;
     private final Clock clock;
 
     public GestionarConsumo(ConsumoPort consumoPort, StockMaterialPort materialPort,
-                            PartidaPort partidaPort, ConsultaObraPort obraPort, Clock clock) {
+                            ConsultaPartidasApi partidaPort, ConsultaObrasApi obraPort, Clock clock) {
         this.consumoPort = consumoPort;
         this.materialPort = materialPort;
         this.partidaPort = partidaPort;
@@ -60,11 +60,11 @@ public class GestionarConsumo implements GestionarConsumoUseCase {
             throw new ReglaNegocioException("La cantidad debe ser mayor que cero.");
         }
 
-        Partida partida = partidaPort.findById(idPartida).filter(Partida::isActivo).orElse(null);
+        PartidaVista partida = partidaPort.findPartida(idPartida).filter(PartidaVista::isActivo).orElse(null);
         if (partida == null) {
             throw new ReglaNegocioException("La partida seleccionada no existe o está inactiva.");
         }
-        Obra obra = obraPort.findById(partida.getIdObra()).orElse(null);
+        ObraVista obra = obraPort.findById(partida.getIdObra()).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("Solo se puede registrar consumo de materiales en partidas de una obra activa (RF-08).");
         }

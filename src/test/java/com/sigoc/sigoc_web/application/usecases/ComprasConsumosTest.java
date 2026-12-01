@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.fixtures.MaterialesPrueba;
@@ -45,8 +46,8 @@ class ComprasConsumosTest {
         partidaPort = new PartidasFake();
         materialPort = new MaterialesFake();
 
-        gestionarCompra = new GestionarCompra(compraPort, proveedorPort, obraPort, materialPort, new RegistrarFinanzasPorOrigen(null, egresoPort), clock);
-        gestionarConsumo = new GestionarConsumo(consumoPort, materialPort, partidaPort, obraPort, clock);
+        gestionarCompra = new GestionarCompra(compraPort, proveedorPort,PuentesObrasPrueba.lectura(obraPort), materialPort, new RegistrarFinanzasPorOrigen(null, egresoPort), clock);
+        gestionarConsumo = new GestionarConsumo(consumoPort, materialPort,PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.lectura(obraPort), clock);
 
         proveedorPort.datos.put(1, new Proveedor(1, "Proveedora SAC", "20123456789", null, null, true));
         obraPort.datos.put(1, new Obra(1, "Colegio", "MINEDU", "Lima",

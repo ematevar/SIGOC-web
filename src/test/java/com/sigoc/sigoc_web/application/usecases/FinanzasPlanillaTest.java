@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
@@ -25,7 +26,7 @@ class FinanzasPlanillaTest {
     void ingresoExigeRangoPlanificadoDeObraYSoloContador() {
         ObrasPrueba obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
         IngresosFake ingresoPort = new IngresosFake();
-        GestionarIngreso uc = new GestionarIngreso(ingresoPort, obraPort, FIJO);
+        GestionarIngreso uc = new GestionarIngreso(ingresoPort,PuentesObrasPrueba.lectura(obraPort), FIJO);
 
         assertThrows(AccesoDenegadoException.class,
                 () -> uc.registrar(RESIDENTE, 1, LocalDate.of(2026, 4, 10), "Adelanto", new BigDecimal("5000")));
@@ -44,7 +45,7 @@ class FinanzasPlanillaTest {
     void egresoOtroSoloObraOperableYFechaNoFutura() {
         ObrasPrueba obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
         EgresosFake egresoPort = new EgresosFake();
-        GestionarEgreso uc = new GestionarEgreso(egresoPort, obraPort, FIJO);
+        GestionarEgreso uc = new GestionarEgreso(egresoPort,PuentesObrasPrueba.lectura(obraPort), FIJO);
 
         assertThrows(ReglaNegocioException.class,
                 () -> uc.registrar(CONTADOR, 1, LocalDate.of(2026, 4, 20), "Futuro", new BigDecimal("100")));
@@ -72,7 +73,7 @@ class FinanzasPlanillaTest {
         asistPort.datos.add(asistencia(3, 10, 1, LocalDate.of(2026, 4, 8), "FALTA"));
         asistPort.datos.add(asistencia(4, 11, 1, LocalDate.of(2026, 4, 6), "PRESENTE"));
 
-        GestionarPlanilla uc = new GestionarPlanilla(cierrePort, obraPort, asistPort, empPort, new RegistrarFinanzasPorOrigen(null, egresoPort), FIJO);
+        GestionarPlanilla uc = new GestionarPlanilla(cierrePort,PuentesObrasPrueba.bloqueo(obraPort), asistPort, empPort, new RegistrarFinanzasPorOrigen(null, egresoPort), FIJO);
 
         GestionarPlanillaUseCase.ResumenPlanilla preview = uc.previsualizar(
                 CONTADOR, 1, LocalDate.of(2026, 4, 6), LocalDate.of(2026, 4, 12));
@@ -102,7 +103,7 @@ class FinanzasPlanillaTest {
         AsistenciasFake asistPort = new AsistenciasFake();
         asistPort.datos.add(asistencia(1, 10, 1, LocalDate.of(2026, 4, 6), "FALTA"));
 
-        GestionarPlanilla uc = new GestionarPlanilla(cierrePort, obraPort, asistPort, empPort, new RegistrarFinanzasPorOrigen(null, egresoPort), FIJO);
+        GestionarPlanilla uc = new GestionarPlanilla(cierrePort,PuentesObrasPrueba.bloqueo(obraPort), asistPort, empPort, new RegistrarFinanzasPorOrigen(null, egresoPort), FIJO);
         assertThrows(ReglaNegocioException.class,
                 () -> uc.cerrar(CONTADOR, 1, LocalDate.of(2026, 4, 6), LocalDate.of(2026, 4, 12)));
     }
@@ -120,7 +121,7 @@ class FinanzasPlanillaTest {
         AsistenciasFake asistPort = new AsistenciasFake();
         asistPort.datos.add(asistencia(1, 12, 1, LocalDate.of(2026, 4, 6), "PRESENTE"));
 
-        CierrePlanilla cierre = new GestionarPlanilla(cierrePort, obraPort, asistPort, empPort, new RegistrarFinanzasPorOrigen(null, egresoPort), FIJO)
+        CierrePlanilla cierre = new GestionarPlanilla(cierrePort,PuentesObrasPrueba.bloqueo(obraPort), asistPort, empPort, new RegistrarFinanzasPorOrigen(null, egresoPort), FIJO)
                 .cerrar(CONTADOR, 1, LocalDate.of(2026, 4, 6), LocalDate.of(2026, 4, 12));
         assertEquals(new BigDecimal("100.00"), cierre.getMontoTotal());
         assertEquals(1, egresoPort.datos.size());

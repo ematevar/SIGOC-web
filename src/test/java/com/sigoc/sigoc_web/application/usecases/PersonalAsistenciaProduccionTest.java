@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
@@ -42,8 +43,8 @@ class PersonalAsistenciaProduccionTest {
         partidaPort = new PartidasFake();
 
         gestionarEmpleado = new GestionarEmpleado(empleadoPort);
-        gestionarAsistencia = new GestionarAsistencia(asistenciaPort, empleadoPort, obraPort, clock);
-        gestionarProduccion = new GestionarProduccion(produccionPort, empleadoPort, partidaPort, obraPort, asistenciaPort, clock);
+        gestionarAsistencia = new GestionarAsistencia(asistenciaPort, empleadoPort,PuentesObrasPrueba.lectura(obraPort), clock);
+        gestionarProduccion = new GestionarProduccion(produccionPort, empleadoPort,PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.lectura(obraPort), asistenciaPort, clock);
 
         obraPort.datos.put(1, new Obra(1, "Colegio", "MINEDU", "Lima",
                 new BigDecimal("100000"), LocalDate.of(2026, 9, 1), LocalDate.of(2027, 5, 31),

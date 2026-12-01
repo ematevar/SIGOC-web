@@ -5,7 +5,7 @@ import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
 import com.sigoc.sigoc_web.support.clientes.api.ClienteVista;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
-import com.sigoc.sigoc_web.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.Pago;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
@@ -13,7 +13,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarCobranzaUseCase;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.support.clientes.api.ConsultaClientesApi;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
 import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
@@ -40,7 +40,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     private final IntentosPago intentos;
     private final ConsolidacionPago consolidacion;
     private final PagoPort pagoPort;
-    private final ConsultaObraPort obraPort;
+    private final ConsultaObrasApi obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
     private final ConsultaClientesApi clientePort;
@@ -49,11 +49,11 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public GestionarCobranza(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ConsultaClientesApi clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranza(PagoPort pagoPort, ConsultaObrasApi obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ConsultaClientesApi clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this(pagoPort, obraPort, valorizacionPort, comprobantePort, clientePort, tipoCambioPort, pasarelaExternaPort, clock, null, enlaces, intentos, consolidacion);
     }
 
-    public GestionarCobranza(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ConsultaClientesApi clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranza(PagoPort pagoPort, ConsultaObrasApi obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ConsultaClientesApi clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;
@@ -84,7 +84,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
         if (idObra == null || idObra <= 0) {
             throw new ReglaNegocioException("Selecciona una obra válida.");
         }
-        Obra obra = obraPort.findById(idObra).orElse(null);
+        ObraVista obra = obraPort.findById(idObra).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("La obra seleccionada no existe o se encuentra cerrada.");
         }
@@ -157,7 +157,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
         Comprobante comp = enlaces.consultar(codigoPago);
 
         Valorizacion val = valorizacionPort.findById(comp.getIdValorizacion()).orElse(null);
-        Obra obra = val != null ? obraPort.findById(val.getIdObra()).orElse(null) : null;
+        ObraVista obra = val != null ? obraPort.findById(val.getIdObra()).orElse(null) : null;
         // Presentacion vigente: ClienteVista actual tiene precedencia; Obra.cliente es el fallback.
         ClienteVista cliente = obra != null && obra.getIdCliente() != null && clientePort != null
                 ? clientePort.findById(obra.getIdCliente()).orElse(null) : null;

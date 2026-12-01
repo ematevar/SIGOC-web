@@ -1,4 +1,6 @@
 package com.sigoc.sigoc_web.bootstrap;
+import com.sigoc.sigoc_web.modules.obras.api.*;
+import com.sigoc.sigoc_web.modules.obras.application.ConsultasObras;
 import com.sigoc.sigoc_web.modules.identidad.api.AutenticarUsuarioUseCase;
 import com.sigoc.sigoc_web.modules.identidad.api.CambiarClaveUseCase;
 import com.sigoc.sigoc_web.modules.identidad.application.usecases.AutenticarUsuario;
@@ -42,6 +44,9 @@ import java.time.ZoneId;
 @Configuration
 public class CasosUsoConfig {
     @Bean
+    public ConsultasObras consultasObras(BloqueoObraPort obras, PartidaPort partidas, AvancePartidaPort avances){return new ConsultasObras(obras,partidas,avances);}
+
+    @Bean
     public com.sigoc.sigoc_web.support.clientes.api.ClientesAdministracionApi clientesAdministracionApi(GestionarClienteUseCase administrar){
         return new com.sigoc.sigoc_web.support.clientes.application.AdministracionClientes(administrar);
     }
@@ -58,7 +63,7 @@ public class CasosUsoConfig {
 
     @Bean
     public AplicarResultadoCaptura aplicarResultadoCaptura(TentativaCapturaPort tentativas,PagoPort pagos,
-            ComprobantePort comprobantes,ValorizacionPort valorizaciones,ConsultaObraPort obras,
+            ComprobantePort comprobantes,ValorizacionPort valorizaciones,ConsultaObrasApi obras,
             ConsultaIntegridadPagoPort integridad,ConsolidacionPago consolidacion,IntentosPago intentos,
             AuditoriaEventoPort auditoria,Clock clock){
         return new AplicarResultadoCaptura(tentativas,pagos,comprobantes,valorizaciones,obras,integridad,consolidacion,intentos,auditoria,clock);
@@ -84,7 +89,7 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public ConsultaEnlacePagable consultaEnlacePagable(ComprobantePort comprobantes, ValorizacionPort valorizaciones, ConsultaObraPort obras, Clock clock, IntentosPago intentos){
+    public ConsultaEnlacePagable consultaEnlacePagable(ComprobantePort comprobantes, ValorizacionPort valorizaciones, ConsultaObrasApi obras, Clock clock, IntentosPago intentos){
         return new ConsultaEnlacePagable(comprobantes, valorizaciones, obras, clock, intentos);
     }
 
@@ -176,7 +181,7 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarCompraUseCase gestionarCompraUseCase(CompraPort compraPort, ProveedorPort proveedorPort,
-                                                         ConsultaObraPort obraPort, StockMaterialPort materialPort,
+                                                         ConsultaObrasApi obraPort, StockMaterialPort materialPort,
                                                          RegistroFinancieroPorOrigen registroFinanciero, Clock clock,
                                                          PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarCompraUseCase.class,
@@ -185,7 +190,7 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarConsumoUseCase gestionarConsumoUseCase(ConsumoPort consumoPort, StockMaterialPort materialPort,
-                                                           PartidaPort partidaPort, ConsultaObraPort obraPort, Clock clock,
+                                                           ConsultaPartidasApi partidaPort, ConsultaObrasApi obraPort, Clock clock,
                                                            PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarConsumoUseCase.class,
                 new GestionarConsumo(consumoPort, materialPort, partidaPort, obraPort, clock), txManager);
@@ -209,7 +214,7 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarAsistenciaUseCase gestionarAsistenciaUseCase(AsistenciaPort asistenciaPort,
-                                                                 EmpleadoPort empleadoPort, ConsultaObraPort obraPort,
+                                                                 EmpleadoPort empleadoPort, ConsultaObrasApi obraPort,
                                                                  Clock clock, PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarAsistenciaUseCase.class,
                 new GestionarAsistencia(asistenciaPort, empleadoPort, obraPort, clock), txManager);
@@ -217,8 +222,8 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarProduccionUseCase gestionarProduccionUseCase(ProduccionPort produccionPort,
-                                                                 EmpleadoPort empleadoPort, PartidaPort partidaPort,
-                                                                 ConsultaObraPort obraPort, AsistenciaPort asistenciaPort,
+                                                                 EmpleadoPort empleadoPort, ConsultaPartidasApi partidaPort,
+                                                                 ConsultaObrasApi obraPort, AsistenciaPort asistenciaPort,
                                                                  Clock clock, PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarProduccionUseCase.class,
                 new GestionarProduccion(produccionPort, empleadoPort, partidaPort, obraPort, asistenciaPort, clock),
@@ -233,14 +238,14 @@ public class CasosUsoConfig {
     // ---------- Finanzas, Planillas y Reportes (CU-13..CU-16) ----------
 
     @Bean
-    public GestionarIngresoUseCase gestionarIngresoUseCase(IngresoPort ingresoPort, ConsultaObraPort obraPort,
+    public GestionarIngresoUseCase gestionarIngresoUseCase(IngresoPort ingresoPort, ConsultaObrasApi obraPort,
                                                            Clock clock, PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarIngresoUseCase.class,
                 new GestionarIngreso(ingresoPort, obraPort, clock), txManager);
     }
 
     @Bean
-    public GestionarPlanillaUseCase gestionarPlanillaUseCase(CierrePlanillaPort cierrePort, BloqueoObraPort obraPort,
+    public GestionarPlanillaUseCase gestionarPlanillaUseCase(CierrePlanillaPort cierrePort, BloqueoObrasApi obraPort,
                                                              AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
                                                              RegistroFinancieroPorOrigen registroFinanciero, Clock clock,
                                                              AuditoriaEventoPort auditoriaPort,
@@ -251,7 +256,7 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public GestionarEgresoUseCase gestionarEgresoUseCase(EgresoPort egresoPort, ConsultaObraPort obraPort,
+    public GestionarEgresoUseCase gestionarEgresoUseCase(EgresoPort egresoPort, ConsultaObrasApi obraPort,
                                                          Clock clock, PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarEgresoUseCase.class,
                 new GestionarEgreso(egresoPort, obraPort, clock), txManager);
@@ -269,8 +274,8 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarValorizacionUseCase gestionarValorizacionUseCase(ValorizacionPort valorizacionPort,
-                                                                     BloqueoObraPort obraPort, PartidaPort partidaPort,
-                                                                     AvancePartidaPort avancePartidaPort, Clock clock,
+                                                                     BloqueoObrasApi obraPort, ConsultaPartidasApi partidaPort,
+                                                                     ConsultaAvancesApi avancePartidaPort, Clock clock,
                                                                      PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarValorizacionUseCase.class,
                 new GestionarValorizacion(valorizacionPort, obraPort, partidaPort, avancePartidaPort, clock),
@@ -280,7 +285,7 @@ public class CasosUsoConfig {
     @Bean
     public GestionarComprobanteUseCase gestionarComprobanteUseCase(ComprobantePort comprobantePort,
                                                                    ValorizacionPort valorizacionPort,
-                                                                   ConsultaObraPort obraPort, ConsultaClientesApi clientePort,
+                                                                   ConsultaObrasApi obraPort, ConsultaClientesApi clientePort,
                                                                    ExportadorComprobantePdfPort pdfPort, Clock clock,
                                                                    @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horasVigencia,
                                                                    PlatformTransactionManager txManager) {
@@ -298,14 +303,14 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public GestionarCobranzaUseCase gestionarCobranzaUseCase(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ConsultaClientesApi clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranzaUseCase gestionarCobranzaUseCase(PagoPort pagoPort, ConsultaObrasApi obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ConsultaClientesApi clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         return TransaccionalProxy.envolver(GestionarCobranzaUseCase.class,
                 new GestionarCobranza(pagoPort, obraPort, valorizacionPort, comprobantePort, clientePort, tipoCambioPort, pasarelaExternaPort, clock, auditoriaPort, enlaces, intentos, consolidacion),
                 txManager, PagoRechazadoException.class);
     }
 
     @Bean
-    public ProcesarPagoExternoUseCase procesarPagoExternoUseCase(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion, TentativaCapturaPort tentativas, AplicarResultadoCaptura aplicador,
+    public ProcesarPagoExternoUseCase procesarPagoExternoUseCase(PagoPort pagoPort, ConsultaObrasApi obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion, TentativaCapturaPort tentativas, AplicarResultadoCaptura aplicador,
             @Value("${sigoc.pago.modo-captura:LEGACY}") String modoCaptura) {
         // Sin TransaccionalProxy envolvente: gestiona sus dos transacciones cortas vía TransaccionPort
         // para ejecutar la llamada HTTP externa fuera de PESSIMISTIC_WRITE.

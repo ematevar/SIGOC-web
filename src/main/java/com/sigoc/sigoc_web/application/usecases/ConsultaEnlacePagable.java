@@ -2,10 +2,10 @@ package com.sigoc.sigoc_web.application.usecases;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
-import com.sigoc.sigoc_web.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.domain.services.ControlIntentosPago;
 
@@ -16,15 +16,15 @@ import java.time.LocalDateTime;
 public final class ConsultaEnlacePagable {
     private final ComprobantePort comprobantePort;
     private final ValorizacionPort valorizacionPort;
-    private final ConsultaObraPort obraPort;
+    private final ConsultaObrasApi obraPort;
     private final IntentosPago intentos;
     private final Clock clock;
-    public ConsultaEnlacePagable(ComprobantePort comprobantePort, ValorizacionPort valorizacionPort, ConsultaObraPort obraPort, Clock clock, IntentosPago intentos){
+    public ConsultaEnlacePagable(ComprobantePort comprobantePort, ValorizacionPort valorizacionPort, ConsultaObrasApi obraPort, Clock clock, IntentosPago intentos){
         this.intentos=intentos;
         this.comprobantePort=comprobantePort;this.valorizacionPort=valorizacionPort;
         this.obraPort=obraPort;this.clock=clock;
     }
-    public record ContextoEnlace(Comprobante comprobante, Valorizacion valorizacion, Obra obra) {}
+    public record ContextoEnlace(Comprobante comprobante, Valorizacion valorizacion, ObraVista obra) {}
     public Comprobante consultar(String codigoPago){
         return comprobantePort.findByCodigoPago(codigoPago == null ? "" : codigoPago.trim())
                 .filter(Comprobante::isActivo)
@@ -61,7 +61,7 @@ public final class ConsultaEnlacePagable {
         if (val.estaPagada()) {
             throw new ReglaNegocioException("La valorización ya fue pagada.");
         }
-        Obra obra = obraPort.findById(val.getIdObra()).orElse(null);
+        ObraVista obra = obraPort.findById(val.getIdObra()).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("La obra asociada se encuentra cerrada.");
         }

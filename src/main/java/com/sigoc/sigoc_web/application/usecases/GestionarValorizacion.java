@@ -1,17 +1,16 @@
 package com.sigoc.sigoc_web.application.usecases;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.models.Obra;
-import com.sigoc.sigoc_web.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
+import com.sigoc.sigoc_web.modules.obras.api.PartidaVista;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarValorizacionUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.AvancePartidaPort;
-import com.sigoc.sigoc_web.domain.ports.out.BloqueoObraPort;
-import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaAvancesApi;
+import com.sigoc.sigoc_web.modules.obras.api.BloqueoObrasApi;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaPartidasApi;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
-import com.sigoc.sigoc_web.domain.services.CalculoAvance;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -28,13 +27,13 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
     private static final BigDecimal TASA_IGV = new BigDecimal("0.18");
 
     private final ValorizacionPort valorizacionPort;
-    private final BloqueoObraPort obraPort;
-    private final PartidaPort partidaPort;
-    private final AvancePartidaPort avancePartidaPort;
+    private final BloqueoObrasApi obraPort;
+    private final ConsultaPartidasApi partidaPort;
+    private final ConsultaAvancesApi avancePartidaPort;
     private final Clock clock;
 
-    public GestionarValorizacion(ValorizacionPort valorizacionPort, BloqueoObraPort obraPort,
-                                 PartidaPort partidaPort, AvancePartidaPort avancePartidaPort, Clock clock) {
+    public GestionarValorizacion(ValorizacionPort valorizacionPort, BloqueoObrasApi obraPort,
+                                 ConsultaPartidasApi partidaPort, ConsultaAvancesApi avancePartidaPort, Clock clock) {
         this.valorizacionPort = valorizacionPort;
         this.obraPort = obraPort;
         this.partidaPort = partidaPort;
@@ -52,7 +51,7 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
     public ResumenCalculoValorizacion previsualizar(UsuarioSesion actor, Integer idObra,
                                                     LocalDate periodoInicio, LocalDate periodoFin) {
         PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.REGISTRAR_VALORIZACION);
-        Obra obra = validarObraYPeriodo(idObra, periodoInicio, periodoFin, false);
+        ObraVista obra = validarObraYPeriodo(idObra, periodoInicio, periodoFin, false);
         return calcularResumen(obra, periodoInicio, periodoFin);
     }
 
@@ -60,7 +59,7 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
     public Valorizacion registrar(UsuarioSesion actor, Integer idObra,
                                   LocalDate periodoInicio, LocalDate periodoFin, LocalDate fechaEmision) {
         PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.REGISTRAR_VALORIZACION);
-        Obra obra = validarObraYPeriodo(idObra, periodoInicio, periodoFin, true);
+        ObraVista obra = validarObraYPeriodo(idObra, periodoInicio, periodoFin, true);
         ResumenCalculoValorizacion calc = calcularResumen(obra, periodoInicio, periodoFin);
 
         if (calc.porcentajeAvancePeriodo().compareTo(BigDecimal.ZERO) <= 0) {
@@ -104,11 +103,11 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
         return valorizacionPort.guardar(val);
     }
 
-    private Obra validarObraYPeriodo(Integer idObra, LocalDate inicio, LocalDate fin, boolean bloquearObra) {
+    private ObraVista validarObraYPeriodo(Integer idObra, LocalDate inicio, LocalDate fin, boolean bloquearObra) {
         if (idObra == null || idObra <= 0) {
             throw new ReglaNegocioException("Selecciona una obra válida.");
         }
-        Obra obra = (bloquearObra ? obraPort.findByIdParaActualizar(idObra) : obraPort.findById(idObra)).orElse(null);
+        ObraVista obra = (bloquearObra ? obraPort.findByIdParaActualizar(idObra) : obraPort.findById(idObra)).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("La obra seleccionada no existe o se encuentra cerrada.");
         }
@@ -135,16 +134,15 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
         return obra;
     }
 
-    private ResumenCalculoValorizacion calcularResumen(Obra obra, LocalDate inicio, LocalDate fin) {
+    private ResumenCalculoValorizacion calcularResumen(ObraVista obra, LocalDate inicio, LocalDate fin) {
         if (partidaPort == null || avancePartidaPort == null) {
             throw new ReglaNegocioException("Faltan los puertos de partidas/avances para el cálculo automático.");
         }
-        List<Partida> partidas = partidaPort.findActivasByObra(obra.getIdObra());
+        List<PartidaVista> partidas = partidaPort.findActivasByObra(obra.getIdObra());
         if (partidas.isEmpty()) {
             throw new ReglaNegocioException("La obra no tiene partidas registradas para valorizar.");
         }
-        BigDecimal avanceAcumulado = CalculoAvance.valorizacionACorte(partidas,
-                avancePartidaPort.findActivosByObra(obra.getIdObra()), fin);
+        BigDecimal avanceAcumulado = avancePartidaPort.avanceACorte(obra.getIdObra(), fin);
 
         List<Valorizacion> existentes = valorizacionPort.findActivasByObra(obra.getIdObra());
         BigDecimal yaValorizado = existentes.stream()

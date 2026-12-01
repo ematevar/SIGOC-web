@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 import com.sigoc.sigoc_web.support.clientes.application.usecases.GestionarCliente;
 import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 import com.sigoc.sigoc_web.support.clientes.domain.ports.out.ClientePort;
@@ -48,12 +49,12 @@ class NombreClienteRegistradoTest {
             "952123456",null,null);}
     private String publico(){
         var intentos=new IntentosPago(pagos,clock,72);
-        return new GestionarCobranza(pagos,obras,vals,comps,PuentesClientesPrueba.consulta(clientes),mock(TipoCambioPort.class),null,clock,
-                new ConsultaEnlacePagable(comps,vals,obras,clock,intentos),intentos,mock(ConsolidacionPago.class))
+        return new GestionarCobranza(pagos,PuentesObrasPrueba.lectura(obras),vals,comps,PuentesClientesPrueba.consulta(clientes),mock(TipoCambioPort.class),null,clock,
+                new ConsultaEnlacePagable(comps,vals,PuentesObrasPrueba.lectura(obras),clock,intentos),intentos,mock(ConsolidacionPago.class))
                 .consultarEnlacePublico("codigo").clienteNombre();
     }
     private String pdf() throws Exception {
-        var resultado=new GestionarComprobante(comps,vals,obras,PuentesClientesPrueba.consulta(clientes),new ComprobantePdfAdapter(),clock,72)
+        var resultado=new GestionarComprobante(comps,vals,PuentesObrasPrueba.lectura(obras),PuentesClientesPrueba.consulta(clientes),new ComprobantePdfAdapter(),clock,72)
                 .generarPdfPublico("codigo");
         try(var reader=new PdfReader(resultado.contenido())){
             var extractor=new PdfTextExtractor(reader);var texto=new StringBuilder();

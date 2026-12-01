@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.fixtures.MaterialesPrueba;
@@ -79,7 +80,7 @@ class ConcurrenciaStockYPagosTest {
             @Override public void cerrar(Integer id) {}
         };
 
-        GestionarConsumo uc = new GestionarConsumo(consumoPort, materialPort, partidaPort, obraPort, FIJO);
+        GestionarConsumo uc = new GestionarConsumo(consumoPort, materialPort,PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.lectura(obraPort), FIJO);
 
         int hilos = 10;
         ExecutorService pool = Executors.newFixedThreadPool(hilos);
@@ -252,7 +253,7 @@ class ConcurrenciaStockYPagosTest {
             @Override public TipoCambio guardar(TipoCambio tc) { return tc; }
         };
 
-        ProcesarPagoExterno uc = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, tcPort, pasarela, txPort, FIJO, null, new ConsultaEnlacePagable(compPort, valPort, obraPort, FIJO, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
+        ProcesarPagoExterno uc = new ProcesarPagoExterno(pagoPort,PuentesObrasPrueba.lectura(obraPort), valPort, compPort, tcPort, pasarela, txPort, FIJO, null, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), FIJO, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
 
         int hilos = 8;
         ExecutorService pool = Executors.newFixedThreadPool(hilos);
