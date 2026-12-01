@@ -1,6 +1,6 @@
-package com.sigoc.sigoc_web.domain.ports.out;
+package com.sigoc.sigoc_web.support.clientes.domain.ports.out;
 
-import com.sigoc.sigoc_web.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 
 import java.util.List;
 import java.util.Optional;

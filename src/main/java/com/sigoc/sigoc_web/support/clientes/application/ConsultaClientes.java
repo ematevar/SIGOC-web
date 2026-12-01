@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.support.clientes.application;
 import com.sigoc.sigoc_web.support.clientes.api.*;
-import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
+import com.sigoc.sigoc_web.support.clientes.domain.ports.out.ClientePort;
 import java.util.Optional;
 /** Proyecta la lectura del propietario; el llamador conserva sus limites TX. */
 public final class ConsultaClientes implements ConsultaClientesApi {

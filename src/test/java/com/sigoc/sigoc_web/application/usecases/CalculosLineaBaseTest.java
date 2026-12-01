@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.models.*;

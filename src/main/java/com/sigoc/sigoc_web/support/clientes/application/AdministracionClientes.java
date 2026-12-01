@@ -1,7 +1,7 @@
 package com.sigoc.sigoc_web.support.clientes.application;
 import com.sigoc.sigoc_web.support.clientes.api.*;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarClienteUseCase;
-import com.sigoc.sigoc_web.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.domain.ports.in.GestionarClienteUseCase;
+import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import java.util.List;
 /** Mantiene el proxy TX del caso de uso; solo traduce resultados a valores de API. */

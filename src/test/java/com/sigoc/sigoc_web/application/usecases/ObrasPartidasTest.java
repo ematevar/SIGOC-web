@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 import com.sigoc.sigoc_web.fixtures.PuentesClientesPrueba;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;

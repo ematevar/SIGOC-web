@@ -1,9 +1,9 @@
-package com.sigoc.sigoc_web.infrastructure.controllers;
+package com.sigoc.sigoc_web.support.clientes.infrastructure.controllers;
 
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.support.clientes.api.ClientesAdministracionApi;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.ClientesDtos.ClienteResponse;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.ClientesDtos.GuardarClienteRequest;
+import com.sigoc.sigoc_web.support.clientes.infrastructure.controllers.dto.ClientesDtos.ClienteResponse;
+import com.sigoc.sigoc_web.support.clientes.infrastructure.controllers.dto.ClientesDtos.GuardarClienteRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

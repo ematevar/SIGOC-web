@@ -1,4 +1,7 @@
 package com.sigoc.sigoc_web.bootstrap;
+import com.sigoc.sigoc_web.support.clientes.application.usecases.GestionarCliente;
+import com.sigoc.sigoc_web.support.clientes.domain.ports.in.GestionarClienteUseCase;
+import com.sigoc.sigoc_web.support.clientes.domain.ports.out.ClientePort;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.support.auditoria.application.usecases.ConsultarAuditoria;
 import com.sigoc.sigoc_web.support.auditoria.domain.ports.in.ConsultarAuditoriaUseCase;
