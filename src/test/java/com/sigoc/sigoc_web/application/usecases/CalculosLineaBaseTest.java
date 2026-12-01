@@ -9,7 +9,6 @@ import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.AvancePartidaPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
-import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.models.*;

@@ -1,5 +1,4 @@
 package com.sigoc.sigoc_web.domain.services;
-import com.sigoc.sigoc_web.modules.identidad.domain.models.Usuario;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;

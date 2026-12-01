@@ -1,10 +1,7 @@
 package com.sigoc.sigoc_web.infrastructure;
-import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
-import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasObra;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasPartida;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;
-import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarPartidaUseCase;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import org.junit.jupiter.params.ParameterizedTest;

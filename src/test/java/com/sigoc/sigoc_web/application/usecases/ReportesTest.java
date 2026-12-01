@@ -3,8 +3,6 @@ import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
 import com.sigoc.sigoc_web.read.reportes.api.Reporte;
 import com.sigoc.sigoc_web.read.reportes.api.TipoReporte;
 import com.sigoc.sigoc_web.read.reportes.application.usecases.GestionarReporte;
-import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
-import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;

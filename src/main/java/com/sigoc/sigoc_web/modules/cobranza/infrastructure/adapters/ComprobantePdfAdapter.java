@@ -1,5 +1,4 @@
 package com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters;
-import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.PdfPCell;

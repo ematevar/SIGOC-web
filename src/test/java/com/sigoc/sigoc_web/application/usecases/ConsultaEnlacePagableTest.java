@@ -8,7 +8,6 @@ import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
-import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.models.*;

@@ -5,7 +5,6 @@ import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Valorizacion;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;

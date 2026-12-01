@@ -1,5 +1,4 @@
 package com.sigoc.sigoc_web.modules.cobranza.application.usecases;
-import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
