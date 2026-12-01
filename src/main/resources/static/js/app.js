@@ -1,3 +1,5 @@
+const arranque=inicioCore.then(async()=>{
+ cargarAlertasStock=cargarAlertasStockImpl;
 // SIGOC Web - Enrutador principal, Dashboard y Usuarios
 
 function renderSidebar() {
@@ -12,7 +14,7 @@ function renderSidebar() {
     });
 }
 
-async function cargarAlertasStock() {
+async function cargarAlertasStockImpl() {
     if (!['GERENTE', 'ALMACENERO', 'RESIDENTE'].includes(sesion.rol) || sesion.requiereCambioClave) {
         stockAlertBanner.classList.add('hidden');
         return [];
@@ -261,4 +263,7 @@ renderSidebar();
 if (sesion.requiereCambioClave) {
     abrirModalClave(true);
 }
-seleccionarModulo('INICIO').catch(console.error);
+await seleccionarModulo('INICIO').catch(console.error);
+
+return {modulos:MODULOS,seleccionarModulo};
+});
