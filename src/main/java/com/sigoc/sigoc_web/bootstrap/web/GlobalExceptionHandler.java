@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.controllers;
+package com.sigoc.sigoc_web.bootstrap.web;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
@@ -7,7 +7,7 @@ import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.AuditoriaEvento;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.ErrorResponse;
+import com.sigoc.sigoc_web.bootstrap.web.ErrorResponse;
 import com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;

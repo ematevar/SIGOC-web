@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.config;
+package com.sigoc.sigoc_web.bootstrap;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;

@@ -1,4 +1,5 @@
-package com.sigoc.sigoc_web.infrastructure.config;
+package com.sigoc.sigoc_web.bootstrap;
+import com.sigoc.sigoc_web.infrastructure.config.RegistroFinancieroEnTransaccion;
 
 import com.sigoc.sigoc_web.application.usecases.*;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;

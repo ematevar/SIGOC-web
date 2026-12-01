@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.controllers.dto;
+package com.sigoc.sigoc_web.bootstrap.web;
 
 import java.time.LocalDateTime;
 

@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.config;
+package com.sigoc.sigoc_web.bootstrap;
 
 import com.sigoc.sigoc_web.shared.kernel.OperacionSoloLectura;
 import org.springframework.transaction.PlatformTransactionManager;

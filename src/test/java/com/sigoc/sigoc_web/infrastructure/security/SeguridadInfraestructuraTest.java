@@ -6,7 +6,7 @@ import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.Usuario;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaUsuarioSesionPort;
-import com.sigoc.sigoc_web.infrastructure.config.TransaccionalProxy;
+import com.sigoc.sigoc_web.bootstrap.TransaccionalProxy;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
