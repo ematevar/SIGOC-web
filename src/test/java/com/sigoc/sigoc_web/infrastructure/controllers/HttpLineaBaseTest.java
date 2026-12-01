@@ -39,6 +39,7 @@ class HttpLineaBaseTest {
     @MockitoBean(extraInterfaces={AdministracionUsuariosPort.class,CredencialesUsuarioPort.class}) ConsultaUsuarioSesionPort usuarios;
     @MockitoBean AuditoriaEventoPort auditoria;
     @MockitoBean GestionarCompraUseCase compras;
+    @MockitoBean GestionarClienteUseCase clientes;
     @MockitoBean GestionarEgresoUseCase egresos;
     @MockitoBean GestionarPlanillaUseCase planillas;
     @MockitoBean ProcesarPagoExternoUseCase externos;
@@ -148,6 +149,32 @@ class HttpLineaBaseTest {
                         "fechaPago":"2026-10-10T12:00:00","estado":"APROBADO"}
                         """,JsonCompareMode.STRICT));
         verify(externos).capturarPublico("codigo-f0","ORD-F0");
+    }
+
+    @Test void clienteConservaCamposJsonEnListadoYAlta() throws Exception {
+        Cliente cliente=new Cliente(10,"RUC","20601234567","Cliente Referencia","952123456",null,"Lima",true,null);
+        when(clientes.listar(ACTOR)).thenReturn(List.of(cliente));
+        String json="""
+                {"idCliente":10,"tipoDocumento":"RUC","numeroDocumento":"20601234567","nombreRazonSocial":"Cliente Referencia","telefono":"952123456","correo":null,"direccion":"Lima"}
+                """;
+        mvc.perform(get("/api/clientes").session(sesion())).andExpect(status().isOk())
+                .andExpect(content().json("["+json+"]",JsonCompareMode.STRICT));
+        var gerente=new UsuarioSesion(5,"ger","Gerente",RolSistema.GERENTE,false);
+        var db=new Usuario();db.setIdUsuario(5);db.setUsername("ger");db.setRol("GERENTE");db.setActivo(true);
+        when(usuarios.findHabilitadoByLogin("ger")).thenReturn(Optional.of(db));
+        var session=sesion();session.setAttribute(SesionHttp.ATTR_USUARIO,gerente);
+        when(clientes.guardar(eq(gerente),isNull(),eq("RUC"),eq("20601234567"),eq("Cliente Referencia"),eq("952123456"),isNull(),eq("Lima"))).thenReturn(cliente);
+        mvc.perform(post("/api/clientes").session(session).header("X-CSRF-TOKEN","csrf-fase0").contentType("application/json")
+                .content("""
+                        {"tipoDocumento":"RUC","numeroDocumento":"20601234567","nombreRazonSocial":"Cliente Referencia","telefono":"952123456","direccion":"Lima"}
+                        """))
+                .andExpect(status().isCreated()).andExpect(content().json(json,JsonCompareMode.STRICT));
+    }
+    @Test void clienteIncompletoMantieneValidacionHttpSinEjecutarNegocio() throws Exception {
+        mvc.perform(post("/api/clientes").session(sesion()).header("X-CSRF-TOKEN","csrf-fase0")
+                .contentType("application/json").content("{}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(clientes);
     }
 
     private MockHttpSession sesion() {
