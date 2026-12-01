@@ -1,6 +1,8 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
 
 import com.sigoc.sigoc_web.domain.models.Reporte;
+import com.sigoc.sigoc_web.domain.services.EstadosAsistencia;
+import java.util.Collections;
 import com.sigoc.sigoc_web.domain.ports.out.ReporteQueryPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -170,14 +172,14 @@ public class ReporteJdbcAdapter implements ReporteQueryPort {
                 (SELECT COUNT(*) FROM asistencia a WHERE a.id_empleado=e.id_empleado AND a.activo=1
                  AND (? = 0 OR a.id_obra = ?) AND (? IS NULL OR a.fecha >= ?) AND (? IS NULL OR a.fecha <= ?)) AS total_registros,
                 (SELECT COUNT(*) FROM asistencia a WHERE a.id_empleado=e.id_empleado AND a.activo=1
-                 AND UPPER(a.estado) IN ('PRESENTE','TARDANZA','ASISTIO','ASISTIÓ')
+                 AND UPPER(a.estado) IN (%s)
                  AND (? = 0 OR a.id_obra = ?) AND (? IS NULL OR a.fecha >= ?) AND (? IS NULL OR a.fecha <= ?)) AS asistencias_validas,
                 (SELECT COALESCE(SUM(pr.cantidad_producida), 0) FROM produccion_empleado pr
                  JOIN partida p ON p.id_partida=pr.id_partida
                  WHERE pr.id_empleado=e.id_empleado AND pr.activo=1 AND p.activo=1
                  AND (? = 0 OR p.id_obra = ?) AND (? IS NULL OR pr.fecha >= ?) AND (? IS NULL OR pr.fecha <= ?)) AS produccion_total
                 FROM empleado e WHERE e.activo=1
-                """;
+                """.formatted(String.join(",", Collections.nCopies(EstadosAsistencia.validos().size(), "?")));
 
         long diasRango = (desde != null && hasta != null)
                 ? Math.max(1L, ChronoUnit.DAYS.between(desde, hasta) + 1)
@@ -190,6 +192,9 @@ public class ReporteJdbcAdapter implements ReporteQueryPort {
         List<List<Object>> rows = jdbcTemplate.query(sql, ps -> {
             int i = 1;
             for (int bloque = 0; bloque < 3; bloque++) {
+                if (bloque == 1) {
+                    for (String estado : EstadosAsistencia.validos()) ps.setString(i++, estado);
+                }
                 i = setObraFiltro(ps, i, idObra);
                 i = setRangoFechas(ps, i, desde, hasta);
             }
