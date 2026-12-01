@@ -125,6 +125,25 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    const denegado=await api(r,'/api/finanzas/ingresos','POST',{idObra:100,fecha:fecha(-1),concepto:'No autorizado F3',monto:1});assert.equal(denegado.status,403);
   });
 
+  await escenario('cinco_reportes_graficos_filtros_y_15_exportaciones',async()=>{
+   const p=await pagina('CONTADOR');await navegar(p,'Reportes Gerenciales');
+   const tipos=['CURVA_S','CONSUMO_MATERIALES','PERSONAL_PRODUCTIVIDAD','FINANCIERO','VALORIZACIONES_COBRANZAS'];assert.deepEqual(await p.locator('#rpTipo option').evaluateAll(xs=>xs.map(x=>x.value)),tipos);
+   for(const tipo of tipos){
+    await p.locator('#rpTipo').selectOption(tipo);await p.locator('#rpObra').selectOption('100');await llenar(p,{rpDesde:fecha(-7),rpHasta:fecha()});
+    const reporte=await accion(p,'#formRep button[type=submit]','/api/reportes','GET',200);
+    assert.equal(await p.locator('#rpTabla th').count(),reporte.columnas.length);assert.equal(await p.locator('#rpTabla tbody tr').count(),reporte.filas.length);
+    if(reporte.filas.length)assert.equal(await p.locator('#rpChart svg').count(),1);else assert.match(await p.locator('#rpChart').innerText(),/Sin datos/);
+    for(const formato of ['CSV','XLSX','PDF']){
+     const respuesta=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/reportes/exportar');
+     const descarga=p.waitForEvent('download');await p.locator(`[data-exp="${formato}"]`).click();const d=await descarga;const r=await respuesta;assert.equal(r.status(),200);
+     const params=new URL(d.url()).searchParams;assert.equal(params.get('tipo'),tipo);assert.equal(params.get('formato'),formato);assert.equal(params.get('idObra'),'100');assert.equal(params.get('desde'),fecha(-7));assert.equal(params.get('hasta'),fecha());
+     const bytes=require('node:fs').readFileSync(await d.path());assert.ok(bytes.length>20);assert.equal(bytes.subarray(0,formato==='PDF'?4:formato==='XLSX'?2:3).toString(formato==='CSV'?'hex':'ascii'),formato==='PDF'?'%PDF':formato==='XLSX'?'PK':'efbbbf');
+     await d.saveAs(require('node:path').resolve('target/fase3-exportaciones',tipo+'.'+formato.toLowerCase()));
+    }
+   }
+   await llenar(p,{rpDesde:fecha(30),rpHasta:fecha(31)});const vacio=await accion(p,'#formRep button[type=submit]','/api/reportes','GET',200);assert.equal(vacio.filas.length,0);assert.match(await p.locator('#rpChart').innerText(),/Sin datos para graficar/);
+  });
+
   // ESCENARIOS_SIGUIENTES
  }finally{for(const {context}of paginas.values())await context.close();}
 };
