@@ -21,14 +21,11 @@ public class FinanzasController {
 
     private final GestionarIngresoUseCase gestionarIngreso;
     private final GestionarEgresoUseCase gestionarEgreso;
-    private final GestionarPlanillaUseCase gestionarPlanilla;
 
     public FinanzasController(GestionarIngresoUseCase gestionarIngreso,
-                              GestionarEgresoUseCase gestionarEgreso,
-                              GestionarPlanillaUseCase gestionarPlanilla) {
+                              GestionarEgresoUseCase gestionarEgreso) {
         this.gestionarIngreso = gestionarIngreso;
         this.gestionarEgreso = gestionarEgreso;
-        this.gestionarPlanilla = gestionarPlanilla;
     }
 
     @GetMapping("/ingresos")
@@ -57,25 +54,4 @@ public class FinanzasController {
                 actor, body.idObra(), body.fecha(), body.concepto(), body.monto()));
     }
 
-    @GetMapping("/planillas")
-    public List<CierrePlanillaResponse> listarCierres(UsuarioSesion actor,
-                                                      @RequestParam(required = false) Integer idObra) {
-        return gestionarPlanilla.listarCierres(actor, idObra).stream().map(CierrePlanillaResponse::de).toList();
-    }
-
-    @GetMapping("/planillas/preview")
-    public GestionarPlanillaUseCase.ResumenPlanilla previsualizarPlanilla(UsuarioSesion actor,
-                                                                          @RequestParam Integer idObra,
-                                                                          @RequestParam LocalDate desde,
-                                                                          @RequestParam LocalDate hasta) {
-        return gestionarPlanilla.previsualizar(actor, idObra, desde, hasta);
-    }
-
-    @PostMapping("/planillas/cerrar")
-    @ResponseStatus(HttpStatus.CREATED)
-    public CierrePlanillaResponse cerrarPlanilla(UsuarioSesion actor,
-                                                 @Valid @RequestBody CerrarPlanillaRequest body) {
-        return CierrePlanillaResponse.de(gestionarPlanilla.cerrar(
-                actor, body.idObra(), body.desde(), body.hasta()));
-    }
 }
