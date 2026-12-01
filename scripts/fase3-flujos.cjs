@@ -90,6 +90,21 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    assert.equal((await api(p,'/api/consumos')).body.length,antes);assert.equal(Number((await api(p,'/api/materiales')).body.find(m=>m.idMaterial===300).stockActual),100);
   });
 
+  await escenario('personal_asistencia_individual_lote_FALTA_y_produccion',async()=>{
+   const p=await pagina('RESIDENTE');await navegar(p,'Personal');await llenar(p,{emNombre:'Trabajador modular F3',emDni:'73456789',emCargo:'Operario',emJornal:75,emFecha:fecha(-10)});
+   const empleado=await accion(p,'#formEmp button[type=submit]','/api/empleados','POST');estado.empleado=empleado.idEmpleado;
+   await navegar(p,'Asistencia');await p.locator('#asObra').selectOption(String(estado.obra));await p.locator('#asFecha').fill(fecha(-2));
+   for(const row of await p.locator('#tbAsisMatrix tr').all())await row.locator('.as-chk').setChecked((await row.getAttribute('data-emp'))===String(estado.empleado));
+   const fila=p.locator(`[data-emp="${estado.empleado}"]`);await fila.locator('.as-est').selectOption('FALTA');assert.equal(await fila.locator('.as-ent').isDisabled(),true);assert.equal(await fila.locator('.as-ent').inputValue(),'');
+   const faltas=await accion(p,'#formAsisLote button[type=submit]','/api/asistencias/lote','POST');assert.equal(faltas.length,1);assert.equal(faltas[0].horaEntrada,null);assert.equal(faltas[0].horaSalida,null);
+   const individual=await api(p,'/api/asistencias','POST',{idEmpleado:estado.empleado,idObra:estado.obra,fecha:fecha(-1),estado:'PRESENTE',horaEntrada:'08:00',horaSalida:'17:00'});assert.equal(individual.status,201);
+   await navegar(p,'Producción Diaria');await p.locator('#pdEmp').selectOption(String(estado.empleado));await p.locator('#pdPar').selectOption(String(estado.partida));await llenar(p,{pdFecha:fecha(-1),pdCant:5});
+   await accion(p,'#formProd button[type=submit]','/api/produccion','POST');const antes=(await api(p,'/api/produccion')).body.length;
+   await p.locator('#pdEmp').selectOption(String(estado.empleado));await p.locator('#pdPar').selectOption(String(estado.partida));await llenar(p,{pdFecha:fecha(),pdCant:5});
+   await accion(p,'#formProd button[type=submit]','/api/produccion','POST',400);assert.equal((await api(p,'/api/produccion')).body.length,antes);
+   await navegar(p,'Personal');await accion(p,`[data-delem="${estado.empleado}"]`,`/api/empleados/${estado.empleado}`,'DELETE',204);
+  });
+
   // ESCENARIOS_SIGUIENTES
  }finally{for(const {context}of paginas.values())await context.close();}
 };
