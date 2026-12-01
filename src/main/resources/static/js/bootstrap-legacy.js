@@ -3,7 +3,9 @@ let sesion,api,MODULOS,cargarAlertasStock;
 let sidebarNav,moduleContainer,viewTitle,globalAlert,stockAlertBanner,modalClave,btnCancelarClave,hoyIso,esc,mostrarAlerta,ocultarAlerta;
 let moduloActual='INICIO';
 const vistasModulares={};
-async function cargarVistasModulares(contexto) {}
+async function cargarVistasModulares(contexto) {
+ const {crearVistasObras}=await import('./capabilities/obras/vistas.js');
+ Object.assign(vistasModulares,crearVistasObras(contexto));}
 const inicioCore=Promise.all([
  import('./core/api-client.js'),import('./core/sesion.js'),import('./core/presentacion.js')
 ]).then(([http,estado,ui])=>{

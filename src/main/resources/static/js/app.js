@@ -2,7 +2,7 @@ const arranque=inicioCore.then(async()=>{
  cargarAlertasStock=cargarAlertasStockImpl;
  await cargarVistasModulares({api,sesion,moduleContainer,esc,hoyIso,mostrarAlerta,cargarAlertasStock});
  const {crearRegistro}=await import('./registro.js');
- MODULOS=crearRegistro({INICIO:renderInicio,OBRAS:renderObras,PARTIDAS:renderPartidas,AVANCES:renderAvances,MATERIALES:renderMateriales,PROVEEDORES:renderProveedores,COMPRAS:renderCompras,CONSUMOS:renderConsumos,PERSONAL:renderPersonal,ASISTENCIA:renderAsistencia,PRODUCCION:renderProduccion,FINANZAS:renderFinanzas,CLIENTES:renderClientes,VALORIZACIONES:renderValorizaciones,PAGOS:renderPagos,REPORTES:renderReportes,AUDITORIA:renderAuditoria,USUARIOS:renderUsuarios,...vistasModulares});
+ MODULOS=crearRegistro({INICIO:renderInicio,OBRAS:vistasModulares.OBRAS,PARTIDAS:vistasModulares.PARTIDAS,AVANCES:vistasModulares.AVANCES,MATERIALES:renderMateriales,PROVEEDORES:renderProveedores,COMPRAS:renderCompras,CONSUMOS:renderConsumos,PERSONAL:renderPersonal,ASISTENCIA:renderAsistencia,PRODUCCION:renderProduccion,FINANZAS:renderFinanzas,CLIENTES:renderClientes,VALORIZACIONES:renderValorizaciones,PAGOS:renderPagos,REPORTES:renderReportes,AUDITORIA:renderAuditoria,USUARIOS:renderUsuarios,...vistasModulares});
 
 // SIGOC Web - Enrutador principal, Dashboard y Usuarios
 
