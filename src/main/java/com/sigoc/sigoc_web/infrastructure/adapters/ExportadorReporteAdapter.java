@@ -4,6 +4,7 @@ import com.lowagie.text.*;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
+import com.sigoc.sigoc_web.infrastructure.adapters.reportes.MotorCsv;
 import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
 import com.sigoc.sigoc_web.domain.models.Reporte;
 import com.sigoc.sigoc_web.domain.ports.out.ExportadorReportePort;
@@ -26,10 +27,12 @@ import java.util.zip.ZipOutputStream;
 @Component
 public class ExportadorReporteAdapter implements ExportadorReportePort {
 
+    private final MotorCsv motorCsv = new MotorCsv();
+
     @Override
     public byte[] exportar(Reporte reporte, FormatoExportacion formato) {
         return switch (formato) {
-            case CSV -> exportarCsv(reporte);
+            case CSV -> motorCsv.exportar(reporte);
             case XLSX -> exportarXlsx(reporte);
             case PDF -> exportarPdf(reporte);
         };
