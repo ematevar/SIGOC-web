@@ -144,6 +144,18 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    await llenar(p,{rpDesde:fecha(30),rpHasta:fecha(31)});const vacio=await accion(p,'#formRep button[type=submit]','/api/reportes','GET',200);assert.equal(vacio.filas.length,0);assert.match(await p.locator('#rpChart').innerText(),/Sin datos para graficar/);
   });
 
+  await escenario('valorizacion_preview_emision_PDF_renovacion_y_copia',async()=>{
+   const p=await pagina('CONTADOR');await navegar(p,'Valorizaciones y Facturas');await p.locator('#valObra').selectOption(String(estado.obra));await llenar(p,{valIni:fecha(-2),valFin:fecha(),valFecha:fecha()});
+   const preview=await accion(p,'#btnValPreview','/api/valorizaciones/preview','GET',200);assert.equal(Number(preview.avanceAcumulado),50);assert.equal(Number(preview.total),590);
+   const val=await accion(p,'#formVal button[type=submit]','/api/valorizaciones','POST');estado.valorizacion=val.idValorizacion;
+   await p.locator('#cmpVal').selectOption(String(estado.valorizacion));const comp=await accion(p,'#formComp button[type=submit]',`/api/valorizaciones/${estado.valorizacion}/comprobante`,'POST');estado.comprobante=comp.idComprobante;estado.codigoPago=comp.codigoPago;assert.equal(Number(comp.total),590);
+   const descarga=p.waitForEvent('download');await p.locator(`a[href="/api/valorizaciones/comprobantes/${estado.comprobante}/pdf"]`).click();const d=await descarga;assert.equal(require('node:fs').readFileSync(await d.path()).subarray(0,4).toString(),'%PDF');
+   const anterior=estado.codigoPago;const renovado=await accion(p,`[data-renlink="${estado.comprobante}"]`,`/api/valorizaciones/comprobantes/${estado.comprobante}/renovar-enlace`,'POST',200);estado.codigoPago=renovado.codigoPago;assert.notEqual(estado.codigoPago,anterior);
+   assert.equal((await api(p,'/api/public/pagos/'+anterior)).status,404);
+   await p.context().grantPermissions(['clipboard-read','clipboard-write']);await p.locator(`[data-copylink="${estado.codigoPago}"]`).click();await listo(p);assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),base+'/pago/'+estado.codigoPago);
+   const publico=await api(p,'/api/public/pagos/'+estado.codigoPago);assert.equal(publico.body.clienteNombre,'Cliente registrado F3');assert.equal(Number(publico.body.totalPen),590);
+  });
+
   // ESCENARIOS_SIGUIENTES
  }finally{for(const {context}of paginas.values())await context.close();}
 };
