@@ -113,7 +113,7 @@ class FacturacionPagosTest {
         IngresosFake ingresoPort = new IngresosFake();
         TipoCambioFake tcPort = new TipoCambioFake();
 
-        GestionarValorizacion regVal = new GestionarValorizacion(valPort,PuentesObrasPrueba.bloqueo(obraPort),PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.avances(avancePort,partidaPort), FIJO);
+        GestionarValorizacion regVal = new GestionarValorizacion(valPort, PuentesObrasPrueba.bloqueo(obraPort), PuentesObrasPrueba.valorizable(avancePort,partidaPort), FIJO);
         GestionarComprobante emComp = new GestionarComprobante(compPort, valPort,PuentesObrasPrueba.lectura(obraPort),PuentesClientesPrueba.consulta(new ClientesFake()), new ComprobantePdfAdapter(), FIJO, 72);
         PasarelaExternaFake externaPort = new PasarelaExternaFake(compPort);
         PasarelaTarjetaFake tarjetaPort = new PasarelaTarjetaFake();
@@ -196,7 +196,7 @@ class FacturacionPagosTest {
         PasarelaExternaFake externaPort = new PasarelaExternaFake(compPort);
         PasarelaTarjetaFake tarjetaPort = new PasarelaTarjetaFake();
 
-        GestionarValorizacion regVal = new GestionarValorizacion(valPort,PuentesObrasPrueba.bloqueo(obraPort),PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.avances(avancePort,partidaPort), reloj);
+        GestionarValorizacion regVal = new GestionarValorizacion(valPort, PuentesObrasPrueba.bloqueo(obraPort), PuentesObrasPrueba.valorizable(avancePort,partidaPort), reloj);
         GestionarComprobante emComp = new GestionarComprobante(compPort, valPort,PuentesObrasPrueba.lectura(obraPort),PuentesClientesPrueba.consulta(new ClientesFake()), new ComprobantePdfAdapter(), reloj, 72);
         ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort,PuentesObrasPrueba.lectura(obraPort), valPort, compPort, new TipoCambioFake(), externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), reloj, null, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), reloj, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, reloj));
         ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(tarjetaPort, reloj, null, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), reloj, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, reloj));
