@@ -3,7 +3,6 @@ package com.sigoc.sigoc_web.infrastructure.controllers;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarEgresoUseCase;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarIngresoUseCase;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarPlanillaUseCase;
 import com.sigoc.sigoc_web.infrastructure.controllers.dto.FinanzasDtos.*;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
