@@ -1,14 +1,15 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.ReporteJdbcAdapter;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Proveedor;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 
-import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
-import com.sigoc.sigoc_web.domain.models.Reporte;
-import com.sigoc.sigoc_web.domain.ports.out.ExportadorReportePort;
-import com.sigoc.sigoc_web.domain.ports.out.ReporteQueryPort;
+import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ExportadorReportePort;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ReporteQueryPort;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

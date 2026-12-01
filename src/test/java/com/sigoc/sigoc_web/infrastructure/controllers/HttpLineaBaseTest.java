@@ -18,8 +18,6 @@ import com.sigoc.sigoc_web.support.clientes.domain.ports.in.GestionarClienteUseC
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.in.*;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 import com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp;
 import org.junit.jupiter.api.BeforeEach;

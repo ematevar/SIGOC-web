@@ -1,10 +1,10 @@
-package com.sigoc.sigoc_web.domain.ports.in;
+package com.sigoc.sigoc_web.read.reportes.api;
 
 import com.sigoc.sigoc_web.shared.kernel.OperacionSoloLectura;
 
-import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
-import com.sigoc.sigoc_web.domain.models.Reporte;
-import com.sigoc.sigoc_web.domain.models.TipoReporte;
+import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
+import com.sigoc.sigoc_web.read.reportes.api.TipoReporte;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 
 import java.time.LocalDate;

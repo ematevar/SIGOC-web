@@ -1,11 +1,11 @@
-package com.sigoc.sigoc_web.infrastructure.adapters;
+package com.sigoc.sigoc_web.read.reportes.infrastructure.adapters;
 
-import com.sigoc.sigoc_web.infrastructure.adapters.reportes.MotorCsv;
-import com.sigoc.sigoc_web.infrastructure.adapters.reportes.MotorXlsx;
-import com.sigoc.sigoc_web.infrastructure.adapters.reportes.MotorPdf;
-import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
-import com.sigoc.sigoc_web.domain.models.Reporte;
-import com.sigoc.sigoc_web.domain.ports.out.ExportadorReportePort;
+import com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.reportes.MotorCsv;
+import com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.reportes.MotorXlsx;
+import com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.reportes.MotorPdf;
+import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ExportadorReportePort;
 import org.springframework.stereotype.Component;
 
 /**

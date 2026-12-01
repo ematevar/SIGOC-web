@@ -1,9 +1,10 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
+import com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.ExportadorReporteAdapter;
 
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.parser.PdfTextExtractor;
-import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
-import com.sigoc.sigoc_web.domain.models.Reporte;
+import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;

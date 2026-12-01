@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.models;
+package com.sigoc.sigoc_web.read.reportes.api;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 

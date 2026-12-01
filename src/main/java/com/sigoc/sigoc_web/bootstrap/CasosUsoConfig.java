@@ -1,4 +1,8 @@
 package com.sigoc.sigoc_web.bootstrap;
+import com.sigoc.sigoc_web.read.reportes.api.GenerarReporteUseCase;
+import com.sigoc.sigoc_web.read.reportes.application.usecases.GestionarReporte;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ExportadorReportePort;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ReporteQueryPort;
 import com.sigoc.sigoc_web.modules.cobranza.api.RecuperarCapturaUseCase;
 import com.sigoc.sigoc_web.modules.cobranza.api.spi.ConsultaIntegridadPagoPort;
 import com.sigoc.sigoc_web.modules.cobranza.application.usecases.AplicarResultadoCaptura;
@@ -99,12 +103,9 @@ import com.sigoc.sigoc_web.support.auditoria.application.usecases.ConsultarAudit
 import com.sigoc.sigoc_web.support.auditoria.domain.ports.in.ConsultarAuditoriaUseCase;
 import com.sigoc.sigoc_web.modules.finanzas.infrastructure.config.RegistroFinancieroEnTransaccion;
 
-import com.sigoc.sigoc_web.application.usecases.*;
 import com.sigoc.sigoc_web.support.clientes.api.ConsultaClientesApi;
 import com.sigoc.sigoc_web.support.clientes.application.ConsultaClientes;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
-import com.sigoc.sigoc_web.domain.ports.in.*;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import com.sigoc.sigoc_web.modules.identidad.domain.services.CaptchaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

@@ -1,10 +1,10 @@
-package com.sigoc.sigoc_web.infrastructure.controllers;
+package com.sigoc.sigoc_web.read.reportes.infrastructure.controllers;
 
-import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
-import com.sigoc.sigoc_web.domain.models.Reporte;
-import com.sigoc.sigoc_web.domain.models.TipoReporte;
+import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
+import com.sigoc.sigoc_web.read.reportes.api.TipoReporte;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.in.GenerarReporteUseCase;
+import com.sigoc.sigoc_web.read.reportes.api.GenerarReporteUseCase;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;

@@ -29,7 +29,6 @@ import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.fixtures.MaterialesPrueba;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

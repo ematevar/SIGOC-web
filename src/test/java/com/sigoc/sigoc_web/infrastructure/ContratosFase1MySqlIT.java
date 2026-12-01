@@ -13,7 +13,6 @@ import com.sigoc.sigoc_web.modules.obras.domain.ports.out.BloqueoObraPort;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.contracts.CompraPortContrato;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

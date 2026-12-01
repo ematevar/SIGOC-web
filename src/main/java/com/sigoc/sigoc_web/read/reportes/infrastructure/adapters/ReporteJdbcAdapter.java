@@ -1,13 +1,13 @@
-package com.sigoc.sigoc_web.infrastructure.adapters;
+package com.sigoc.sigoc_web.read.reportes.infrastructure.adapters;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
 import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 
-import com.sigoc.sigoc_web.domain.models.Reporte;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
 import com.sigoc.sigoc_web.modules.personal.api.EstadosAsistencia;
 import java.util.Collections;
-import com.sigoc.sigoc_web.domain.ports.out.ReporteQueryPort;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ReporteQueryPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
