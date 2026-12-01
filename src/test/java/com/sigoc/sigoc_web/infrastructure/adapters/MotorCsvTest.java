@@ -1,0 +1,24 @@
+package com.sigoc.sigoc_web.infrastructure.adapters;
+import com.sigoc.sigoc_web.infrastructure.adapters.reportes.*;
+import com.sigoc.sigoc_web.domain.models.*;
+import org.junit.jupiter.api.Test;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.zip.*;
+import static org.junit.jupiter.api.Assertions.*;
+class MotorCsvTest {
+    private final MotorCsv motor=new MotorCsv();
+    @Test void unicodeComillasSaltosYNulosConservanContenidoExacto(){
+        var reporte=new Reporte("Titulo",List.of("Descripción","Valor"),
+                List.of(Arrays.asList("Ñandú, \"José\"\n第二行 😀",null),List.of("Más",new BigDecimal("1.20"))));
+        var texto=new String(motor.exportar(reporte),StandardCharsets.UTF_8);
+        assertEquals("\uFEFF\"Descripción\",\"Valor\"\n\"Ñandú, \"\"José\"\"\n第二行 😀\",\"\"\n\"Más\",\"1.20\"\n",texto);
+        assertArrayEquals(new ExportadorReporteAdapter().exportar(reporte,FormatoExportacion.CSV),motor.exportar(reporte));
+    }
+    @Test void sinFilasYCompletamenteVacioMantienenCabecerasYBom(){
+        assertEquals("\uFEFF\"A\"\n",new String(motor.exportar(new Reporte("T",List.of("A"),List.of())),StandardCharsets.UTF_8));
+        assertEquals("\uFEFF\n",new String(motor.exportar(new Reporte("T",List.of(),List.of())),StandardCharsets.UTF_8));
+    }
+}
