@@ -72,12 +72,13 @@ if not line:
     raise SystemExit("El proceso anterior no produjo evidencia de compatibilidad.")
 result = json.loads(line.split("=", 1)[1])
 result["base"] = base
-result["migration_sha256"] = hashlib.sha256(migration.read_bytes()).hexdigest()
+result["migration_sha256"] = hashlib.sha256(migration.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 digest = hashlib.sha256()
 for p in sorted((legacy / "target/classes").rglob("*.class")):
     digest.update(p.relative_to(legacy / "target/classes").as_posix().encode("utf8"))
     digest.update(p.read_bytes())
 result["legacy_classes_sha256"] = digest.hexdigest()
+result["migration_hash_format"] = "SHA-256 SQL UTF-8 LF"
 result["scope"] = "MySQL efimero: esquema de ejecucion del binario anterior, datos sinteticos, expansion aditiva y compra del binario anterior."
 args.output.parent.mkdir(parents=True, exist_ok=True)
 args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")

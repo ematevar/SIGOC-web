@@ -41,8 +41,12 @@ result["crash_restart_verified"] = (len(processes) == 9
 compat = json.loads((root / "docs/fase-2/compatibilidad.json").read_text(encoding="utf-8"))
 required = ["legacy_class_verified", "fase2_classes_absent", "ddl_and_rows_unchanged", "migration_repeated",
             "old_restart_validate", "old_purchase_confirmed", "old_egreso_confirmed", "new_table_empty"]
-compat["migration_matches"] = compat["migration_sha256"] == hashlib.sha256(
-    (root / "sql/sigoc_web_migracion_v4_captura.sql").read_bytes()).hexdigest()
+# Los manifiestos anteriores guardaban bytes CRLF; los nuevos canonizan a LF.
+migration_lf = (root / "sql/sigoc_web_migracion_v4_captura.sql").read_bytes().replace(b"\r\n", b"\n")
+compat["migration_matches"] = compat["migration_sha256"] in {
+    hashlib.sha256(migration_lf).hexdigest(),
+    hashlib.sha256(migration_lf.replace(b"\n", b"\r\n")).hexdigest(),
+}
 result["expanded_schema_compatibility"] = compat
 result["compatibility_verified"] = compat["migration_matches"] and all(compat.get(k) is True for k in required)
 log = args.verify_log.read_text(encoding="utf-8", errors="replace")
