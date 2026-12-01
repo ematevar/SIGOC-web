@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.security;
+package com.sigoc.sigoc_web.bootstrap.web;
 import com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp;
 
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
