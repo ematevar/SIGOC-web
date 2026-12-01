@@ -56,7 +56,8 @@ with compile_log.open("w", encoding="utf8") as out:
 if result.returncode:
     raise SystemExit("No compilo el binario anterior; consulta " + str(compile_log))
 classpath = os.pathsep.join([str(legacy / "target/classes"), *dependencies, str(helpers)])
-source = ROOT / "src/test/java/com/sigoc/sigoc_web/infrastructure/CompatibilidadAnteriorProbe.java"
+source = work / "CompatibilidadAnteriorProbe.java"
+source.write_text((ROOT / "src/test/resources/fase3/CompatibilidadAnteriorProbe.java.txt").read_text(encoding="utf8"), encoding="utf8")
 subprocess.run([str(javac), "-encoding", "UTF-8", "-cp", classpath, "-d", str(helpers), str(source)], env=env, check=True)
 migration = ROOT / "sql/sigoc_web_migracion_v4_captura.sql"
 run_log = work / "legacy-expanded-schema.log"
