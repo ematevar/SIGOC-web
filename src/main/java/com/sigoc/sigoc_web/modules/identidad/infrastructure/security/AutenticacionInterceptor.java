@@ -29,13 +29,10 @@ import java.util.Set;
 @Component
 public class AutenticacionInterceptor implements HandlerInterceptor {
 
-    static final Set<String> RUTAS_PUBLICAS = Set.of(
-            "/api/auth/captcha", "/api/auth/login", "/actuator/health");
+    static final Set<String> RUTAS_PUBLICAS = Set.of("/api/auth/captcha", "/api/auth/login", "/actuator/health");
     static final String PREFIJO_PUBLICO = "/api/public/";
-    static final Set<String> PREFIJOS_SOLO_ADMIN = Set.of(
-            "/actuator/", "/swagger-ui", "/v3/api-docs");
-    static final Set<String> RUTAS_CON_CLAVE_INICIAL = Set.of(
-            "/api/auth/cambiar-clave", "/api/auth/logout", "/api/auth/sesion");
+    static final Set<String> PREFIJOS_SOLO_ADMIN = Set.of("/actuator/", "/swagger-ui", "/v3/api-docs");
+    static final Set<String> RUTAS_CON_CLAVE_INICIAL = Set.of("/api/auth/cambiar-clave", "/api/auth/logout", "/api/auth/sesion");
     static final Set<String> METODOS_SEGUROS = Set.of("GET", "HEAD", "OPTIONS");
     public static final String HEADER_CSRF = "X-CSRF-TOKEN";
 
@@ -48,9 +45,7 @@ public class AutenticacionInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String ruta = request.getRequestURI().substring(request.getContextPath().length());
-        if (RUTAS_PUBLICAS.contains(ruta)
-                || ruta.startsWith(PREFIJO_PUBLICO)
-                || "OPTIONS".equalsIgnoreCase(request.getMethod())) {
+        if (RUTAS_PUBLICAS.contains(ruta) || ruta.startsWith(PREFIJO_PUBLICO) || "OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
         UsuarioSesion usuario = SesionHttp.usuario(request);
@@ -60,24 +55,19 @@ public class AutenticacionInterceptor implements HandlerInterceptor {
         }
         if (!sigueHabilitado(usuario)) {
             SesionHttp.invalidar(request);
-            escribirError(response, HttpStatus.UNAUTHORIZED,
-                    "Su cuenta fue desactivada o su rol cambió. Inicie sesión nuevamente.");
+            escribirError(response, HttpStatus.UNAUTHORIZED, "Su cuenta fue desactivada o su rol cambió. Inicie sesión nuevamente.");
             return false;
         }
-        if (!METODOS_SEGUROS.contains(request.getMethod().toUpperCase())
-                && !csrfValido(request)) {
-            escribirError(response, HttpStatus.FORBIDDEN,
-                    "Token de seguridad CSRF inválido o ausente. Recargue la página.");
+        if (!METODOS_SEGUROS.contains(request.getMethod().toUpperCase()) && !csrfValido(request)) {
+            escribirError(response, HttpStatus.FORBIDDEN, "Token de seguridad CSRF inválido o ausente. Recargue la página.");
             return false;
         }
         if (usuario.requiereCambioClave() && !RUTAS_CON_CLAVE_INICIAL.contains(ruta)) {
-            escribirError(response, HttpStatus.FORBIDDEN,
-                    "Debe cambiar la contraseña inicial antes de usar el sistema.");
+            escribirError(response, HttpStatus.FORBIDDEN, "Debe cambiar la contraseña inicial antes de usar el sistema.");
             return false;
         }
         if (esRutaSoloAdmin(ruta) && usuario.rol() != RolSistema.ADMIN) {
-            escribirError(response, HttpStatus.FORBIDDEN,
-                    "Solo el perfil ADMIN puede acceder a endpoints técnicos y documentación OpenAPI.");
+            escribirError(response, HttpStatus.FORBIDDEN, "Solo el perfil ADMIN puede acceder a endpoints técnicos y documentación OpenAPI.");
             return false;
         }
         ContextoAuditoria.fijarUsuario(usuario.idUsuario());
@@ -89,8 +79,7 @@ public class AutenticacionInterceptor implements HandlerInterceptor {
     }
 
     @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
-                                Object handler, Exception ex) {
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         ContextoAuditoria.limpiar();
     }
 
@@ -112,17 +101,13 @@ public class AutenticacionInterceptor implements HandlerInterceptor {
         if (esperado == null || recibido == null) {
             return false;
         }
-        return MessageDigest.isEqual(
-                esperado.getBytes(StandardCharsets.UTF_8),
-                recibido.getBytes(StandardCharsets.UTF_8));
+        return MessageDigest.isEqual(esperado.getBytes(StandardCharsets.UTF_8), recibido.getBytes(StandardCharsets.UTF_8));
     }
 
     private void escribirError(HttpServletResponse response, HttpStatus status, String mensaje) throws Exception {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        response.getWriter().write("{\"status\":" + status.value()
-                + ",\"mensaje\":\"" + mensaje.replace("\"", "\\\"")
-                + "\",\"timestamp\":\"" + LocalDateTime.now() + "\"}");
+        response.getWriter().write("{\"status\":" + status.value() + ",\"mensaje\":\"" + mensaje.replace("\"", "\\\"") + "\",\"timestamp\":\"" + LocalDateTime.now() + "\"}");
     }
 }
