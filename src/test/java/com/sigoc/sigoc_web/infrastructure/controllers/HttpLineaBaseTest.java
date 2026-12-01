@@ -177,6 +177,20 @@ class HttpLineaBaseTest {
         verifyNoInteractions(clientes);
     }
 
+    @Test void cerrarPlanillaMantieneRuta201YContratoDeRespuesta() throws Exception {
+        var desde=LocalDate.of(2026,10,1);var hasta=LocalDate.of(2026,10,2);
+        var cierre=new CierrePlanilla(9,100,desde,hasta,LocalDateTime.of(2026,10,3,12,0),new BigDecimal("200.00"),4,true,null);
+        when(planillas.cerrar(ACTOR,100,desde,hasta)).thenReturn(cierre);
+        mvc.perform(post("/api/finanzas/planillas/cerrar").session(sesion()).header("X-CSRF-TOKEN","csrf-fase0")
+                .contentType("application/json").content("""
+                        {"idObra":100,"desde":"2026-10-01","hasta":"2026-10-02"}
+                        """))
+                .andExpect(status().isCreated()).andExpect(content().json("""
+                        {"idCierre":9,"idObra":100,"fechaInicioPeriodo":"2026-10-01","fechaFinPeriodo":"2026-10-02","fechaCierre":"2026-10-03T12:00:00","montoTotal":200.00,"idUsuario":4}
+                        """,JsonCompareMode.STRICT));
+        verify(planillas).cerrar(ACTOR,100,desde,hasta);
+    }
+
     private MockHttpSession sesion() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(SesionHttp.ATTR_USUARIO,ACTOR);
