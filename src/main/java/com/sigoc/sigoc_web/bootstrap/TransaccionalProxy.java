@@ -24,40 +24,34 @@ public final class TransaccionalProxy {
 
     @SafeVarargs
     @SuppressWarnings("unchecked")
-    public static <T> T envolver(Class<T> interfazPuerto, T implementacion,
-                                 PlatformTransactionManager txManager,
-                                 Class<? extends Throwable>... sinRollbackPara) {
-        return (T) Proxy.newProxyInstance(
-                interfazPuerto.getClassLoader(),
-                new Class<?>[]{interfazPuerto},
-                (proxy, method, args) -> {
-                    if (method.getDeclaringClass() == Object.class) {
-                        return method.invoke(implementacion, args);
-                    }
-                    DefaultTransactionDefinition def = new DefaultTransactionDefinition();
-                    def.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRED);
-                    def.setReadOnly(esSoloLectura(method));
-                    TransactionStatus status = txManager.getTransaction(def);
-                    try {
-                        Object resultado = method.invoke(implementacion, args);
-                        txManager.commit(status);
-                        return resultado;
-                    } catch (InvocationTargetException ex) {
-                        Throwable causa = ex.getTargetException();
-                        if (debeHacerCommit(causa, sinRollbackPara)) {
-                            txManager.commit(status);
-                        } else if (!status.isCompleted()) {
-                            txManager.rollback(status);
-                        }
-                        throw causa;
-                    } catch (Throwable ex) {
-                        if (!status.isCompleted()) {
-                            txManager.rollback(status);
-                        }
-                        throw ex;
-                    }
+    public static <T> T envolver(Class<T> interfazPuerto, T implementacion, PlatformTransactionManager txManager, Class<? extends Throwable>... sinRollbackPara) {
+        return (T) Proxy.newProxyInstance(interfazPuerto.getClassLoader(), new Class<?>[]{interfazPuerto}, (proxy, method, args) -> {
+            if (method.getDeclaringClass() == Object.class) {
+                return method.invoke(implementacion, args);
+            }
+            DefaultTransactionDefinition def = new DefaultTransactionDefinition();
+            def.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRED);
+            def.setReadOnly(esSoloLectura(method));
+            TransactionStatus status = txManager.getTransaction(def);
+            try {
+                Object resultado = method.invoke(implementacion, args);
+                txManager.commit(status);
+                return resultado;
+            } catch (InvocationTargetException ex) {
+                Throwable causa = ex.getTargetException();
+                if (debeHacerCommit(causa, sinRollbackPara)) {
+                    txManager.commit(status);
+                } else if (!status.isCompleted()) {
+                    txManager.rollback(status);
                 }
-        );
+                throw causa;
+            } catch (Throwable ex) {
+                if (!status.isCompleted()) {
+                    txManager.rollback(status);
+                }
+                throw ex;
+            }
+        });
     }
 
     static boolean esSoloLectura(Method method) {
