@@ -39,4 +39,7 @@ jobs:
       - name: Compilar y ejecutar pruebas unitarias e integración (Surefire + Failsafe)
         run: |
           chmod +x ./mvnw
-          ./mvnw clean verify --batch-mode
+          ./mvnw clean verify --batch-mode 2>&1 | tee verify-fase3.log
+
+      - name: Verificar gates G0 a G7 de FASE-3
+        run: python scripts/fase3-gates.py --verify-log verify-fase3.log --output target/fase3-gates.json
