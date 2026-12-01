@@ -48,13 +48,13 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    const p=await pagina('GERENTE');await navegar(p,'Clientes');await p.locator('#clTipo').selectOption('DNI');await listo(p);
    assert.equal(await p.locator('#clDoc').getAttribute('maxlength'),'8');
    await p.locator('#clDoc').fill('12ab3456');assert.match(await p.locator('#clDoc').inputValue(),/^\d+$/);
-   await llenar(p,{clDoc:'123',clNombre:'Cliente modular F3',clTel:'952123456'});
-   assert.equal(await p.locator('#formCliente').evaluate(f=>f.checkValidity()),false);
+   await llenar(p,{clDoc:'123',clNombre:'Cliente Modular',clTel:'952123456'});
+   await accion(p,'#formCliente button[type=submit]','/api/clientes','POST',400);assert.match(await p.locator('#globalAlert').innerText(),/DNI/);
    await p.locator('#clDoc').fill('87654321');
    const cliente=await accion(p,'#formCliente button[type=submit]','/api/clientes','POST');
-   await p.locator(`[data-editc="${cliente.idCliente}"]`).click();await p.locator('#clNombre').fill('Cliente F3 actualizado');
+   await p.locator(`[data-editc="${cliente.idCliente}"]`).click();await p.locator('#clNombre').fill('Cliente Actualizado');
    await accion(p,'#formCliente button[type=submit]',`/api/clientes/${cliente.idCliente}`,'PUT',200);
-   assert.equal((await api(p,'/api/clientes')).body.find(c=>c.idCliente===cliente.idCliente).nombreRazonSocial,'Cliente F3 actualizado');
+   assert.equal((await api(p,'/api/clientes')).body.find(c=>c.idCliente===cliente.idCliente).nombreRazonSocial,'Cliente Actualizado');
    await accion(p,`[data-delc="${cliente.idCliente}"]`,`/api/clientes/${cliente.idCliente}`,'DELETE',204);
    await llenar(p,{clDoc:'20609998887',clNombre:'Empresa modular F3',clTel:'952123456'});
    const empresa=await accion(p,'#formCliente button[type=submit]','/api/clientes','POST');assert.equal(empresa.tipoDocumento,'RUC');
@@ -91,7 +91,7 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
   });
 
   await escenario('personal_asistencia_individual_lote_FALTA_y_produccion',async()=>{
-   const p=await pagina('RESIDENTE');await navegar(p,'Personal');await llenar(p,{emNombre:'Trabajador modular F3',emDni:'73456789',emCargo:'Operario',emJornal:75,emFecha:fecha(-10)});
+   const p=await pagina('RESIDENTE');await navegar(p,'Personal');await llenar(p,{emNombre:'Trabajador Modular',emDni:'73456789',emCargo:'Operario',emJornal:75,emFecha:fecha(-10)});
    const empleado=await accion(p,'#formEmp button[type=submit]','/api/empleados','POST');estado.empleado=empleado.idEmpleado;
    await navegar(p,'Asistencia');await p.locator('#asObra').selectOption(String(estado.obra));await p.locator('#asFecha').fill(fecha(-2));
    for(const row of await p.locator('#tbAsisMatrix tr').all())await row.locator('.as-chk').setChecked((await row.getAttribute('data-emp'))===String(estado.empleado));
