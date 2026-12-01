@@ -156,6 +156,43 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    const publico=await api(p,'/api/public/pagos/'+estado.codigoPago);assert.equal(publico.body.clienteNombre,'Cliente registrado F3');assert.equal(Number(publico.body.totalPen),590);
   });
 
+  await escenario('tipo_cambio_y_pago_interno_unico_por_comprobante',async()=>{
+   const p=await pagina('CONTADOR');await navegar(p,'Pasarela de Pagos');await p.locator('#tcValor').fill('3.7500');await accion(p,'#formTc button[type=submit]','/api/tipo-cambio','PUT',200);
+   await p.locator('#pgComp').selectOption(String(estado.comprobante));assert.equal(Number(await p.locator('#pgMonto').inputValue()),590);await p.locator('#pgCodigo').fill('F3-INTERNO-01');
+   const pago=await accion(p,'#formPago button[type=submit]','/api/pagos','POST');assert.ok(pago.idIngresoGenerado);estado.pago=pago.idPago;
+   const ingresos=(await api(p,'/api/finanzas/ingresos')).body.filter(i=>i.idIngreso===pago.idIngresoGenerado);assert.equal(ingresos.length,1);assert.equal(Number(ingresos[0].monto),590);
+   assert.equal((await api(p,'/api/public/pagos/'+estado.codigoPago)).body.pagado,true);
+   const repetido=await api(p,'/api/pagos','POST',{idObra:estado.obra,idValorizacion:estado.valorizacion,idComprobante:estado.comprobante,monto:590,metodoPago:'TRANSFERENCIA_SIMULADA',codigoOperacion:'F3-INTERNO-02'});assert.equal(repetido.status,400);
+   assert.equal((await api(p,'/api/pagos')).body.filter(x=>x.idComprobante===estado.comprobante && x.estado==='APROBADO').length,1);
+  });
+  await escenario('pago_publico_tarjeta_y_pasarela_durable',async()=>{
+   const context=await browser.newContext({acceptDownloads:true});const p=await nuevaPagina(context);
+   try{
+    await p.goto(base+'/pago/fase0-codigo');await p.locator('#pubMetodosCard:not(.hidden)').waitFor();await llenar(p,{cardNum:'4111111111111111',cardHolder:'PRUEBA FASE TRES',cardExp:'12/29',cardCvv:'123'});
+    let intentos=0;const contar=r=>{if(r.method()==='POST' && r.url().includes('/simulada'))intentos++;};p.on('request',contar);
+    const respuesta=p.waitForResponse(r=>r.url().includes('/api/public/pagos/fase0-codigo/simulada'));await p.locator('#btnPagarTarjeta').click();assert.equal((await respuesta).status(),200);await p.locator('#pubReciboCard:not(.hidden)').waitFor();assert.equal(intentos,1);p.off('request',contar);
+    assert.match(await p.locator('#pubReciboContenido').innerText(),/Ingreso Contable/);await p.reload();await p.waitForFunction(()=>document.getElementById('pubEstado').textContent==='PAGADO');assert.equal(await p.locator('#pubMetodosCard').evaluate(e=>e.classList.contains('hidden')),true);
+    await p.goto(base+'/pago/fase3-proveedor');await p.locator('#pubMetodosCard:not(.hidden)').waitFor();await p.locator('#tabPaypal').click();
+    const captura=p.waitForResponse(r=>r.url().includes('/api/public/pagos/fase3-proveedor/paypal/capturar'));await p.locator('#btnPagarPaypal').click();assert.equal((await captura).status(),200);await p.locator('#pubReciboCard:not(.hidden)').waitFor();assert.match(await p.locator('#pubReciboContenido').innerText(),/Ingreso Contable/);
+   }finally{await context.close();}
+  });
+  await escenario('reserva_incierta_no_ofrece_ni_repite_captura',async()=>{
+   const context=await browser.newContext();const p=await nuevaPagina(context);let comandos=0;p.on('request',r=>{if(r.method()==='POST' && r.url().includes('/api/public/pagos/'))comandos++;});
+   try{
+    await p.goto(base+'/pago/fase3-incierta?paypalResultado=ok&token=ORD-INCIERTA');await p.waitForFunction(()=>document.getElementById('pubEstado').textContent==='PENDIENTE_CAPTURA');await p.waitForLoadState('networkidle');
+    assert.equal(await p.locator('#pubMetodosCard').evaluate(e=>e.classList.contains('hidden')),true);assert.match(await p.locator('#pubAlerta').innerText(),/captura pendiente|resoluci[oó]n/i);assert.equal(comandos,0);
+   }finally{await context.close();}
+  });
+
+  await escenario('incertidumbre_durante_callback_oculta_cobro_y_no_reintenta',async()=>{
+   const context=await browser.newContext();const p=await nuevaPagina(context);let comandos=0;p.on('request',r=>{if(r.method()==='POST' && r.url().includes('/api/public/pagos/'))comandos++;});
+   try{
+    await p.goto(base+'/pago/fase3-unknown-nueva?paypalResultado=ok&token=ORD-UNKNOWN-F3');await p.waitForFunction(()=>document.getElementById('pubEstado').textContent==='PENDIENTE_CAPTURA');await p.waitForLoadState('networkidle');
+    assert.equal(await p.locator('#pubMetodosCard').evaluate(e=>e.classList.contains('hidden')),true);assert.equal(comandos,1);
+    await p.reload();await p.waitForFunction(()=>document.getElementById('pubEstado').textContent==='PENDIENTE_CAPTURA');await p.waitForLoadState('networkidle');assert.equal(comandos,1);
+   }finally{await context.close();}
+  });
+
   // ESCENARIOS_SIGUIENTES
  }finally{for(const {context}of paginas.values())await context.close();}
 };
