@@ -8,7 +8,7 @@ import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.CambiarClaveUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasswordHasherPort;
-import com.sigoc.sigoc_web.domain.ports.out.UsuarioPort;
+import com.sigoc.sigoc_web.domain.ports.out.CredencialesUsuarioPort;
 
 import java.time.Clock;
 
@@ -17,16 +17,16 @@ import java.time.Clock;
  */
 public class CambiarClave implements CambiarClaveUseCase {
 
-    private final UsuarioPort usuarioPort;
+    private final CredencialesUsuarioPort usuarioPort;
     private final PasswordHasherPort hasher;
     private final AuditoriaEventoPort auditoriaPort;
     private final Clock clock;
 
-    public CambiarClave(UsuarioPort usuarioPort, PasswordHasherPort hasher) {
+    public CambiarClave(CredencialesUsuarioPort usuarioPort, PasswordHasherPort hasher) {
         this(usuarioPort, hasher, null, Clock.systemDefaultZone());
     }
 
-    public CambiarClave(UsuarioPort usuarioPort, PasswordHasherPort hasher,
+    public CambiarClave(CredencialesUsuarioPort usuarioPort, PasswordHasherPort hasher,
                         AuditoriaEventoPort auditoriaPort, Clock clock) {
         this.usuarioPort = usuarioPort;
         this.hasher = hasher;

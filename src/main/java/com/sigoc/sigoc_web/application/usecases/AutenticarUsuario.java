@@ -9,7 +9,7 @@ import com.sigoc.sigoc_web.domain.ports.in.AutenticarUsuarioUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.IntentosLoginPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasswordHasherPort;
-import com.sigoc.sigoc_web.domain.ports.out.UsuarioPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaUsuarioSesionPort;
 import com.sigoc.sigoc_web.domain.services.CaptchaService;
 
 import java.time.Clock;
@@ -25,19 +25,19 @@ public class AutenticarUsuario implements AutenticarUsuarioUseCase {
     public static final int MAX_INTENTOS_FALLIDOS = 5;
     public static final Duration BLOQUEO = Duration.ofSeconds(30);
 
-    private final UsuarioPort usuarioPort;
+    private final ConsultaUsuarioSesionPort usuarioPort;
     private final PasswordHasherPort hasher;
     private final IntentosLoginPort intentos;
     private final CaptchaService captcha;
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public AutenticarUsuario(UsuarioPort usuarioPort, PasswordHasherPort hasher, IntentosLoginPort intentos,
+    public AutenticarUsuario(ConsultaUsuarioSesionPort usuarioPort, PasswordHasherPort hasher, IntentosLoginPort intentos,
                              CaptchaService captcha, Clock clock) {
         this(usuarioPort, hasher, intentos, captcha, clock, null);
     }
 
-    public AutenticarUsuario(UsuarioPort usuarioPort, PasswordHasherPort hasher, IntentosLoginPort intentos,
+    public AutenticarUsuario(ConsultaUsuarioSesionPort usuarioPort, PasswordHasherPort hasher, IntentosLoginPort intentos,
                              CaptchaService captcha, Clock clock, AuditoriaEventoPort auditoriaPort) {
         this.usuarioPort = usuarioPort;
         this.hasher = hasher;

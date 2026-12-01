@@ -72,7 +72,7 @@ public class CasosUsoConfig {
     // ---------- Seguridad, Usuarios y Auditoría (CU-01, CU-02, CU-23, CU-25) ----------
 
     @Bean
-    public AutenticarUsuarioUseCase autenticarUsuarioUseCase(UsuarioPort usuarioPort, PasswordHasherPort hasher,
+    public AutenticarUsuarioUseCase autenticarUsuarioUseCase(ConsultaUsuarioSesionPort usuarioPort, PasswordHasherPort hasher,
                                                              IntentosLoginPort intentos, CaptchaService captcha,
                                                              Clock clock, AuditoriaEventoPort auditoriaPort,
                                                              PlatformTransactionManager txManager) {
@@ -81,7 +81,7 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public CambiarClaveUseCase cambiarClaveUseCase(UsuarioPort usuarioPort, PasswordHasherPort hasher,
+    public CambiarClaveUseCase cambiarClaveUseCase(CredencialesUsuarioPort usuarioPort, PasswordHasherPort hasher,
                                                    AuditoriaEventoPort auditoriaPort, Clock clock,
                                                    PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(CambiarClaveUseCase.class,
@@ -89,7 +89,7 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public GestionarUsuarioUseCase gestionarUsuarioUseCase(UsuarioPort usuarioPort, RolPort rolPort,
+    public GestionarUsuarioUseCase gestionarUsuarioUseCase(AdministracionUsuariosPort usuarioPort, RolPort rolPort,
                                                            PasswordHasherPort hasher, AuditoriaEventoPort auditoriaPort,
                                                            Clock clock, PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarUsuarioUseCase.class,

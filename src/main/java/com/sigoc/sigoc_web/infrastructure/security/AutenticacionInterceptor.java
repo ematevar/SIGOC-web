@@ -3,7 +3,7 @@ package com.sigoc.sigoc_web.infrastructure.security;
 import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.Usuario;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.out.UsuarioPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaUsuarioSesionPort;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
@@ -37,9 +37,9 @@ public class AutenticacionInterceptor implements HandlerInterceptor {
     static final Set<String> METODOS_SEGUROS = Set.of("GET", "HEAD", "OPTIONS");
     public static final String HEADER_CSRF = "X-CSRF-TOKEN";
 
-    private final UsuarioPort usuarioPort;
+    private final ConsultaUsuarioSesionPort usuarioPort;
 
-    public AutenticacionInterceptor(UsuarioPort usuarioPort) {
+    public AutenticacionInterceptor(ConsultaUsuarioSesionPort usuarioPort) {
         this.usuarioPort = usuarioPort;
     }
 
