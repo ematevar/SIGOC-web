@@ -3,15 +3,31 @@ const fs=require('node:fs');const path=require('node:path');
 const baseline=require('./fixtures/fase3-navigation-baseline.json');
 const base=process.env.SIGOC_BROWSER_BASE_URL;
 assert.match(base||'',/^http:\/\/127\.0\.0\.1:\d+$/);
-const informe={passed:false,browser_closed:false,scenarios:[],page_errors:[],assets:[]};
+const informe={passed:false,browser_closed:false,scenarios:[],page_errors:[],api_errors:[],assets:[]};
 let browser;
 async function escenario(nombre,fn){
  const inicio=Date.now();try{await fn();informe.scenarios.push({name:nombre,passed:true,ms:Date.now()-inicio});console.log('PASS '+nombre);}
  catch(e){informe.scenarios.push({name:nombre,passed:false,error:String(e)});throw e;}
 }
 async function nuevaPagina(context){
- const page=await context.newPage();page.on('pageerror',e=>informe.page_errors.push(String(e)));
- page.on('response',r=>{if(r.url().includes('/js/'))informe.assets.push({url:r.url().replace(base,''),status:r.status(),mime:r.headers()['content-type']});});
+ const page=await context.newPage();
+ await page.addInitScript(()=>{
+  window.__f3Pendientes=0;
+  const agregar=EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener=function(tipo,listener,opciones){
+   if(tipo!=='click' || typeof listener!=='function')return agregar.call(this,tipo,listener,opciones);
+   return agregar.call(this,tipo,function(evento){
+    const resultado=listener.call(this,evento);
+    if(resultado && typeof resultado.then==='function'){
+     window.__f3Pendientes++;
+     Promise.resolve(resultado).then(()=>window.__f3Pendientes--,()=>window.__f3Pendientes--);
+    }
+    return resultado;
+   },opciones);
+  };
+ });
+ page.on('pageerror',e=>informe.page_errors.push(String(e)));
+ page.on('response',r=>{if(r.url().includes('/api/') && r.status()>=500)informe.api_errors.push({url:r.url().replace(base,''),status:r.status()});if(r.url().includes('/js/'))informe.assets.push({url:r.url().replace(base,''),status:r.status(),mime:r.headers()['content-type']});});
  page.on('dialog',d=>d.accept());return page;
 }
 async function login(page,usuario='gerente'){
@@ -21,6 +37,8 @@ async function login(page,usuario='gerente'){
  await page.waitForFunction(()=>document.getElementById('viewTitle').textContent==='Panel Principal');
 }
 async function listo(page){
+ await page.waitForFunction(()=>window.__f3Pendientes===0);
+ await page.waitForLoadState('networkidle');
  await page.waitForFunction(()=>!document.getElementById('moduleContainer').textContent.includes('Cargando...'));
  assert.doesNotMatch(await page.locator('#moduleContainer').innerText(),/ReferenceError|not defined|Cannot read|is not a function/);
 }
@@ -38,12 +56,12 @@ async function navegar(page,label){await page.locator('#sidebarNav button').filt
      for(let vuelta=0;vuelta<2;vuelta++){
       if(vuelta){await page.reload();await page.waitForFunction(()=>document.getElementById('viewTitle').textContent==='Panel Principal');}
       assert.deepEqual(await page.locator('#sidebarNav button').allTextContents(),esperados);
-      for(const label of esperados){await navegar(page,label);assert.equal(await page.locator('#viewTitle').innerText(),label);}
+      for(const label of esperados){console.log(rol+': '+label);await navegar(page,label);assert.equal(await page.locator('#viewTitle').innerText(),label);}
      }
     }finally{await context.close();}
    });
   }
-  assert.deepEqual(informe.page_errors,[]);
+  assert.deepEqual(informe.page_errors,[]);assert.deepEqual(informe.api_errors,[]);
   assert.ok(informe.assets.length>0);assert.ok(informe.assets.every(a=>a.status===200 && /javascript/.test(a.mime)),JSON.stringify(informe.assets));
   informe.passed=true;
  }catch(e){console.error(e);informe.error=String(e);process.exitCode=1;}
