@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
+import com.sigoc.sigoc_web.modules.identidad.infrastructure.adapters.Pbkdf2PasswordHasherAdapter;
 
 import org.junit.jupiter.api.Test;
 

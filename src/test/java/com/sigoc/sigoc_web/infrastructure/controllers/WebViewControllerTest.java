@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure.controllers;
+import com.sigoc.sigoc_web.modules.identidad.infrastructure.controllers.WebViewController;
 
 import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;

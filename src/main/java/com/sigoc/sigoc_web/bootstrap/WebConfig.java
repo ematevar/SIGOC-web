@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.bootstrap;
 
-import com.sigoc.sigoc_web.infrastructure.security.AutenticacionInterceptor;
+import com.sigoc.sigoc_web.modules.identidad.infrastructure.security.AutenticacionInterceptor;
 import com.sigoc.sigoc_web.bootstrap.web.UsuarioSesionArgumentResolver;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
