@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.TentativaCaptura;
 import com.sigoc.sigoc_web.domain.ports.out.TentativaCapturaPort;
 import org.junit.jupiter.api.*;
@@ -82,7 +83,7 @@ class AlmacenTentativaMySqlIT {
         var t=reserva(800,"CAS");insertar(t);
         var observado=t.observada(TentativaCaptura.Estado.DESCONOCIDA,null,null,null,"timeout",null,null,null,LocalDateTime.now(clock));
         new TransactionTemplate(txManager).executeWithoutResult(s->almacen.actualizar(observado,0));
-        assertThrows(com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException.class,()->new TransactionTemplate(txManager).executeWithoutResult(s->almacen.actualizar(observado,0)));
+        assertThrows(com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException.class,()->new TransactionTemplate(txManager).executeWithoutResult(s->almacen.actualizar(observado,0)));
         assertEquals(1,almacen.findById(t.id()).orElseThrow().version());
     }
     @Test void escrituraYLockRequierenTransaccion(){

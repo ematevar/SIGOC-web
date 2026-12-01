@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
 
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaTarjetaPort;
 import org.springframework.stereotype.Component;
 

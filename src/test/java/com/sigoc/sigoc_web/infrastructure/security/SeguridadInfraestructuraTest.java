@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure.security;
 
-import com.sigoc.sigoc_web.domain.annotations.OperacionSoloLectura;
+import com.sigoc.sigoc_web.shared.kernel.OperacionSoloLectura;
 import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.Usuario;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;

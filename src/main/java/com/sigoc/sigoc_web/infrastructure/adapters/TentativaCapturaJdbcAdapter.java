@@ -1,7 +1,7 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
 import com.sigoc.sigoc_web.domain.models.TentativaCaptura;
 import com.sigoc.sigoc_web.domain.ports.out.TentativaCapturaPort;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import org.springframework.jdbc.core.*;
 import org.springframework.jdbc.core.namedparam.*;
 import org.springframework.stereotype.Repository;

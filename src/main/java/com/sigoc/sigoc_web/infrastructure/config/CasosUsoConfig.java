@@ -1,7 +1,7 @@
 package com.sigoc.sigoc_web.infrastructure.config;
 
 import com.sigoc.sigoc_web.application.usecases.*;
-import com.sigoc.sigoc_web.domain.exceptions.PagoRechazadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.domain.ports.in.*;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import com.sigoc.sigoc_web.domain.services.CaptchaService;

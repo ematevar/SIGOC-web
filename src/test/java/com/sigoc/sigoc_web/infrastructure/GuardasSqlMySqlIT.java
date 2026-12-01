@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -85,6 +86,6 @@ class GuardasSqlMySqlIT {
         assertEquals(0,new java.math.BigDecimal("20.00").compareTo(segunda.getCantidadPresupuestada()));
         assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM partida_material",Integer.class));
         jdbc.update("UPDATE material SET activo=0 WHERE id_material=300");
-        assertThrows(com.sigoc.sigoc_web.domain.exceptions.RecursoNoEncontradoException.class,()->gestionarPartida.asignarMaterial(actor,200,300,java.math.BigDecimal.TEN));
+        assertThrows(com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException.class,()->gestionarPartida.asignarMaterial(actor,200,300,java.math.BigDecimal.TEN));
     }
 }

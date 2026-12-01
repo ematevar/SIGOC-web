@@ -2,7 +2,7 @@ package com.sigoc.sigoc_web.application.usecases;
 import com.sigoc.sigoc_web.domain.models.Pago;
 import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoExternoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.*;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 /** Una sola ruta activa. LEGACY no puede reprocesar ordenes que ya tienen tentativa durable. */
 public final class CapturaExternaConmutada implements ProcesarPagoExternoUseCase {
     public enum Modo { LEGACY, DURABLE, SUSPENDIDA }
