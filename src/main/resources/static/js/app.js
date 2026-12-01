@@ -1,5 +1,9 @@
 const arranque=inicioCore.then(async()=>{
  cargarAlertasStock=cargarAlertasStockImpl;
+ await cargarVistasModulares({api,sesion,moduleContainer,esc,hoyIso,mostrarAlerta,cargarAlertasStock});
+ const {crearRegistro}=await import('./registro.js');
+ MODULOS=crearRegistro({INICIO:renderInicio,OBRAS:renderObras,PARTIDAS:renderPartidas,AVANCES:renderAvances,MATERIALES:renderMateriales,PROVEEDORES:renderProveedores,COMPRAS:renderCompras,CONSUMOS:renderConsumos,PERSONAL:renderPersonal,ASISTENCIA:renderAsistencia,PRODUCCION:renderProduccion,FINANZAS:renderFinanzas,CLIENTES:renderClientes,VALORIZACIONES:renderValorizaciones,PAGOS:renderPagos,REPORTES:renderReportes,AUDITORIA:renderAuditoria,USUARIOS:renderUsuarios,...vistasModulares});
+
 // SIGOC Web - Enrutador principal, Dashboard y Usuarios
 
 function renderSidebar() {
@@ -51,27 +55,8 @@ async function seleccionarModulo(id) {
         return;
     }
     try {
-        switch (id) {
-            case 'INICIO': await renderInicio(); break;
-            case 'OBRAS': await renderObras(); break;
-            case 'PARTIDAS': await renderPartidas(); break;
-            case 'AVANCES': await renderAvances(); break;
-            case 'MATERIALES': await renderMateriales(); break;
-            case 'PROVEEDORES': await renderProveedores(); break;
-            case 'COMPRAS': await renderCompras(); break;
-            case 'CONSUMOS': await renderConsumos(); break;
-            case 'PERSONAL': await renderPersonal(); break;
-            case 'ASISTENCIA': await renderAsistencia(); break;
-            case 'PRODUCCION': await renderProduccion(); break;
-            case 'FINANZAS': await renderFinanzas(); break;
-            case 'CLIENTES': await renderClientes(); break;
-            case 'VALORIZACIONES': await renderValorizaciones(); break;
-            case 'PAGOS': await renderPagos(); break;
-            case 'REPORTES': await renderReportes(); break;
-            case 'AUDITORIA': await renderAuditoria(); break;
-            case 'USUARIOS': await renderUsuarios(); break;
-            default: moduleContainer.innerHTML = '<div class="card">Módulo no disponible.</div>';
-        }
+        if(def && typeof def.render==='function')await def.render();
+        else moduleContainer.innerHTML = '<div class="card">Módulo no disponible.</div>';
     } catch (e) {
         mostrarAlerta(e.message, 'error');
         moduleContainer.replaceChildren();
