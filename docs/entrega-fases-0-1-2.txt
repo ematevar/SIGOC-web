@@ -1,0 +1,65 @@
+ENTREGA ACUMULADA SIGOC: FASE-0, FASE-1 Y FASE-2
+
+Rama de entrega: delivery/fases-0-1-2. Se conserva main y el trabajo remoto de nayeli-updates.
+Base remota de la entrega: 2157b97c142ae60cb3fcc0848828a54041487a79.
+Historial lineal: 10 commits FASE-0 + 29 FASE-1 + 51 FASE-2 = 90 commits funcionales/de caracterizacion. Los commits posteriores de preparacion de entrega solo ajustan exclusiones y documentacion.
+
+FASE-0 (10 commits): caracterizacion de rutas, JSON, permisos, transacciones, calculos por proposito, exportaciones y frontend; fixtures y pruebas contra MySQL real, inventario y gates reproducibles.
+FASE-1 (29 commits): contratos obligatorios multitem/locks/busquedas/TX; Finanzas como escritor de ingresos/egresos por origen dentro de la TX original; guardas explicitas y pruebas de rollback/concurrencia.
+FASE-2 (51 commits): enlace pagable, intentos, consolidacion y TC desacoplados; tentativa durable con identidad/version/snapshot; incertidumbre diferenciada de rechazo; resolucion supervisada con evidencia, auditoria y rol CONTADOR; caidas y recuperaciones en JVM distintas; reglas de avance/asistencia y semantica del nombre de cliente; motores CSV, XLSX y PDF.
+
+HITOS (etiquetas de referencia, sin reescritura)
+gate-f0 -> f5b07a8aabf4f8b566d90973d0b5b1a53003b88b
+gate-f1 -> dcef2fb582d297c2ee56f0e57f2b73bd36e00088
+gate-f2 -> 6c263977e66a40662f28eeab90956ed3c24ad9d4
+
+RAMAS LOCALES INTERMEDIAS CONSERVADAS (todos sus commits son ancestros de la entrega)
+fase-0-caracterizacion -> f5b07a8aabf4f8b566d90973d0b5b1a53003b88b
+feat/fase2-recuperacion-captura -> 12ba69c5eec1780516713d624787379cc54aa554
+refactor/fase1-contratos-lsp -> c1d0a4cf7e4bad569b47bc0963333335c28e3a49
+refactor/fase1-guardas-sql -> dcef2fb582d297c2ee56f0e57f2b73bd36e00088
+refactor/fase1-propiedad-financiera -> 412b61b2c1aecf52f4aa841e1d6173d5dbd8d2e4
+refactor/fase2-desacoplar-cobranza -> ecf85098713d4a930860c4b707667a1fd39d753c
+refactor/fase2-motores-exportacion -> 6c263977e66a40662f28eeab90956ed3c24ad9d4
+refactor/fase2-reglas-calculo -> 05f5ea5859d9b13bd604663d2076c6e8a757fcb3
+
+SEGURIDAD Y ALCANCE
+No se incluyen .env, tokens/llaves reales, dumps operativos, target, logs de JVM, videos ni graphify-out. Las plantillas .env.example contienen placeholders; los SQL versionados son esquemas/migraciones y semillas o fixtures de demostracion, no backups de una BD operativa. Los hashes PBKDF2 de las semillas corresponden a las cuentas iniciales de demostracion ya existentes; no representan credenciales reales de un entorno. Nunca ejecutar el SQL de datos de prueba sobre produccion.
+Hallazgo historico preexistente: un blob antiguo de application.properties (9307d87af5f9151f92f9d055146215ffb2b5293a, presente en origin/main, anterior a la externalizacion de 3ffc445) contiene una contrasena literal. Su valor no se publica en este informe. No esta en el arbol actual ni en los objetos nuevos a transferir. Se conserva la historia conforme a la entrega sin force/rewrite; el responsable del entorno debe verificar y rotar esa credencial si sigue vigente. Esta subida no elimina la exposicion historica que ya existia en el remoto.
+Los dos archivos locales previamente modificados (TransaccionalProxy.java y AutenticacionInterceptor.java) permanecen fuera del staging y de la subida; su codigo y literales coinciden con HEAD, solo cambia el formato. Se conservan intactos.
+LEGACY sigue siendo el valor predeterminado. No se cambia configuracion productiva ni se activa DURABLE. Antes de activar, aplicar/validar migracion v4 y completar el ensayo operativo autenticado de docs/fase-2/recuperacion-captura.md. CONTADOR conserva PROCESAR_PAGO y debe comprobar estado/idempotencia e integridad 1:1, evidencia del proveedor y auditoria; discrepancias escalan a GERENTE. No hay consulta automatica al proveedor ni recaptura para consultar.
+La carrera previa asistencia/cierre de FASE-1 sigue documentada en docs/fase-1/deltas.md. Curva S mantiene SQL contrastado por proposito. Los proveedores de prueba son sinteticos; MySQL y los procesos JVM de recuperacion son reales.
+
+COMO EJECUTAR LAS 250 PRUEBAS
+Requisitos: JDK 21 seleccionado en JAVA_HOME/PATH, Python 3, Node.js y Docker con motor accesible (comprobar docker info). Se usa MySQL 8.0.36 via Testcontainers. No se necesita una BD productiva ni secretos PayPal. Los IT omitidos por falta de Docker invalidan el gate.
+243 pruebas Java = 152 unitarias/fitness + 91 IT MySQL. El comprobador agrega 7 pruebas Node: total 250. No sumar otra vez Node si ya se ejecuto mediante el comprobador.
+
+Windows / PowerShell, desde la raiz del repositorio:
+  $taskVerifyLog = Join-Path $env:TEMP ('sigoc-verify-' + [guid]::NewGuid().ToString() + '.log')
+  ./mvnw.cmd -B clean verify 2>&1 | Tee-Object -FilePath $taskVerifyLog
+  if ($LASTEXITCODE -ne 0) { throw 'verify fallo' }
+  python scripts/fase2-gates.py --verify-log $taskVerifyLog --output target/fase2-gates.json
+  if ($LASTEXITCODE -ne 0) { throw 'gate fallo' }
+
+Linux / Bash, desde la raiz:
+  set -o pipefail
+  task_verify_log=$(mktemp)
+  ./mvnw -B clean verify 2>&1 | tee "$task_verify_log"
+  python3 scripts/fase2-gates.py --verify-log "$task_verify_log" --output target/fase2-gates.json
+
+Para ejecutar solo frontend: node --test scripts/fase0-frontend.test.cjs (7 pruebas).
+El log de verify debe quedar fuera de target durante clean para no bloquear su borrado en Windows. Los reportes Surefire, Failsafe, JaCoCo y target/fase2-crash/procesos.tsv quedan locales/ignorados.
+En el laboratorio autorizado se uso DOCKER_HOST=tcp://127.0.0.1:2375; solo configurarlo si ese es el daemon disponible del operador. Ryuk estuvo habilitado. No cambiar el daemon desde el proyecto.
+
+Si la auto-adjuncion de Mockito esta bloqueada, cargar explicitamente los agentes resueltos de Mockito y JaCoCo. En esta entrega se resolvieron mockito-core 5.23.0 y org.jacoco.agent 0.8.12. Ejemplo PowerShell (ajustar repositorio Maven local si es personalizado):
+  $taskM2 = Join-Path $env:USERPROFILE '.m2/repository'
+  $taskAgents = "-javaagent:$taskM2/org/mockito/mockito-core/5.23.0/mockito-core-5.23.0.jar -javaagent:$taskM2/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=target/jacoco.exec,append=true"
+  ./mvnw.cmd -B "-DargLine=$taskAgents" clean verify 2>&1 | Tee-Object -FilePath $taskVerifyLog
+  if ($LASTEXITCODE -ne 0) { throw 'verify fallo' }
+  python scripts/fase2-gates.py --verify-log $taskVerifyLog --output target/fase2-gates.json
+
+ULTIMA ACEPTACION (2026-11-30, America/Lima, codigo gate-f2)
+BUILD SUCCESS; clean verify 6 min 45 s; 152 unitarias + 91 IT MySQL sin fallos/errores/omitidas; frontend 7/7.
+G0 + G2/G4/G5/G6 aprobados. Cuatro caidas y cinco recuperaciones en nueve JVM independientes. Binario FASE-1 comprobado sobre el esquema expandido, 24 tablas previas preservadas y compra+egreso operativos.
+Rendimiento p95: SQL 10 ms (<2000); PDF+XLSX 73 ms (<3000).
+Cierre: 11 pools Hikari iniciaron y completaron cierre; sin timeout del watchdog Surefire.
