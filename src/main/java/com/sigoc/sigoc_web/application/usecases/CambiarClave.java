@@ -2,11 +2,11 @@ package com.sigoc.sigoc_web.application.usecases;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.models.AuditoriaEvento;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
 import com.sigoc.sigoc_web.domain.models.Usuario;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.CambiarClaveUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasswordHasherPort;
 import com.sigoc.sigoc_web.domain.ports.out.CredencialesUsuarioPort;
 

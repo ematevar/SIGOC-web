@@ -1,5 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure.entities;
-import com.sigoc.sigoc_web.infrastructure.security.ContextoAuditoria;
+import com.sigoc.sigoc_web.support.auditoria.api.ContextoAuditoria;
 import com.sigoc.sigoc_web.support.auditoria.api.Auditable;
 import com.sigoc.sigoc_web.support.auditoria.api.MetadatosAuditoria;
 import jakarta.persistence.PrePersist;

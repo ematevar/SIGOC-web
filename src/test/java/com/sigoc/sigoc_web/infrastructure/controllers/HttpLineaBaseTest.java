@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure.controllers;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.ports.in.*;

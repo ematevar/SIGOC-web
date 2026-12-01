@@ -1,9 +1,9 @@
-package com.sigoc.sigoc_web.infrastructure.adapters;
+package com.sigoc.sigoc_web.support.auditoria.infrastructure.adapters;
 
-import com.sigoc.sigoc_web.domain.models.AuditoriaEvento;
-import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
-import com.sigoc.sigoc_web.infrastructure.entities.AuditoriaEventoEntity;
-import com.sigoc.sigoc_web.infrastructure.repositories.AuditoriaEventoJpaRepository;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
+import com.sigoc.sigoc_web.support.auditoria.infrastructure.entities.AuditoriaEventoEntity;
+import com.sigoc.sigoc_web.support.auditoria.infrastructure.repositories.AuditoriaEventoJpaRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 

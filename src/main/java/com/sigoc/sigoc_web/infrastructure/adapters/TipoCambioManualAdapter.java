@@ -4,7 +4,7 @@ import com.sigoc.sigoc_web.domain.models.TipoCambio;
 import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
 import com.sigoc.sigoc_web.infrastructure.entities.TipoCambioEntity;
 import com.sigoc.sigoc_web.infrastructure.repositories.TipoCambioJpaRepository;
-import com.sigoc.sigoc_web.infrastructure.security.ContextoAuditoria;
+import com.sigoc.sigoc_web.support.auditoria.api.ContextoAuditoria;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
