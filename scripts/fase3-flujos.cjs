@@ -8,12 +8,16 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
   const text=await r.text();return {status:r.status,body:text?JSON.parse(text):null};
  },{url,method,body});}
  async function accion(page,selector,url,method,status=201){
+  console.log('ACTION '+method+' '+url+' '+selector);
   let cantidad=0;const contar=r=>{if(new URL(r.url()).pathname===url && r.method()===method)cantidad++;};page.on('request',contar);
   try{
-   const espera=page.waitForResponse(r=>new URL(r.url()).pathname===url && r.request().method()===method);
-   await page.locator(selector).click();const response=await espera;await response.finished();await listo(page);
-   assert.equal(response.status(),status,await response.text());assert.equal(cantidad,1,'Un solo comando por accion, incluso tras volver a la pantalla');
-   return status===204?null:await response.json();
+   const desde=await page.evaluate(()=>window.__f3Respuestas.length);
+   await page.locator(selector).click();
+   const handle=await page.waitForFunction(({desde,url,method})=>window.__f3Respuestas.slice(desde).find(r=>r.url===url&&r.method===method),{desde,url,method});
+   const response=await handle.jsonValue();await handle.dispose();await listo(page);
+   assert.equal(response.status,status,response.texto);assert.equal(cantidad,1,'Un solo comando por accion, incluso tras volver a la pantalla');
+   console.log('DONE '+method+' '+url+' '+response.status);
+   return status===204?null:JSON.parse(response.texto);
   }finally{page.off('request',contar);}
  }
  async function llenar(page,datos){for(const [id,value]of Object.entries(datos))await page.locator('#'+id).fill(String(value));}
