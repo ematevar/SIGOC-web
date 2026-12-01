@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
 
-import com.sigoc.sigoc_web.domain.exceptions.PagoRechazadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.domain.ports.out.TransaccionPort;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;

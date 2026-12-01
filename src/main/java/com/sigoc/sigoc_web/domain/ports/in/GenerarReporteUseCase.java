@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.domain.ports.in;
 
-import com.sigoc.sigoc_web.domain.annotations.OperacionSoloLectura;
+import com.sigoc.sigoc_web.shared.kernel.OperacionSoloLectura;
 
 import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
 import com.sigoc.sigoc_web.domain.models.Reporte;

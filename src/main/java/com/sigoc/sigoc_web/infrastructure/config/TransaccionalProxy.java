@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure.config;
 
-import com.sigoc.sigoc_web.domain.annotations.OperacionSoloLectura;
+import com.sigoc.sigoc_web.shared.kernel.OperacionSoloLectura;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;

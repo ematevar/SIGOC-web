@@ -1,12 +1,12 @@
 package com.sigoc.sigoc_web.application.usecases;
 
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
-import com.sigoc.sigoc_web.domain.exceptions.PagoRechazadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.ports.out.*;
-import com.sigoc.sigoc_web.domain.validators.ValidadorSigoc;
+import com.sigoc.sigoc_web.shared.kernel.ValidadorSigoc;
 import com.sigoc.sigoc_web.infrastructure.adapters.ComprobantePdfAdapter;
 import com.sigoc.sigoc_web.infrastructure.adapters.PasarelaSimuladaAdapter;
 import org.junit.jupiter.api.Test;

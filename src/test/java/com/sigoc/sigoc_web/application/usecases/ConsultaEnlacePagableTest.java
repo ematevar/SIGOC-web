@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.ports.out.*;
@@ -43,7 +44,7 @@ class ConsultaEnlacePagableTest {
         assertThrows(RuntimeException.class,()->consulta.validar("codigo",true));
     }
     @Test void codigoVacioNoConsultaRepositorios(){
-        assertThrows(com.sigoc.sigoc_web.domain.exceptions.RecursoNoEncontradoException.class,()->consulta.validar(" ",false));
+        assertThrows(com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException.class,()->consulta.validar(" ",false));
         verify(comps,never()).findByCodigoPago(any());
     }
 }

@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.annotations;
+package com.sigoc.sigoc_web.shared.kernel;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

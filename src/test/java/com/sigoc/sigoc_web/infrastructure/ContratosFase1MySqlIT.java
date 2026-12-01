@@ -1,4 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.contracts.CompraPortContrato;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,7 +97,7 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
         assertEquals(101,jdbc.queryForObject("SELECT stock_actual FROM material WHERE id_material=300",Integer.class));
     }
     @org.junit.jupiter.api.Test void rechazoConfirmaPeroFalloTecnicoRevierteEnTxNueva(){
-        var rechazo=new com.sigoc.sigoc_web.domain.exceptions.PagoRechazadoException("rechazo contrato");
+        var rechazo=new com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException("rechazo contrato");
         assertSame(rechazo,assertThrows(rechazo.getClass(),()->transacciones.ejecutarNuevaSinRollbackPagoRechazado(()->{
             jdbc.update("UPDATE material SET stock_actual=102 WHERE id_material=300");throw rechazo;
         })));
@@ -180,7 +182,7 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
         java.util.concurrent.Callable<Boolean> cerrar=()->{
             assertTrue(inicio.await(5,TimeUnit.SECONDS));
             try{planillas.cerrar(CONT,100,fecha,fecha);return true;}
-            catch(com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException e){return false;}
+            catch(com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException e){return false;}
         };
         try{
             var uno=pool.submit(cerrar);var dos=pool.submit(cerrar);inicio.countDown();

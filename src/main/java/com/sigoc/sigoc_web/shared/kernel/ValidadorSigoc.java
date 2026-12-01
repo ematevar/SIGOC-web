@@ -1,6 +1,6 @@
-package com.sigoc.sigoc_web.domain.validators;
+package com.sigoc.sigoc_web.shared.kernel;
 
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 
 import java.math.BigDecimal;
 import java.util.regex.Pattern;

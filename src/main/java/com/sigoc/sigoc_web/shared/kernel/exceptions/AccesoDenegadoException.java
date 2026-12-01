@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.exceptions;
+package com.sigoc.sigoc_web.shared.kernel.exceptions;
 
 /**
  * Se lanza cuando el perfil del usuario en sesión no tiene permiso para la operación (RF-01, RNF-07).

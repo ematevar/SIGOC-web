@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure;
 
-import com.sigoc.sigoc_web.domain.exceptions.PagoRechazadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.ports.in.*;
 import com.sigoc.sigoc_web.domain.ports.out.*;

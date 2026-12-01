@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.exceptions;
+package com.sigoc.sigoc_web.shared.kernel.exceptions;
 
 /**
  * Se lanza cuando la pasarela externa o simulada rechaza un intento de cobro,

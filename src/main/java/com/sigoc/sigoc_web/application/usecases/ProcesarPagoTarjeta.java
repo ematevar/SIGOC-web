@@ -1,7 +1,7 @@
 package com.sigoc.sigoc_web.application.usecases;
 
-import com.sigoc.sigoc_web.domain.exceptions.PagoRechazadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.AuditoriaEvento;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
 import com.sigoc.sigoc_web.domain.models.Obra;

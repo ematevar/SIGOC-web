@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.domain.models;
 
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 
 /**
  * RF-16: formatos de exportación admitidos.

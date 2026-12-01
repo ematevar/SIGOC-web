@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
 
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.ConsumoMaterial;
 import com.sigoc.sigoc_web.domain.models.Material;
 import com.sigoc.sigoc_web.domain.models.Obra;

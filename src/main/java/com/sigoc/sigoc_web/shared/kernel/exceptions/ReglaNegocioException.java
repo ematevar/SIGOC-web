@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.exceptions;
+package com.sigoc.sigoc_web.shared.kernel.exceptions;
 
 /**
  * Se lanza cuando los datos de entrada violan una regla de negocio del SRS.

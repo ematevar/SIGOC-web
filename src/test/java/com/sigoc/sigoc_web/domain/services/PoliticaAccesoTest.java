@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.domain.services;
 
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import org.junit.jupiter.api.Test;

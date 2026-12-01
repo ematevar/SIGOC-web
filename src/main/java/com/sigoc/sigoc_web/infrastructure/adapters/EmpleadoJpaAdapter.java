@@ -1,6 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
 
-import com.sigoc.sigoc_web.domain.exceptions.RecursoNoEncontradoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.domain.models.Empleado;
 import com.sigoc.sigoc_web.domain.ports.out.EmpleadoPort;
 import com.sigoc.sigoc_web.infrastructure.entities.EmpleadoEntity;

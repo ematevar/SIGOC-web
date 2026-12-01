@@ -1,13 +1,13 @@
 package com.sigoc.sigoc_web.application.usecases;
 
-import com.sigoc.sigoc_web.domain.exceptions.RecursoNoEncontradoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.Proveedor;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarProveedorUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.ProveedorPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
-import com.sigoc.sigoc_web.domain.validators.ValidadorSigoc;
+import com.sigoc.sigoc_web.shared.kernel.ValidadorSigoc;
 
 import java.util.List;
 
