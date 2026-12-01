@@ -11,6 +11,9 @@ import com.sigoc.sigoc_web.domain.ports.out.AvancePartidaPort;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.domain.services.CalculoAvance;
+import java.util.HashMap;
+import java.util.Map;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -116,16 +119,11 @@ public class GestionarAvance implements GestionarAvanceUseCase {
 
     private BigDecimal calcularAvanceObra(Integer idObra) {
         List<Partida> partidas = partidaPort.findActivasByObra(idObra);
-        if (partidas.isEmpty()) {
-            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-        }
-        BigDecimal sumaPonderada = BigDecimal.ZERO;
+        Map<Integer, BigDecimal> ultimos = new HashMap<>();
         for (Partida p : partidas) {
-            BigDecimal ultimo = avancePort.findUltimoActivoByPartida(p.getIdPartida())
-                    .map(AvancePartida::getPorcentajeAvance)
-                    .orElse(BigDecimal.ZERO);
-            sumaPonderada = sumaPonderada.add(p.getPesoPresupuestal().multiply(ultimo));
+            ultimos.put(p.getIdPartida(), avancePort.findUltimoActivoByPartida(p.getIdPartida())
+                    .map(AvancePartida::getPorcentajeAvance).orElse(BigDecimal.ZERO));
         }
-        return sumaPonderada.divide(CIEN, 2, RoundingMode.HALF_UP);
+        return CalculoAvance.actual(partidas, ultimos);
     }
 }

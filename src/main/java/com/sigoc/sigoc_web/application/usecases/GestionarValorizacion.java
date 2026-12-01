@@ -12,6 +12,7 @@ import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.domain.services.CalculoAvance;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -148,28 +149,8 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
         if (partidas.isEmpty()) {
             throw new ReglaNegocioException("La obra no tiene partidas registradas para valorizar.");
         }
-        List<AvancePartida> avancesHastaFecha = avancePartidaPort.findActivosByObra(obra.getIdObra()).stream()
-                .filter(a -> !a.getFechaReporte().isAfter(fin))
-                .toList();
-
-        Map<Integer, AvancePartida> ultimoPorPartida = avancesHastaFecha.stream()
-                .collect(Collectors.toMap(
-                        AvancePartida::getIdPartida,
-                        Function.identity(),
-                        BinaryOperator.maxBy(Comparator.comparing(AvancePartida::getFechaReporte)
-                                .thenComparing(AvancePartida::getIdAvance, Comparator.nullsFirst(Integer::compareTo)))));
-
-        BigDecimal avanceAcumulado = BigDecimal.ZERO;
-        for (Partida p : partidas) {
-            AvancePartida av = ultimoPorPartida.get(p.getIdPartida());
-            if (av != null) {
-                BigDecimal aporte = av.getPorcentajeAvance()
-                        .multiply(p.getPesoPresupuestal())
-                        .divide(CIEN, 4, RoundingMode.HALF_UP);
-                avanceAcumulado = avanceAcumulado.add(aporte);
-            }
-        }
-        avanceAcumulado = avanceAcumulado.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal avanceAcumulado = CalculoAvance.valorizacionACorte(partidas,
+                avancePartidaPort.findActivosByObra(obra.getIdObra()), fin);
 
         List<Valorizacion> existentes = valorizacionPort.findActivasByObra(obra.getIdObra());
         BigDecimal yaValorizado = existentes.stream()
