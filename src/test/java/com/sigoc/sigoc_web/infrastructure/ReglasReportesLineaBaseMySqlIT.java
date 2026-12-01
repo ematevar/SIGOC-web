@@ -83,6 +83,18 @@ class ReglasReportesLineaBaseMySqlIT {
         assertEquals(new BigDecimal("400.00"),planillas.previsualizar(ACTOR,100,hasta.minusDays(6),hasta).totalPlanilla());
     }
 
+    @Test void redondeoSqlConservaPropositoDeCurvaSinIgualarValorizacion() {
+        LocalDate corte=LocalDate.now(clock).minusDays(2);
+        jdbc.update("UPDATE partida SET peso_presupuestal=0.01 WHERE id_partida=200");
+        jdbc.update("INSERT INTO partida(id_partida,id_obra,nombre,unidad_medida,metrado_planificado,peso_presupuestal,activo) VALUES(201,100,'Segunda','m2',100,0.01,1),(202,100,'Resto','m2',100,99.98,1)");
+        avance(11,200,corte,"24.50",true);avance(12,201,corte,"24.50",true);
+        assertEquals(new BigDecimal("0.00"),avances.obtenerAvanceObra(ACTOR,100));
+        assertEquals(new BigDecimal("0.01"),valorizaciones.previsualizar(ACTOR,100,corte,corte).avanceAcumulado());
+        var filas=reportes.consultarCurvaS(100,corte,corte).filas();
+        assertEquals(1,filas.size());
+        assertEquals(0.0,((Number)filas.getFirst().get(3)).doubleValue());
+    }
+
     private void avance(int id,int partida,LocalDate fecha,String porcentaje,boolean activo) {
         jdbc.update("INSERT INTO avance_partida(id_avance,id_partida,fecha_reporte,porcentaje_avance,activo,id_usuario) VALUES(?,?,?,?,?,4)",
                 id,partida,fecha,new BigDecimal(porcentaje),activo);
