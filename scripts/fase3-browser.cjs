@@ -13,18 +13,23 @@ async function nuevaPagina(context){
  const page=await context.newPage();
  await page.addInitScript(()=>{
   window.__f3Pendientes=0;
+  window.__f3Errores=[];
+  function vigilar(listener){return function(evento){
+   const resultado=listener.call(this,evento);
+   if(resultado && typeof resultado.then==='function'){
+    window.__f3Pendientes++;
+    Promise.resolve(resultado).then(()=>window.__f3Pendientes--,error=>{window.__f3Errores.push(String(error));window.__f3Pendientes--;});
+   }return resultado;
+  };}
   const agregar=EventTarget.prototype.addEventListener;
   EventTarget.prototype.addEventListener=function(tipo,listener,opciones){
-   if(tipo!=='click' || typeof listener!=='function')return agregar.call(this,tipo,listener,opciones);
-   return agregar.call(this,tipo,function(evento){
-    const resultado=listener.call(this,evento);
-    if(resultado && typeof resultado.then==='function'){
-     window.__f3Pendientes++;
-     Promise.resolve(resultado).then(()=>window.__f3Pendientes--,()=>window.__f3Pendientes--);
-    }
-    return resultado;
-   },opciones);
+   return agregar.call(this,tipo,tipo==='click' && typeof listener==='function'?vigilar(listener):listener,opciones);
   };
+  for(const propiedad of ['onclick','onsubmit','onchange']){
+   const descriptor=Object.getOwnPropertyDescriptor(HTMLElement.prototype,propiedad);
+   if(descriptor)Object.defineProperty(HTMLElement.prototype,propiedad,{...descriptor,set(listener){descriptor.set.call(this,typeof listener==='function'?vigilar(listener):listener);}});
+  }
+
  });
  page.on('pageerror',e=>informe.page_errors.push(String(e)));
  page.on('response',r=>{if(r.url().includes('/api/') && r.status()>=500)informe.api_errors.push({url:r.url().replace(base,''),status:r.status()});if(r.url().includes('/js/'))informe.assets.push({url:r.url().replace(base,''),status:r.status(),mime:r.headers()['content-type']});});
@@ -39,6 +44,7 @@ async function login(page,usuario='gerente'){
 async function listo(page){
  await page.waitForFunction(()=>window.__f3Pendientes===0);
  await page.waitForLoadState('networkidle');
+ assert.deepEqual(await page.evaluate(()=>window.__f3Errores),[]);
  await page.waitForFunction(()=>!document.getElementById('moduleContainer').textContent.includes('Cargando...'));
  assert.doesNotMatch(await page.locator('#moduleContainer').innerText(),/ReferenceError|not defined|Cannot read|is not a function/);
 }
@@ -61,6 +67,7 @@ async function navegar(page,label){await page.locator('#sidebarNav button').filt
     }finally{await context.close();}
    });
   }
+  await require('./fase3-flujos.cjs')({browser,base,escenario,nuevaPagina,login,navegar,listo});
   assert.deepEqual(informe.page_errors,[]);assert.deepEqual(informe.api_errors,[]);
   assert.ok(informe.assets.length>0);assert.ok(informe.assets.every(a=>a.status===200 && /javascript/.test(a.mime)),JSON.stringify(informe.assets));
   informe.passed=true;
