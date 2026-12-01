@@ -1,9 +1,9 @@
-package com.sigoc.sigoc_web.application.usecases;
-import com.sigoc.sigoc_web.domain.models.Egreso;
-import com.sigoc.sigoc_web.domain.models.Ingreso;
-import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
-import com.sigoc.sigoc_web.domain.ports.out.EgresoPort;
-import com.sigoc.sigoc_web.domain.ports.out.IngresoPort;
+package com.sigoc.sigoc_web.modules.finanzas.application.usecases;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;
+import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.EgresoPort;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;
 /** Reglas de origen actuales; no aplica las restricciones de movimientos manuales. */
 public final class RegistrarFinanzasPorOrigen implements RegistroFinancieroPorOrigen {
     private final IngresoPort ingresos;

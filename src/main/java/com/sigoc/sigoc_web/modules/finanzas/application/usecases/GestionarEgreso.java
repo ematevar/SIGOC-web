@@ -1,11 +1,11 @@
-package com.sigoc.sigoc_web.application.usecases;
+package com.sigoc.sigoc_web.modules.finanzas.application.usecases;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.models.Egreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
 import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarEgresoUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.EgresoPort;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.in.GestionarEgresoUseCase;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.EgresoPort;
 import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 

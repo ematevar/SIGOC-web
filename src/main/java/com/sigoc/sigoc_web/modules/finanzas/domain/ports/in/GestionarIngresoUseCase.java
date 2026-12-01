@@ -1,8 +1,8 @@
-package com.sigoc.sigoc_web.domain.ports.in;
+package com.sigoc.sigoc_web.modules.finanzas.domain.ports.in;
 
 import com.sigoc.sigoc_web.shared.kernel.OperacionSoloLectura;
 
-import com.sigoc.sigoc_web.domain.models.Ingreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 
 import java.math.BigDecimal;

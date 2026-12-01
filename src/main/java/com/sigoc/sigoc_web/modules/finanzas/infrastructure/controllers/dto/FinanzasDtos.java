@@ -1,7 +1,7 @@
-package com.sigoc.sigoc_web.infrastructure.controllers.dto;
+package com.sigoc.sigoc_web.modules.finanzas.infrastructure.controllers.dto;
 
-import com.sigoc.sigoc_web.domain.models.Egreso;
-import com.sigoc.sigoc_web.domain.models.Ingreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

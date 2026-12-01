@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.SigocWebApplication;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.ports.in.*;

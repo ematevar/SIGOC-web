@@ -1,4 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasObra;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasPartida;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;

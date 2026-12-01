@@ -1,6 +1,6 @@
-package com.sigoc.sigoc_web.domain.ports.out;
+package com.sigoc.sigoc_web.modules.finanzas.domain.ports.out;
 
-import com.sigoc.sigoc_web.domain.models.Egreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.ports.in;
+package com.sigoc.sigoc_web.modules.finanzas.api;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 /** Escritura de Finanzas por origen; participa en la TX del comando y devuelve solo IDs. */

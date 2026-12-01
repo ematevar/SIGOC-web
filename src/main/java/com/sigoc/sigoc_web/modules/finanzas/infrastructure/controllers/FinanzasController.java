@@ -1,9 +1,9 @@
-package com.sigoc.sigoc_web.infrastructure.controllers;
+package com.sigoc.sigoc_web.modules.finanzas.infrastructure.controllers;
 
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarEgresoUseCase;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarIngresoUseCase;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.FinanzasDtos.*;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.in.GestionarEgresoUseCase;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.in.GestionarIngresoUseCase;
+import com.sigoc.sigoc_web.modules.finanzas.infrastructure.controllers.dto.FinanzasDtos.*;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;

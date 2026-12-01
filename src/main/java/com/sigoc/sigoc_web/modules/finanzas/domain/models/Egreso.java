@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.models;
+package com.sigoc.sigoc_web.modules.finanzas.domain.models;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

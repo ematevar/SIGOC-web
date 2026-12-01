@@ -1,9 +1,9 @@
-package com.sigoc.sigoc_web.infrastructure.adapters;
+package com.sigoc.sigoc_web.modules.finanzas.infrastructure.adapters;
 
-import com.sigoc.sigoc_web.domain.models.Ingreso;
-import com.sigoc.sigoc_web.domain.ports.out.IngresoPort;
-import com.sigoc.sigoc_web.infrastructure.entities.IngresoEntity;
-import com.sigoc.sigoc_web.infrastructure.repositories.IngresoJpaRepository;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;
+import com.sigoc.sigoc_web.modules.finanzas.infrastructure.entities.IngresoEntity;
+import com.sigoc.sigoc_web.modules.finanzas.infrastructure.repositories.IngresoJpaRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 

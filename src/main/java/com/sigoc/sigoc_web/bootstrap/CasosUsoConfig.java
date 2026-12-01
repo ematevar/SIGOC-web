@@ -1,4 +1,12 @@
 package com.sigoc.sigoc_web.bootstrap;
+import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.application.usecases.GestionarEgreso;
+import com.sigoc.sigoc_web.modules.finanzas.application.usecases.GestionarIngreso;
+import com.sigoc.sigoc_web.modules.finanzas.application.usecases.RegistrarFinanzasPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.in.GestionarEgresoUseCase;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.in.GestionarIngresoUseCase;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.EgresoPort;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasObra;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasPartida;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;
@@ -34,7 +42,7 @@ import com.sigoc.sigoc_web.support.clientes.domain.ports.out.ClientePort;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.support.auditoria.application.usecases.ConsultarAuditoria;
 import com.sigoc.sigoc_web.support.auditoria.domain.ports.in.ConsultarAuditoriaUseCase;
-import com.sigoc.sigoc_web.infrastructure.config.RegistroFinancieroEnTransaccion;
+import com.sigoc.sigoc_web.modules.finanzas.infrastructure.config.RegistroFinancieroEnTransaccion;
 
 import com.sigoc.sigoc_web.application.usecases.*;
 import com.sigoc.sigoc_web.support.clientes.api.ConsultaClientesApi;
