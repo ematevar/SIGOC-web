@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure.entities;
+import com.sigoc.sigoc_web.support.auditoria.api.Auditable;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
