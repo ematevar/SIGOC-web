@@ -26,6 +26,11 @@ import java.time.ZoneId;
  */
 @Configuration
 public class CasosUsoConfig {
+    @Bean
+    public com.sigoc.sigoc_web.support.clientes.api.ClientesAdministracionApi clientesAdministracionApi(GestionarClienteUseCase administrar){
+        return new com.sigoc.sigoc_web.support.clientes.application.AdministracionClientes(administrar);
+    }
+
 
     @Bean
     public ConsultaClientesApi consultaClientesApi(ClientePort clientes){return new ConsultaClientes(clientes);}
