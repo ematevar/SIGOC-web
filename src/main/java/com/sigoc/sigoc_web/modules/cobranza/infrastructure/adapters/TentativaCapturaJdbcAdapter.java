@@ -48,13 +48,20 @@ public class TentativaCapturaJdbcAdapter implements TentativaCapturaPort {
         if(!TransactionSynchronizationManager.isActualTransactionActive() || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
             throw new IllegalStateException("La tentativa requiere la TX de escritura del llamador.");
     }
-    public Optional<TentativaCaptura> findById(String id){return buscar("id_tentativa=?",id);}
-    public Optional<TentativaCaptura> findByIdParaActualizar(String id){exigirTx();return buscar("id_tentativa=? FOR UPDATE",id);}
-    public Optional<TentativaCaptura> findByOrden(String proveedor,String orden){return buscar("proveedor=? AND id_orden_externa=?",proveedor,orden);}
-    public Optional<TentativaCaptura> findAbiertaByComprobante(Integer id){return buscar("comprobante_abierto=?",id);}
-    public List<TentativaCaptura> pendientes(){return jdbc.query("SELECT "+COLUMNAS+" FROM tentativa_captura WHERE comprobante_abierto IS NOT NULL ORDER BY creada,id_tentativa",this::leer);}
-    private Optional<TentativaCaptura> buscar(String condicion,Object... valores){
-        return jdbc.query("SELECT "+COLUMNAS+" FROM tentativa_captura WHERE "+condicion,this::leer,valores).stream().findFirst();
+    private static final String SELECT_BASE="SELECT "+COLUMNAS+" FROM tentativa_captura WHERE ";
+    private static final String SQL_POR_ID=SELECT_BASE+"id_tentativa=?";
+    private static final String SQL_POR_ID_PARA_ACTUALIZAR=SELECT_BASE+"id_tentativa=? FOR UPDATE";
+    private static final String SQL_POR_ORDEN=SELECT_BASE+"proveedor=? AND id_orden_externa=?";
+    private static final String SQL_ABIERTA_POR_COMPROBANTE=SELECT_BASE+"comprobante_abierto=?";
+    private static final String SQL_PENDIENTES=SELECT_BASE+"comprobante_abierto IS NOT NULL ORDER BY creada,id_tentativa";
+    public Optional<TentativaCaptura> findById(String id){return buscar(SQL_POR_ID,id);}
+    public Optional<TentativaCaptura> findByIdParaActualizar(String id){exigirTx();return buscar(SQL_POR_ID_PARA_ACTUALIZAR,id);}
+    public Optional<TentativaCaptura> findByOrden(String proveedor,String orden){return buscar(SQL_POR_ORDEN,proveedor,orden);}
+    public Optional<TentativaCaptura> findAbiertaByComprobante(Integer id){return buscar(SQL_ABIERTA_POR_COMPROBANTE,id);}
+    public List<TentativaCaptura> pendientes(){return jdbc.query(SQL_PENDIENTES,this::leer);}
+    /** Solo recibe sentencias constantes; los valores siempre viajan como parametros enlazados. */
+    private Optional<TentativaCaptura> buscar(String sql,Object... valores){
+        return jdbc.query(sql,this::leer,valores).stream().findFirst();
     }
     public void insertar(TentativaCaptura t){
         exigirTx();
