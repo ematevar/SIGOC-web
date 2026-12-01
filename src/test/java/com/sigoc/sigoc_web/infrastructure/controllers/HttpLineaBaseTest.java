@@ -1,4 +1,8 @@
 package com.sigoc.sigoc_web.infrastructure.controllers;
+import com.sigoc.sigoc_web.modules.identidad.domain.models.Usuario;
+import com.sigoc.sigoc_web.modules.identidad.domain.ports.out.AdministracionUsuariosPort;
+import com.sigoc.sigoc_web.modules.identidad.domain.ports.out.ConsultaUsuarioSesionPort;
+import com.sigoc.sigoc_web.modules.identidad.domain.ports.out.CredencialesUsuarioPort;
 import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 import com.sigoc.sigoc_web.support.clientes.domain.ports.in.GestionarClienteUseCase;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;

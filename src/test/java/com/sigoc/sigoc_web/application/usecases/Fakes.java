@@ -1,13 +1,13 @@
 package com.sigoc.sigoc_web.application.usecases;
 
-import com.sigoc.sigoc_web.domain.models.Rol;
-import com.sigoc.sigoc_web.domain.models.Usuario;
-import com.sigoc.sigoc_web.domain.ports.out.IntentosLoginPort;
-import com.sigoc.sigoc_web.domain.ports.out.PasswordHasherPort;
-import com.sigoc.sigoc_web.domain.ports.out.RolPort;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaUsuarioSesionPort;
-import com.sigoc.sigoc_web.domain.ports.out.AdministracionUsuariosPort;
-import com.sigoc.sigoc_web.domain.ports.out.CredencialesUsuarioPort;
+import com.sigoc.sigoc_web.modules.identidad.domain.models.Rol;
+import com.sigoc.sigoc_web.modules.identidad.domain.models.Usuario;
+import com.sigoc.sigoc_web.modules.identidad.domain.ports.out.IntentosLoginPort;
+import com.sigoc.sigoc_web.modules.identidad.domain.ports.out.PasswordHasherPort;
+import com.sigoc.sigoc_web.modules.identidad.domain.ports.out.RolPort;
+import com.sigoc.sigoc_web.modules.identidad.domain.ports.out.ConsultaUsuarioSesionPort;
+import com.sigoc.sigoc_web.modules.identidad.domain.ports.out.AdministracionUsuariosPort;
+import com.sigoc.sigoc_web.modules.identidad.domain.ports.out.CredencialesUsuarioPort;
 
 import java.time.Instant;
 import java.util.*;
