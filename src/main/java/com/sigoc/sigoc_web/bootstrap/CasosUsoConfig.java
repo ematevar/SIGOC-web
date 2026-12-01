@@ -123,6 +123,9 @@ import java.time.ZoneId;
 @Configuration
 public class CasosUsoConfig {
     @Bean
+    public ConsultaAvanceValorizableApi consultaAvanceValorizable(PartidaPort partidas,AvancePartidaPort avances){return new com.sigoc.sigoc_web.modules.obras.application.ConsultaAvanceValorizable(partidas,avances);}
+
+    @Bean
     public ConsultasObras consultasObras(BloqueoObraPort obras, PartidaPort partidas, AvancePartidaPort avances){return new ConsultasObras(obras,partidas,avances);}
 
     @Bean
@@ -353,11 +356,11 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarValorizacionUseCase gestionarValorizacionUseCase(ValorizacionPort valorizacionPort,
-                                                                     BloqueoObrasApi obraPort, ConsultaPartidasApi partidaPort,
-                                                                     ConsultaAvancesApi avancePartidaPort, Clock clock,
+                                                                     BloqueoObrasApi obraPort,
+                                                                     ConsultaAvanceValorizableApi avancePartidaPort, Clock clock,
                                                                      PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarValorizacionUseCase.class,
-                new GestionarValorizacion(valorizacionPort, obraPort, partidaPort, avancePartidaPort, clock),
+                new GestionarValorizacion(valorizacionPort, obraPort, avancePartidaPort, clock),
                 txManager);
     }
 

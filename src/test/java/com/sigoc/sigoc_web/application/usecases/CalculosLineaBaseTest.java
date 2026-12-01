@@ -52,7 +52,7 @@ class CalculosLineaBaseTest {
 
         assertEquals(new BigDecimal("38.22"), new GestionarAvance(avances, partidas, obras, CLOCK)
                 .obtenerAvanceObra(ACTOR, 1));
-        var corte = new GestionarValorizacion(valorizaciones,PuentesObrasPrueba.bloqueo(obras),PuentesObrasPrueba.partidas(partidas),PuentesObrasPrueba.avances(avances,partidas), CLOCK)
+        var corte = new GestionarValorizacion(valorizaciones, PuentesObrasPrueba.bloqueo(obras), PuentesObrasPrueba.valorizable(avances,partidas), CLOCK)
                 .previsualizar(ACTOR, 1, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 15));
         assertAll(() -> assertEquals(new BigDecimal("30.44"), corte.avanceAcumulado()),
                 () -> assertEquals(new BigDecimal("30.44"), corte.porcentajeAvancePeriodo()),
