@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.security;
+package com.sigoc.sigoc_web.support.auditoria.api;
 
 /**
  * Almacena en ThreadLocal el identificador del usuario autenticado en el request HTTP actual

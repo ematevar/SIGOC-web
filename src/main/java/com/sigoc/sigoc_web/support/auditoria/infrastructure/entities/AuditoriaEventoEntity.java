@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.entities;
+package com.sigoc.sigoc_web.support.auditoria.infrastructure.entities;
 
 import jakarta.persistence.*;
 

@@ -1,4 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.models.TentativaCaptura.Estado;

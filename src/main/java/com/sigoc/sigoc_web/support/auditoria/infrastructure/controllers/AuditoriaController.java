@@ -1,8 +1,8 @@
-package com.sigoc.sigoc_web.infrastructure.controllers;
+package com.sigoc.sigoc_web.support.auditoria.infrastructure.controllers;
 
-import com.sigoc.sigoc_web.domain.models.AuditoriaEvento;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.in.ConsultarAuditoriaUseCase;
+import com.sigoc.sigoc_web.support.auditoria.domain.ports.in.ConsultarAuditoriaUseCase;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;

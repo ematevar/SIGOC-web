@@ -1,4 +1,5 @@
-package com.sigoc.sigoc_web.domain.models;
+package com.sigoc.sigoc_web.support.auditoria.api;
+import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 
 import java.time.Clock;
 import java.time.LocalDateTime;

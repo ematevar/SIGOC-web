@@ -1,6 +1,6 @@
-package com.sigoc.sigoc_web.domain.ports.out;
+package com.sigoc.sigoc_web.support.auditoria.api;
 
-import com.sigoc.sigoc_web.domain.models.AuditoriaEvento;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
 
 import java.util.List;
 

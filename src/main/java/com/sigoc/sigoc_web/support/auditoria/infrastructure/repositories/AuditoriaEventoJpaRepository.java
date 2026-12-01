@@ -1,6 +1,6 @@
-package com.sigoc.sigoc_web.infrastructure.repositories;
+package com.sigoc.sigoc_web.support.auditoria.infrastructure.repositories;
 
-import com.sigoc.sigoc_web.infrastructure.entities.AuditoriaEventoEntity;
+import com.sigoc.sigoc_web.support.auditoria.infrastructure.entities.AuditoriaEventoEntity;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
