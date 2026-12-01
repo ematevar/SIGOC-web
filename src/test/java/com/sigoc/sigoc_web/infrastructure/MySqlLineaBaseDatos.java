@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.personal.domain.models.Empleado;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Proveedor;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;

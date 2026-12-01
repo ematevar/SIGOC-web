@@ -1,4 +1,11 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarPlanilla;
+import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
+import com.sigoc.sigoc_web.modules.personal.domain.models.CierrePlanilla;
+import com.sigoc.sigoc_web.modules.personal.domain.models.Empleado;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.AsistenciaPort;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.CierrePlanillaPort;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.EmpleadoPort;
 import com.sigoc.sigoc_web.modules.finanzas.application.usecases.GestionarEgreso;
 import com.sigoc.sigoc_web.modules.finanzas.application.usecases.GestionarIngreso;
 import com.sigoc.sigoc_web.modules.finanzas.application.usecases.RegistrarFinanzasPorOrigen;
@@ -13,7 +20,7 @@ import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarPlanillaUseCase;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarPlanillaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.Test;
 

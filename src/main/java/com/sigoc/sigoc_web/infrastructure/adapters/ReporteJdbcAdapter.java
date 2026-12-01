@@ -1,9 +1,10 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
+import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 
 import com.sigoc.sigoc_web.domain.models.Reporte;
-import com.sigoc.sigoc_web.domain.services.EstadosAsistencia;
+import com.sigoc.sigoc_web.modules.personal.api.EstadosAsistencia;
 import java.util.Collections;
 import com.sigoc.sigoc_web.domain.ports.out.ReporteQueryPort;
 import org.springframework.jdbc.core.JdbcTemplate;

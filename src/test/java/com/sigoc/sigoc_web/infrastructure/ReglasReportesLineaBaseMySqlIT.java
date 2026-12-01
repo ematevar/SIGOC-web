@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarPlanillaUseCase;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarAvanceUseCase;
 
 import com.sigoc.sigoc_web.domain.models.*;

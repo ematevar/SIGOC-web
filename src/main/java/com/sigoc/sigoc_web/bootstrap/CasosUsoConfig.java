@@ -1,4 +1,16 @@
 package com.sigoc.sigoc_web.bootstrap;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarAsistencia;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarEmpleado;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarPlanilla;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarProduccion;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarAsistenciaUseCase;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarEmpleadoUseCase;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarPlanillaUseCase;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarProduccionUseCase;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.AsistenciaPort;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.CierrePlanillaPort;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.EmpleadoPort;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.ProduccionPort;
 import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarCompra;
 import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarConsumo;
 import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarMaterial;

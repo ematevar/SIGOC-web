@@ -1,4 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure.controllers;
+import com.sigoc.sigoc_web.modules.personal.domain.models.CierrePlanilla;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarPlanillaUseCase;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.CompraMaterial;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.GestionarCompraUseCase;
