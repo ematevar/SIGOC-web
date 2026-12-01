@@ -8,6 +8,10 @@ public class Obra {
     private Integer idObra;
     private Integer idCliente;
     private String nombre;
+    /** Nombre registrado al ultimo guardado de la obra (ADR-05).
+     * No se sincroniza al renombrar Cliente ni es una instantanea legal al emitir.
+     * La propiedad JSON y el contrato de persistencia siguen llamandose cliente.
+     */
     private String cliente;
     private String ubicacion;
     private BigDecimal presupuestoTotal;
