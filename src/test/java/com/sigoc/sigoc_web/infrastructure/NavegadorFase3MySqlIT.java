@@ -55,11 +55,12 @@ class NavegadorFase3MySqlIT {
   String inicial="PBKDF2$600000$"+Base64.getEncoder().encodeToString(sal)+"$"+Base64.getEncoder().encodeToString(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(new PBEKeySpec("PruebaFase3abc9".toCharArray(),sal,600000,256)).getEncoded());
   jdbc.update("INSERT INTO usuario(id_usuario,nombre_completo,usuario_login,contrasena_hash,id_rol,estado,activo) VALUES(6,'Inicial F3','inicial',?,5,1,1)",inicial);
   jdbc.update("INSERT INTO tipo_cambio(moneda_origen,moneda_destino,valor,fecha_actualizacion) VALUES('USD','PEN',3.7500,CURRENT_TIMESTAMP)");
-  copiarComprobante(701,801,"fase3-proveedor");copiarComprobante(702,802,"fase3-incierta");
+  copiarComprobante(701,801,"fase3-proveedor");copiarComprobante(702,802,"fase3-incierta");copiarComprobante(703,803,"fase3-unknown-nueva");
   when(proveedor.estaHabilitada()).thenReturn(true);when(proveedor.nombreProveedor()).thenReturn("PROVEEDOR");
   when(proveedor.crearOrden(any(),anyString(),anyString(),anyString(),anyString(),anyString())).thenAnswer(i->new PasarelaPagoExternaPort.OrdenExterna("ORD-F3","CREATED",i.<String>getArgument(4)+"&token=ORD-F3"));
   when(proveedor.capturarOrden("ORD-F3")).thenReturn(new PasarelaPagoExternaPort.ResultadoCaptura(true,"CAP-F3",new BigDecimal("31.47"),"USD","COMPLETED"));
   when(proveedor.capturarOrden("ORD-INCIERTA")).thenReturn(PasarelaPagoExternaPort.ResultadoCaptura.desconocido("Interrupcion sintetica F3"));
+  when(proveedor.capturarOrden("ORD-UNKNOWN-F3")).thenReturn(PasarelaPagoExternaPort.ResultadoCaptura.desconocido("Interrupcion sintetica durante callback F3"));
   assertThrows(ReglaNegocioException.class,()->externo.capturarPublico("fase3-incierta","ORD-INCIERTA"));
   Path log=Path.of("target/fase3-browser.log");
   var builder=new ProcessBuilder("node","scripts/fase3-browser.cjs").redirectErrorStream(true).redirectOutput(log.toFile());
@@ -71,7 +72,10 @@ class NavegadorFase3MySqlIT {
    String informe=Files.readString(Path.of("target/fase3-browser.json"));assertTrue(informe.contains("\"passed\": true"));assertTrue(informe.contains("\"browser_closed\": true"));
    assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM pago p LEFT JOIN ingreso i ON i.id_pago=p.id_pago WHERE p.estado='APROBADO' AND (i.id_ingreso IS NULL OR p.id_ingreso_generado<>i.id_ingreso OR p.monto<>i.monto OR p.id_obra<>i.id_obra)",Integer.class));
    assertEquals("DESCONOCIDA",jdbc.queryForObject("SELECT estado FROM tentativa_captura WHERE id_orden_externa='ORD-INCIERTA'",String.class));
-   verify(proveedor,times(1)).capturarOrden("ORD-INCIERTA");
+   verify(proveedor,times(1)).capturarOrden("ORD-INCIERTA");verify(proveedor,times(1)).capturarOrden("ORD-F3");verify(proveedor,times(1)).capturarOrden("ORD-UNKNOWN-F3");
+   assertEquals("DESCONOCIDA",jdbc.queryForObject("SELECT estado FROM tentativa_captura WHERE id_orden_externa='ORD-UNKNOWN-F3'",String.class));
+   assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM pago WHERE estado='APROBADO'",Integer.class));
+   assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM pago WHERE id_comprobante IN (802,803)",Integer.class));
   } finally {
    if(proceso.isAlive()){
     var hijos=proceso.descendants().toList();hijos.forEach(ProcessHandle::destroy);proceso.destroy();
