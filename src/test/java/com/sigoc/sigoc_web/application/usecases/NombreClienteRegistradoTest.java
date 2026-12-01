@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
 
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import com.sigoc.sigoc_web.domain.models.*;
@@ -17,7 +18,7 @@ import static org.mockito.Mockito.*;
 class NombreClienteRegistradoTest {
     private final Clock clock=Clock.fixed(Instant.parse("2026-11-10T12:00:00Z"),ZoneOffset.UTC);
     private final UsuarioSesion gerente=new UsuarioSesion(5,"ger","Gerente",RolSistema.GERENTE,false);
-    private final ObraPort obras=mock(ObraPort.class);
+    private final ObrasPrueba obras=mock(ObrasPrueba.class);
     private final ClientePort clientes=mock(ClientePort.class);
     private final ValorizacionPort vals=mock(ValorizacionPort.class);
     private final ComprobantePort comps=mock(ComprobantePort.class);

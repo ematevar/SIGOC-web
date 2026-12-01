@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.*;
@@ -14,7 +15,7 @@ class ConsultaEnlacePagableTest {
     final Clock clock=Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"),ZoneOffset.UTC);
     final ComprobantePort comps=mock(ComprobantePort.class);
     final ValorizacionPort vals=mock(ValorizacionPort.class);
-    final ObraPort obras=mock(ObraPort.class);
+    final ObrasPrueba obras=mock(ObrasPrueba.class);
     final PagoPort pagos=mock(PagoPort.class);
     final ConsultaEnlacePagable consulta=new ConsultaEnlacePagable(comps, vals, obras, clock, new IntentosPago(pagos, clock, 72));
     Comprobante c;Valorizacion v;Obra o;

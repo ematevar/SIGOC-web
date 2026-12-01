@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
 
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
@@ -22,7 +23,7 @@ class FinanzasPlanillaTest {
 
     @Test
     void ingresoExigeRangoPlanificadoDeObraYSoloContador() {
-        ObraPort obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
+        ObrasPrueba obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
         IngresosFake ingresoPort = new IngresosFake();
         GestionarIngreso uc = new GestionarIngreso(ingresoPort, obraPort, FIJO);
 
@@ -41,7 +42,7 @@ class FinanzasPlanillaTest {
 
     @Test
     void egresoOtroSoloObraOperableYFechaNoFutura() {
-        ObraPort obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
+        ObrasPrueba obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
         EgresosFake egresoPort = new EgresosFake();
         GestionarEgreso uc = new GestionarEgreso(egresoPort, obraPort, FIJO);
 
@@ -55,7 +56,7 @@ class FinanzasPlanillaTest {
 
     @Test
     void cerrarPlanillaCalculaSubtotalPorEmpleadoGeneraEgresosYBloqueaSolape() {
-        ObraPort obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
+        ObrasPrueba obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
         CierresFake cierrePort = new CierresFake();
         EgresosFake egresoPort = new EgresosFake();
 
@@ -94,7 +95,7 @@ class FinanzasPlanillaTest {
 
     @Test
     void cerrarPlanillaSinAsistenciasValidasFalla() {
-        ObraPort obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
+        ObrasPrueba obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
         CierresFake cierrePort = new CierresFake();
         EgresosFake egresoPort = new EgresosFake();
         EmpleadosFake empPort = new EmpleadosFake();
@@ -108,7 +109,7 @@ class FinanzasPlanillaTest {
 
     @Test
     void contadorPuedeCerrarPlanillaEIncluyeEmpleadoDesactivadoConAsistencia() {
-        ObraPort obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
+        ObrasPrueba obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
         CierresFake cierrePort = new CierresFake();
         EgresosFake egresoPort = new EgresosFake();
         EmpleadosFake empPort = new EmpleadosFake();
@@ -129,9 +130,9 @@ class FinanzasPlanillaTest {
         return new Asistencia(id, idEmp, idObra, fecha, LocalTime.of(8, 0), LocalTime.of(17, 0), estado, true, null);
     }
 
-    private static ObraPort obraActiva(LocalDate inicio, LocalDate fin) {
+    private static ObrasPrueba obraActiva(LocalDate inicio, LocalDate fin) {
         Obra obra = new Obra(1, "Obra Norte", "Lima", "Edificacion", new BigDecimal("50000"), inicio, fin, "En Ejecución", true, null);
-        return new ObraPort() {
+        return new ObrasPrueba() {
         // Doble unitario sin garantia de bloqueo de BD.
         @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
 
