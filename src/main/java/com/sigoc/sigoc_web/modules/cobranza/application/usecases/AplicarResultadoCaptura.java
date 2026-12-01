@@ -9,7 +9,6 @@ import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TentativaCapturaPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
-import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;

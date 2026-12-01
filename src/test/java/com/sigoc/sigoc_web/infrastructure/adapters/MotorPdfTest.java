@@ -6,7 +6,6 @@ import com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.reportes.MotorP
 import com.sigoc.sigoc_web.domain.models.*;
 import org.junit.jupiter.api.Test;
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.zip.*;

@@ -4,7 +4,6 @@ import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarPartida;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 import com.sigoc.sigoc_web.modules.obras.domain.models.PartidaMaterial;
-import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 import com.sigoc.sigoc_web.fixtures.PuentesClientesPrueba;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;

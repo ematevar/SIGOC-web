@@ -1,8 +1,4 @@
 package com.sigoc.sigoc_web.read.reportes.infrastructure.adapters;
-import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
-import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
-import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
-import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 
 import com.sigoc.sigoc_web.read.reportes.api.Reporte;
 import com.sigoc.sigoc_web.modules.personal.api.EstadosAsistencia;

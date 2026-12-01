@@ -1,7 +1,6 @@
 package com.sigoc.sigoc_web.support.auditoria.application.usecases;
 
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
-import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.support.auditoria.domain.ports.in.ConsultarAuditoriaUseCase;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;

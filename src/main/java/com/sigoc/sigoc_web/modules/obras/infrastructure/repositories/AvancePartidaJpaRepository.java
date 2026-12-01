@@ -1,5 +1,4 @@
 package com.sigoc.sigoc_web.modules.obras.infrastructure.repositories;
-import com.sigoc.sigoc_web.modules.obras.infrastructure.entities.PartidaEntity;
 
 import com.sigoc.sigoc_web.modules.obras.infrastructure.entities.AvancePartidaEntity;
 import org.springframework.data.jpa.repository.JpaRepository;

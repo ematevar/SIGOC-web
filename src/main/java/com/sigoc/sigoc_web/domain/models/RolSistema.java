@@ -1,5 +1,4 @@
 package com.sigoc.sigoc_web.domain.models;
-import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 
 import java.util.Optional;
 
