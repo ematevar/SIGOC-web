@@ -1,6 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure.controllers.dto;
 
-import com.sigoc.sigoc_web.domain.models.CierrePlanilla;
 import com.sigoc.sigoc_web.domain.models.Egreso;
 import com.sigoc.sigoc_web.domain.models.Ingreso;
 import jakarta.validation.constraints.DecimalMin;
@@ -10,7 +9,6 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 public final class FinanzasDtos {
     private FinanzasDtos() {
@@ -60,25 +58,4 @@ public final class FinanzasDtos {
         }
     }
 
-    public record CerrarPlanillaRequest(
-            @NotNull Integer idObra,
-            @NotNull LocalDate desde,
-            @NotNull LocalDate hasta
-    ) {
-    }
-
-    public record CierrePlanillaResponse(
-            Integer idCierre,
-            Integer idObra,
-            LocalDate fechaInicioPeriodo,
-            LocalDate fechaFinPeriodo,
-            LocalDateTime fechaCierre,
-            BigDecimal montoTotal,
-            Integer idUsuario
-    ) {
-        public static CierrePlanillaResponse de(CierrePlanilla c) {
-            return new CierrePlanillaResponse(c.getIdCierre(), c.getIdObra(), c.getFechaInicioPeriodo(),
-                    c.getFechaFinPeriodo(), c.getFechaCierre(), c.getMontoTotal(), c.getIdUsuario());
-        }
-    }
 }
