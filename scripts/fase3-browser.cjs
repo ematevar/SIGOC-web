@@ -41,6 +41,12 @@ async function login(page,usuario='gerente'){
  await page.locator('#btnLogin').click();await page.waitForURL(base+'/');
  await page.waitForFunction(()=>document.getElementById('viewTitle').textContent==='Panel Principal');
 }
+async function comprobarEntradaNativa(page){
+ const entradas=await page.locator('script[src^="/js/"]').evaluateAll(xs=>xs.map(x=>({type:x.type,src:x.getAttribute('src')})));
+ assert.deepEqual(entradas,[{type:'module',src:'/js/bootstrap.js?v=fase3'}]);
+ const globales=await page.evaluate(()=>['api','sesion','renderInicio','renderObras','renderAuditoria','renderUsuarios'].map(nombre=>typeof window[nombre]));
+ assert.deepEqual(globales,['undefined','undefined','undefined','undefined','undefined','undefined']);
+}
 async function listo(page){
  await page.waitForFunction(()=>window.__f3Pendientes===0);
  await page.waitForLoadState('networkidle');
@@ -61,7 +67,7 @@ async function navegar(page,label){await page.locator('#sidebarNav button').filt
      await login(page,rol.toLowerCase());const esperados=baseline.filter(m=>m.roles.includes(rol)).map(m=>m.label);
      for(let vuelta=0;vuelta<2;vuelta++){
       if(vuelta){await page.reload();await page.waitForFunction(()=>document.getElementById('viewTitle').textContent==='Panel Principal');}
-      assert.deepEqual(await page.locator('#sidebarNav button').allTextContents(),esperados);
+      await comprobarEntradaNativa(page);assert.deepEqual(await page.locator('#sidebarNav button').allTextContents(),esperados);
       for(const label of esperados){console.log(rol+': '+label);await navegar(page,label);assert.equal(await page.locator('#viewTitle').innerText(),label);}
      }
     }finally{await context.close();}
