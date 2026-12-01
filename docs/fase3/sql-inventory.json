@@ -12,7 +12,16 @@
     ],
     "sha256_literals_utf8_lf": "8e5f7db05c4b204aa8b178715fa965f29924daa9f6f06f5605b4923aff70f982",
     "access": "SELECT",
-    "purpose": "Guardas y verificacion 1:1"
+    "purpose": "Guardas y verificacion 1:1",
+    "schema_owners": {
+      "asistencia": "Personal",
+      "cierre_planilla": "Personal",
+      "egreso": "Finanzas",
+      "ingreso": "Finanzas",
+      "pago": "Cobranza",
+      "partida": "Obras",
+      "valorizacion": "Cobranza"
+    }
   },
   {
     "file": "src/main/java/com/sigoc/sigoc_web/integration/read/ConsultaDependenciasPartidaSqlAdapter.java",
@@ -23,7 +32,12 @@
     ],
     "sha256_literals_utf8_lf": "1d37d9dd84e8c7f44063797729a32f15474af09599c432c676594030c159b954",
     "access": "SELECT",
-    "purpose": "Guardas y verificacion 1:1"
+    "purpose": "Guardas y verificacion 1:1",
+    "schema_owners": {
+      "avance_partida": "Obras",
+      "consumo_material": "Abastecimiento",
+      "produccion_empleado": "Personal"
+    }
   },
   {
     "file": "src/main/java/com/sigoc/sigoc_web/integration/read/ConsultaIntegridadPagoJdbcAdapter.java",
@@ -33,14 +47,19 @@
     ],
     "sha256_literals_utf8_lf": "b47a37fb5108f07b4867f7221f7d3dbcc90de3aa5ff2e367a64d08294bdf8f37",
     "access": "SELECT",
-    "purpose": "Guardas y verificacion 1:1"
+    "purpose": "Guardas y verificacion 1:1",
+    "schema_owners": {
+      "ingreso": "Finanzas",
+      "pago": "Cobranza"
+    }
   },
   {
     "file": "src/main/java/com/sigoc/sigoc_web/integration/read/ConsultaMaterialPresupuestableSqlAdapter.java",
     "tables": [],
     "sha256_literals_utf8_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "access": "SELECT",
-    "purpose": "Guardas y verificacion 1:1"
+    "purpose": "Guardas y verificacion 1:1",
+    "schema_owners": {}
   },
   {
     "file": "src/main/java/com/sigoc/sigoc_web/read/reportes/infrastructure/adapters/ReporteJdbcAdapter.java",
@@ -65,7 +84,26 @@
     ],
     "sha256_literals_utf8_lf": "a4a8e41e6f56818701e029cb39bd121f569532778af544c23eec7a79ce12769b",
     "access": "SELECT",
-    "purpose": "Cinco reportes; incluye JOIN compra_material-egreso por id_compra"
+    "purpose": "Cinco reportes; incluye JOIN compra_material-egreso por id_compra",
+    "schema_owners": {
+      "asistencia": "Personal",
+      "avance_partida": "Obras",
+      "compra_material": "Abastecimiento",
+      "comprobante": "Cobranza",
+      "consumo_material": "Abastecimiento",
+      "detalle_compra": "Abastecimiento",
+      "egreso": "Finanzas",
+      "empleado": "Personal",
+      "information_schema": "Subconsulta SQL",
+      "ingreso": "Finanzas",
+      "material": "Abastecimiento",
+      "obra": "Obras",
+      "pago": "Cobranza",
+      "partida": "Obras",
+      "partida_material": "Obras",
+      "produccion_empleado": "Personal",
+      "valorizacion": "Cobranza"
+    }
   },
   {
     "file": "src/main/java/com/sigoc/sigoc_web/modules/abastecimiento/infrastructure/adapters/ConsultaMaterialActivoSqlAdapter.java",
@@ -74,6 +112,9 @@
     ],
     "sha256_literals_utf8_lf": "c8fae2475be1f4c61e9e6c88d8d10fa382f655f8baebaac0f87da523d6e817bd",
     "access": "SELECT",
-    "purpose": "Material activo del propietario"
+    "purpose": "Material activo del propietario",
+    "schema_owners": {
+      "material": "Abastecimiento"
+    }
   }
 ]

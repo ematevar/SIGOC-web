@@ -17,4 +17,15 @@ class InventarioSqlTest {
    assertFalse(Pattern.compile("(?i)\\b(INSERT\\s+INTO|UPDATE\\s+\\w+\\s+SET|DELETE\\s+FROM|ALTER\\s+TABLE)\\b").matcher(literales).find(),archivo);
   }
  }
+
+ @Test void sqlFinancieroNoTieneEscritoresFueraDelPropietario() throws Exception {
+  Path root=Path.of("src/main/java/com/sigoc/sigoc_web");
+  var escritura=Pattern.compile("(?i)\\b(?:INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\s+(?:ingreso|egreso)\\b");
+  try(var archivos=Files.walk(root)){
+   for(Path archivo:archivos.filter(p->p.toString().endsWith(".java")).toList()){
+    if(archivo.startsWith(root.resolve("modules/finanzas")))continue;
+    assertFalse(escritura.matcher(Files.readString(archivo)).find(),archivo.toString());
+   }
+  }
+ }
 }
