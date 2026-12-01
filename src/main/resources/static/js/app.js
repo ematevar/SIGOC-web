@@ -2,7 +2,7 @@ const arranque=inicioCore.then(async()=>{
  cargarAlertasStock=cargarAlertasStockImpl;
  await cargarVistasModulares({api,sesion,moduleContainer,esc,hoyIso,mostrarAlerta,cargarAlertasStock});
  const {crearRegistro}=await import('./registro.js');
- MODULOS=crearRegistro({INICIO:renderInicio,OBRAS:vistasModulares.OBRAS,PARTIDAS:vistasModulares.PARTIDAS,AVANCES:vistasModulares.AVANCES,MATERIALES:vistasModulares.MATERIALES,PROVEEDORES:vistasModulares.PROVEEDORES,COMPRAS:vistasModulares.COMPRAS,CONSUMOS:vistasModulares.CONSUMOS,PERSONAL:vistasModulares.PERSONAL,ASISTENCIA:vistasModulares.ASISTENCIA,PRODUCCION:vistasModulares.PRODUCCION,FINANZAS:vistasModulares.FINANZAS,CLIENTES:vistasModulares.CLIENTES,VALORIZACIONES:renderValorizaciones,PAGOS:renderPagos,REPORTES:vistasModulares.REPORTES,AUDITORIA:renderAuditoria,USUARIOS:renderUsuarios,...vistasModulares});
+ MODULOS=crearRegistro({INICIO:renderInicio,OBRAS:vistasModulares.OBRAS,PARTIDAS:vistasModulares.PARTIDAS,AVANCES:vistasModulares.AVANCES,MATERIALES:vistasModulares.MATERIALES,PROVEEDORES:vistasModulares.PROVEEDORES,COMPRAS:vistasModulares.COMPRAS,CONSUMOS:vistasModulares.CONSUMOS,PERSONAL:vistasModulares.PERSONAL,ASISTENCIA:vistasModulares.ASISTENCIA,PRODUCCION:vistasModulares.PRODUCCION,FINANZAS:vistasModulares.FINANZAS,CLIENTES:vistasModulares.CLIENTES,VALORIZACIONES:vistasModulares.VALORIZACIONES,PAGOS:renderPagos,REPORTES:vistasModulares.REPORTES,AUDITORIA:renderAuditoria,USUARIOS:renderUsuarios,...vistasModulares});
 
 // SIGOC Web - Enrutador principal, Dashboard y Usuarios
 
