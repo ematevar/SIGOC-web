@@ -4,7 +4,7 @@ import com.sigoc.sigoc_web.domain.annotations.OperacionSoloLectura;
 import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.Usuario;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.out.UsuarioPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaUsuarioSesionPort;
 import com.sigoc.sigoc_web.infrastructure.config.TransaccionalProxy;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -46,9 +46,7 @@ class SeguridadInfraestructuraTest {
 
     @Test
     void interceptorProtegeActuatorYSwaggerSoloParaAdminYDejaHealthPublico() throws Exception {
-        UsuarioPort stubUsuarios = new UsuarioPort() {
-            @Override public List<Usuario> findAll() { return List.of(); }
-            @Override public Optional<Usuario> findById(Integer id) { return Optional.empty(); }
+        ConsultaUsuarioSesionPort stubUsuarios = new ConsultaUsuarioSesionPort() {
             @Override public Optional<Usuario> findHabilitadoByLogin(String login) {
                 Usuario u = new Usuario();
                 u.setIdUsuario("admin".equals(login) ? 1 : 2);
@@ -57,12 +55,6 @@ class SeguridadInfraestructuraTest {
                 u.setActivo(true);
                 return Optional.of(u);
             }
-            @Override public boolean existsByLogin(String login) { return false; }
-            @Override public long contarAdminsActivos() { return 1; }
-            @Override public Usuario crear(Usuario usuario) { return usuario; }
-            @Override public void actualizarDatos(Integer idUsuario, String nombreCompleto, Integer idRol) {}
-            @Override public void cambiarEstado(Integer idUsuario, boolean activo) {}
-            @Override public void actualizarClave(Integer idUsuario, String passwordHash) {}
         };
         AutenticacionInterceptor interceptor = new AutenticacionInterceptor(stubUsuarios);
 

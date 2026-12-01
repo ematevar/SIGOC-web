@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class HttpLineaBaseTest {
     @Autowired WebApplicationContext context;
     @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings;
-    @MockitoBean UsuarioPort usuarios;
+    @MockitoBean(extraInterfaces={AdministracionUsuariosPort.class,CredencialesUsuarioPort.class}) ConsultaUsuarioSesionPort usuarios;
     @MockitoBean AuditoriaEventoPort auditoria;
     @MockitoBean GestionarCompraUseCase compras;
     @MockitoBean GestionarEgresoUseCase egresos;
