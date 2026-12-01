@@ -105,6 +105,26 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    await navegar(p,'Personal');await accion(p,`[data-delem="${estado.empleado}"]`,`/api/empleados/${estado.empleado}`,'DELETE',204);
   });
 
+  await escenario('finanzas_movimientos_manuales_y_jornal_historico',async()=>{
+   const p=await pagina('CONTADOR');await navegar(p,'Finanzas y Planillas');await p.locator('#inObra').selectOption(String(estado.obra));await llenar(p,{inFecha:fecha(-1),inConcepto:'Ingreso manual F3',inMonto:'12.34'});
+   const ingreso=await accion(p,'#formIngreso button[type=submit]','/api/finanzas/ingresos','POST');assert.equal(Number(ingreso.monto),12.34);
+   await p.locator('[data-ftab=egr]').click();await p.locator('#egObra').selectOption(String(estado.obra));await llenar(p,{egFecha:fecha(-1),egConcepto:'Egreso manual F3',egMonto:'4.56'});
+   const egreso=await accion(p,'#formEgreso button[type=submit]','/api/finanzas/egresos','POST');assert.equal(Number(egreso.monto),4.56);assert.equal(egreso.idCompra,null);assert.equal(egreso.idCierre,null);
+   await p.locator('[data-ftab=pla]').click();await p.locator('#clObra').selectOption(String(estado.obra));await llenar(p,{clDesde:fecha(-2),clHasta:fecha(-1)});
+   const historico=await accion(p,'#btnPreviewPlanilla','/api/finanzas/planillas/preview','GET',200);assert.equal(Number(historico.totalPlanilla),75);assert.equal(historico.trabajadores.length,1);assert.equal(historico.trabajadores[0].idEmpleado,estado.empleado);
+  });
+  await escenario('planilla_preview_cierre_egresos_solape_y_congelacion',async()=>{
+   const p=await pagina('CONTADOR');await p.locator('#clObra').selectOption('100');await llenar(p,{clDesde:fecha(-2),clHasta:fecha(-2)});
+   const preview=await accion(p,'#btnPreviewPlanilla','/api/finanzas/planillas/preview','GET',200);assert.equal(Number(preview.totalPlanilla),200);
+   const cierre=await accion(p,'#formCierre button[type=submit]','/api/finanzas/planillas/cerrar','POST');estado.cierre=cierre.idCierre;assert.equal(Number(cierre.montoTotal),200);
+   const filas=(await api(p,'/api/finanzas/egresos')).body.filter(e=>e.idCierre===estado.cierre);assert.equal(filas.length,2);assert.equal(filas.reduce((n,e)=>n+Number(e.monto),0),200);
+   await p.locator('[data-ftab=pla]').click();await p.locator('#clObra').selectOption('100');await llenar(p,{clDesde:fecha(-2),clHasta:fecha(-2)});
+   await accion(p,'#formCierre button[type=submit]','/api/finanzas/planillas/cerrar','POST',400);assert.equal((await api(p,'/api/finanzas/planillas')).body.filter(c=>c.idCierre===estado.cierre).length,1);
+   const r=await pagina('RESIDENTE');const empleado=await api(r,'/api/empleados','POST',{nombresApellidos:'Trabajador Congelacion',dni:'74567890',cargo:'Operario',jornalDiario:80,fechaIngreso:fecha(-10)});assert.equal(empleado.status,201);
+   const bloqueada=await api(r,'/api/asistencias','POST',{idEmpleado:empleado.body.idEmpleado,idObra:100,fecha:fecha(-2),estado:'PRESENTE',horaEntrada:'08:00',horaSalida:'17:00'});assert.equal(bloqueada.status,400);
+   const denegado=await api(r,'/api/finanzas/ingresos','POST',{idObra:100,fecha:fecha(-1),concepto:'No autorizado F3',monto:1});assert.equal(denegado.status,403);
+  });
+
   // ESCENARIOS_SIGUIENTES
  }finally{for(const {context}of paginas.values())await context.close();}
 };
