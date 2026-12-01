@@ -3,7 +3,7 @@ package com.sigoc.sigoc_web.infrastructure.controllers;
 import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.Usuario;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.out.UsuarioPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaUsuarioSesionPort;
 import com.sigoc.sigoc_web.infrastructure.security.SesionHttp;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,14 +20,14 @@ import java.util.Optional;
 @Controller
 public class WebViewController {
 
-    private final UsuarioPort usuarioPort;
+    private final ConsultaUsuarioSesionPort usuarioPort;
 
     public WebViewController() {
         this.usuarioPort = null;
     }
 
     @Autowired
-    public WebViewController(UsuarioPort usuarioPort) {
+    public WebViewController(ConsultaUsuarioSesionPort usuarioPort) {
         this.usuarioPort = usuarioPort;
     }
 

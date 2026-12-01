@@ -11,7 +11,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarUsuarioUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasswordHasherPort;
 import com.sigoc.sigoc_web.domain.ports.out.RolPort;
-import com.sigoc.sigoc_web.domain.ports.out.UsuarioPort;
+import com.sigoc.sigoc_web.domain.ports.out.AdministracionUsuariosPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
 import java.time.Clock;
@@ -24,17 +24,17 @@ public class GestionarUsuario implements GestionarUsuarioUseCase {
 
     private static final String PATRON_LOGIN = "[A-Za-z0-9._-]{3,40}";
 
-    private final UsuarioPort usuarioPort;
+    private final AdministracionUsuariosPort usuarioPort;
     private final RolPort rolPort;
     private final PasswordHasherPort hasher;
     private final AuditoriaEventoPort auditoriaPort;
     private final Clock clock;
 
-    public GestionarUsuario(UsuarioPort usuarioPort, RolPort rolPort, PasswordHasherPort hasher) {
+    public GestionarUsuario(AdministracionUsuariosPort usuarioPort, RolPort rolPort, PasswordHasherPort hasher) {
         this(usuarioPort, rolPort, hasher, null, Clock.systemDefaultZone());
     }
 
-    public GestionarUsuario(UsuarioPort usuarioPort, RolPort rolPort, PasswordHasherPort hasher,
+    public GestionarUsuario(AdministracionUsuariosPort usuarioPort, RolPort rolPort, PasswordHasherPort hasher,
                             AuditoriaEventoPort auditoriaPort, Clock clock) {
         this.usuarioPort = usuarioPort;
         this.rolPort = rolPort;
