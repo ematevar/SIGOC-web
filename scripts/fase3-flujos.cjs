@@ -44,6 +44,23 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    await accion(p,'#formAvance button[type=submit]','/api/avances','POST');
    assert.match(await p.locator('#avPctTxt').innerText(),/50\.00%/);
   });
+  await escenario('clientes_DNI_RUC_normalizacion_edicion_y_baja',async()=>{
+   const p=await pagina('GERENTE');await navegar(p,'Clientes');await p.locator('#clTipo').selectOption('DNI');
+   assert.equal(await p.locator('#clDoc').getAttribute('maxlength'),'8');
+   await p.locator('#clDoc').fill('12ab3456');assert.match(await p.locator('#clDoc').inputValue(),/^\d+$/);
+   await llenar(p,{clDoc:'123',clNombre:'Cliente modular F3',clTel:'952123456'});
+   assert.equal(await p.locator('#formCliente').evaluate(f=>f.checkValidity()),false);
+   await p.locator('#clDoc').fill('87654321');
+   const cliente=await accion(p,'#formCliente button[type=submit]','/api/clientes','POST');
+   await p.locator(`[data-editc="${cliente.idCliente}"]`).click();await p.locator('#clNombre').fill('Cliente F3 actualizado');
+   await accion(p,'#formCliente button[type=submit]',`/api/clientes/${cliente.idCliente}`,'PUT',200);
+   assert.equal((await api(p,'/api/clientes')).body.find(c=>c.idCliente===cliente.idCliente).nombreRazonSocial,'Cliente F3 actualizado');
+   await accion(p,`[data-delc="${cliente.idCliente}"]`,`/api/clientes/${cliente.idCliente}`,'DELETE',204);
+   await llenar(p,{clDoc:'20609998887',clNombre:'Empresa modular F3',clTel:'952123456'});
+   const empresa=await accion(p,'#formCliente button[type=submit]','/api/clientes','POST');assert.equal(empresa.tipoDocumento,'RUC');
+   await accion(p,`[data-delc="${empresa.idCliente}"]`,`/api/clientes/${empresa.idCliente}`,'DELETE',204);
+  });
+
   // ESCENARIOS_SIGUIENTES
  }finally{for(const {context}of paginas.values())await context.close();}
 };
