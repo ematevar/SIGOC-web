@@ -193,6 +193,26 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    }finally{await context.close();}
   });
 
+  await escenario('usuarios_ADMIN_alta_y_estado_sin_doble_manejador',async()=>{
+   const p=await pagina('ADMIN');await navegar(p,'Usuarios y Roles');await llenar(p,{usNombre:'Usuario Modular',usLogin:'modular',usClave:'NuevaClaveabc9'});await p.locator('#usRol').selectOption('5');
+   const usuario=await accion(p,'#formUser button[type=submit]','/api/usuarios','POST');
+   await accion(p,`[data-toggle="${usuario.idUsuario}"]`,`/api/usuarios/${usuario.idUsuario}/estado`,'PATCH',204);assert.equal((await api(p,'/api/usuarios')).body.find(u=>u.idUsuario===usuario.idUsuario).activo,false);
+   await accion(p,`[data-toggle="${usuario.idUsuario}"]`,`/api/usuarios/${usuario.idUsuario}/estado`,'PATCH',204);assert.equal((await api(p,'/api/usuarios')).body.find(u=>u.idUsuario===usuario.idUsuario).activo,true);
+  });
+  await escenario('clave_inicial_obligatoria_y_logout_204',async()=>{
+   const context=await browser.newContext();const p=await nuevaPagina(context);let obras=0;p.on('request',r=>{if(new URL(r.url()).pathname==='/api/obras')obras++;});
+   try{
+    await login(p,'inicial');await p.locator('#modalClave:not(.hidden)').waitFor();assert.match(await p.locator('#moduleContainer').innerText(),/Debes cambiar/);assert.equal(obras,0);
+    await llenar(p,{claveActual:'PruebaFase3abc9',claveNueva:'NuevaFase3abc9'});
+    await accion(p,'#formClave button[type=submit]','/api/auth/cambiar-clave','POST',204);assert.equal(await p.locator('#modalClave').evaluate(e=>e.classList.contains('hidden')),true);assert.ok(obras>0);
+    await Promise.all([p.waitForURL(base+'/login'),p.locator('#btnLogout').click()]);assert.equal((await api(p,'/api/obras')).status,401);
+   }finally{await context.close();}
+  });
+  await escenario('sesion_expirada_redirige_desde_el_transporte_401',async()=>{
+   const p=await pagina('CONTADOR');assert.equal((await api(p,'/api/auth/logout','POST')).status,204);
+   await Promise.all([p.waitForURL(base+'/login'),p.locator('#sidebarNav button').filter({hasText:/^Obras$/}).click()]);assert.equal(new URL(p.url()).pathname,'/login');
+  });
+
   // ESCENARIOS_SIGUIENTES
  }finally{for(const {context}of paginas.values())await context.close();}
 };
