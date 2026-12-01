@@ -17,7 +17,8 @@ class MotorPdfTest {
     private List<String> paginas(byte[] bytes) throws Exception {
         try(var reader=new PdfReader(bytes)){
             var result=new ArrayList<String>();var extractor=new PdfTextExtractor(reader);
-            for(int p=1;p<=reader.getNumberOfPages();p++)result.add(extractor.getTextFromPage(p));
+            // La fecha-hora de generacion (cabecera y pie) cambia por minuto; no forma parte del contrato comparado.
+            for(int p=1;p<=reader.getNumberOfPages();p++)result.add(extractor.getTextFromPage(p).replaceAll("\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}","<generado>"));
             return result;
         }
     }
