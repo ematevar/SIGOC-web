@@ -1,22 +1,11 @@
 package com.sigoc.sigoc_web.integration.read;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;
-import jakarta.persistence.EntityManager;
+import com.sigoc.sigoc_web.modules.abastecimiento.api.ConsultaMaterialActivoApi;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-/** Solo lectura sobre el esquema compartido; no modifica tablas ni agrega locks. */
+/** Traduce la guarda de Obras a la lectura publica del propietario de Material. */
 @Repository
 public class ConsultaMaterialPresupuestableSqlAdapter implements ConsultaMaterialPresupuestable {
-    private final EntityManager em;
-    public ConsultaMaterialPresupuestableSqlAdapter(EntityManager em){this.em=em;}
-    @Override
-    @Transactional(readOnly = true)
-    public boolean existeMaterialActivo(Integer idMaterial) {
-        return !em.createNativeQuery(
-                        "SELECT 1 FROM material WHERE id_material = :idMaterial AND activo = 1")
-                .setParameter("idMaterial", idMaterial)
-                .setMaxResults(1)
-                .getResultList()
-                .isEmpty();
-    }
-
+ private final ConsultaMaterialActivoApi materiales;
+ public ConsultaMaterialPresupuestableSqlAdapter(ConsultaMaterialActivoApi materiales){this.materiales=materiales;}
+ public boolean existeMaterialActivo(Integer idMaterial){return materiales.existeMaterialActivo(idMaterial);}
 }
