@@ -56,7 +56,8 @@ class HttpLineaBaseTest {
     @Test void manifiestoDeRutasCoincideConLosControladoresRegistrados() throws Exception {
         SortedSet<String> actual = new TreeSet<>();
         mappings.getHandlerMethods().forEach((mapping, handler) -> {
-            if (handler.getBeanType().getPackageName().startsWith("com.sigoc.sigoc_web.infrastructure.controllers")) {
+            if (handler.getBeanType().getPackageName().startsWith("com.sigoc.sigoc_web.")
+                    && org.springframework.core.annotation.AnnotatedElementUtils.hasAnnotation(handler.getBeanType(), org.springframework.stereotype.Controller.class)) {
                 mapping.getMethodsCondition().getMethods().forEach(method ->
                         mapping.getPatternValues().forEach(path -> actual.add(method.name()+" "+path)));
             }
