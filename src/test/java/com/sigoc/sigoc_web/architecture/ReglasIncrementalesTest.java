@@ -28,4 +28,13 @@ class ReglasIncrementalesTest {
         java.nio.file.Files.writeString(java.nio.file.Path.of("target/fase3-selectores.json"),
             "{\"domain\":"+dominio+",\"application\":"+aplicacion+",\"controllers\":"+web+"}");
     }
+
+    @Test void capasRechazanAnotacionJpaEnDominio(){
+        var tipos=new ClassFileImporter().importClasses(com.sigoc.sigoc_web.archfixtures.modules.obras.domain.FrameworkFiltrado.class);
+        assertTrue(ReglasModulares.capasSinFramework(root).evaluate(tipos).hasViolation());
+    }
+    @Test void cicloPorApisTambienSeRechaza(){
+        var tipos=new ClassFileImporter().importClasses(com.sigoc.sigoc_web.archfixtures.modules.obras.api.CicloA.class,com.sigoc.sigoc_web.archfixtures.modules.finanzas.api.CicloB.class);
+        assertThrows(AssertionError.class,()->ReglasModulares.comprobarCiclos(root,tipos));
+    }
 }

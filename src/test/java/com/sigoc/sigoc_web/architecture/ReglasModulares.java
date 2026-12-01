@@ -31,4 +31,32 @@ public final class ReglasModulares {
                 }
             });
     }
+
+    public static ArchRule capasSinFramework(String root) {
+        return classes().that().resideInAnyPackage(root+"..domain..",root+"..application..")
+            .should(new ArchCondition<JavaClass>("mantener capas sin frameworks ni infraestructura") {
+                public void check(JavaClass tipo,ConditionEvents events){
+                    for(var d:tipo.getDirectDependenciesFromSelf()){
+                        String n=d.getTargetClass().getName();
+                        if(n.startsWith("org.springframework.") || n.startsWith("jakarta.") || n.contains(".infrastructure.") ||
+                           (tipo.getPackageName().contains(".domain.") && n.contains(".application.")))
+                            events.add(SimpleConditionEvent.violated(tipo,d.getDescription()));
+                    }
+                }
+            });
+    }
+    public static void comprobarCiclos(String root,com.tngtech.archunit.core.domain.JavaClasses tipos){
+        var grafo=new java.util.TreeMap<String,java.util.Set<String>>();
+        for(String p:PROPIETARIOS)grafo.put(p,new java.util.TreeSet<>());
+        for(var tipo:tipos){String a=propietario(root,tipo);if(a==null)continue;
+            for(var d:tipo.getDirectDependenciesFromSelf()){String z=propietario(root,d.getTargetClass());if(z!=null && !a.equals(z))grafo.get(a).add(z);}}
+        var visitados=new java.util.HashSet<String>();var camino=new java.util.LinkedHashSet<String>();
+        for(String nodo:grafo.keySet())visitar(nodo,grafo,visitados,camino);
+    }
+    private static void visitar(String nodo,java.util.Map<String,java.util.Set<String>> grafo,java.util.Set<String> visitados,java.util.Set<String> camino){
+        if(camino.contains(nodo))throw new AssertionError("Ciclo entre propietarios: "+camino+" -> "+nodo);
+        if(visitados.contains(nodo))return;camino.add(nodo);
+        for(String siguiente:grafo.get(nodo))visitar(siguiente,grafo,visitados,camino);
+        camino.remove(nodo);visitados.add(nodo);
+    }
 }
