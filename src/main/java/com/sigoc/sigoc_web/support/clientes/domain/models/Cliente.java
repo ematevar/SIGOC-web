@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.models;
+package com.sigoc.sigoc_web.support.clientes.domain.models;
 
 import java.time.LocalDateTime;
 

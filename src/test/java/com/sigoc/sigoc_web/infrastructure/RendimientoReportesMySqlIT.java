@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 
 import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
 import com.sigoc.sigoc_web.domain.models.Reporte;

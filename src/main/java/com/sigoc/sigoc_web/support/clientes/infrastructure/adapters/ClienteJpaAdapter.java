@@ -1,9 +1,9 @@
-package com.sigoc.sigoc_web.infrastructure.adapters;
+package com.sigoc.sigoc_web.support.clientes.infrastructure.adapters;
 
-import com.sigoc.sigoc_web.domain.models.Cliente;
-import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
-import com.sigoc.sigoc_web.infrastructure.entities.ClienteEntity;
-import com.sigoc.sigoc_web.infrastructure.repositories.ClienteJpaRepository;
+import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.domain.ports.out.ClientePort;
+import com.sigoc.sigoc_web.support.clientes.infrastructure.entities.ClienteEntity;
+import com.sigoc.sigoc_web.support.clientes.infrastructure.repositories.ClienteJpaRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 

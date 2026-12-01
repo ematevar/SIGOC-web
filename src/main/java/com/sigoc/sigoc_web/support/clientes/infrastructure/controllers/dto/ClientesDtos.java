@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.controllers.dto;
+package com.sigoc.sigoc_web.support.clientes.infrastructure.controllers.dto;
 import com.sigoc.sigoc_web.support.clientes.api.ClienteAdministracion;
 import jakarta.validation.constraints.NotBlank;
 /** Contrato HTTP del catalogo de clientes; nombres JSON conservados. */

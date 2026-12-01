@@ -1,6 +1,6 @@
-package com.sigoc.sigoc_web.infrastructure.repositories;
+package com.sigoc.sigoc_web.support.clientes.infrastructure.repositories;
 
-import com.sigoc.sigoc_web.infrastructure.entities.ClienteEntity;
+import com.sigoc.sigoc_web.support.clientes.infrastructure.entities.ClienteEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

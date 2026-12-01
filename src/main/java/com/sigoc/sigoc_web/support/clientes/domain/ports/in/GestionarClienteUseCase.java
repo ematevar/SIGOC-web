@@ -1,8 +1,8 @@
-package com.sigoc.sigoc_web.domain.ports.in;
+package com.sigoc.sigoc_web.support.clientes.domain.ports.in;
 
 import com.sigoc.sigoc_web.shared.kernel.OperacionSoloLectura;
 
-import com.sigoc.sigoc_web.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 
 import java.util.List;

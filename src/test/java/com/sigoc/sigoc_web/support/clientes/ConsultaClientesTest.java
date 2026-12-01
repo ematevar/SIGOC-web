@@ -1,7 +1,7 @@
 package com.sigoc.sigoc_web.support.clientes;
 import com.sigoc.sigoc_web.support.clientes.application.ConsultaClientes;
-import com.sigoc.sigoc_web.domain.models.Cliente;
-import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
+import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.domain.ports.out.ClientePort;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
