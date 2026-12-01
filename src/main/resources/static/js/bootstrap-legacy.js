@@ -4,6 +4,8 @@ let sidebarNav,moduleContainer,viewTitle,globalAlert,stockAlertBanner,modalClave
 let moduloActual='INICIO';
 const vistasModulares={};
 async function cargarVistasModulares(contexto) {
+ const {crearVistaPagos}=await import('./capabilities/cobranza/pagos.js');
+ Object.assign(vistasModulares,crearVistaPagos(contexto));
  const {crearVistaValorizaciones}=await import('./capabilities/cobranza/valorizaciones.js');
  Object.assign(vistasModulares,crearVistaValorizaciones(contexto));
  const {crearVistaReportes}=await import('./capabilities/reportes/vista.js');
