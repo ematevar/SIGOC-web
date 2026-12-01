@@ -36,7 +36,7 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
     @Autowired JdbcTemplate jdbc;
     @Autowired Clock clock;
     @Autowired CompraPort compraPort;
-    @Autowired MaterialPort materiales;
+    @Autowired StockMaterialPort materiales;
     @Autowired ObraPort obras;
     @Autowired ComprobantePort comprobantes;
     @Autowired ValorizacionPort valorizaciones;

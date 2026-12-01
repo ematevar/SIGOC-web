@@ -2,7 +2,8 @@ package com.sigoc.sigoc_web.infrastructure.adapters;
 
 import com.sigoc.sigoc_web.domain.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.domain.models.Material;
-import com.sigoc.sigoc_web.domain.ports.out.MaterialPort;
+import com.sigoc.sigoc_web.domain.ports.out.CatalogoMaterialPort;
+import com.sigoc.sigoc_web.domain.ports.out.StockMaterialPort;
 import com.sigoc.sigoc_web.infrastructure.entities.MaterialEntity;
 import com.sigoc.sigoc_web.infrastructure.repositories.MaterialJpaRepository;
 import org.springframework.stereotype.Repository;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class MaterialJpaAdapter implements MaterialPort {
+public class MaterialJpaAdapter implements CatalogoMaterialPort, StockMaterialPort {
 
     private final MaterialJpaRepository repository;
 
