@@ -1,7 +1,7 @@
 package com.sigoc.sigoc_web.infrastructure.controllers;
 
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarClienteUseCase;
+import com.sigoc.sigoc_web.support.clientes.api.ClientesAdministracionApi;
 import com.sigoc.sigoc_web.infrastructure.controllers.dto.ClientesDtos.ClienteResponse;
 import com.sigoc.sigoc_web.infrastructure.controllers.dto.ClientesDtos.GuardarClienteRequest;
 import jakarta.validation.Valid;
@@ -18,9 +18,9 @@ import java.util.List;
 @RequestMapping("/api/clientes")
 public class ClienteController {
 
-    private final GestionarClienteUseCase gestionarCliente;
+    private final ClientesAdministracionApi gestionarCliente;
 
-    public ClienteController(GestionarClienteUseCase gestionarCliente) {
+    public ClienteController(ClientesAdministracionApi gestionarCliente) {
         this.gestionarCliente = gestionarCliente;
     }
 
