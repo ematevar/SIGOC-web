@@ -3,12 +3,12 @@ package com.sigoc.sigoc_web.application.usecases;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
-import com.sigoc.sigoc_web.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.api.ClienteVista;
 import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarObraUseCase;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
+import com.sigoc.sigoc_web.support.clientes.api.ConsultaClientesApi;
 import com.sigoc.sigoc_web.domain.ports.out.AdministracionObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaDependenciasObra;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
@@ -30,15 +30,15 @@ public class GestionarObra implements GestionarObraUseCase {
 
     private final AdministracionObraPort obraPort;
     private final ConsultaDependenciasObra dependencias;
-    private final ClientePort clientePort;
+    private final ConsultaClientesApi clientePort;
     private final AuditoriaEventoPort auditoriaPort;
     private final Clock clock;
 
-    public GestionarObra(AdministracionObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias) {
+    public GestionarObra(AdministracionObraPort obraPort, ConsultaClientesApi clientePort, ConsultaDependenciasObra dependencias) {
         this(obraPort, clientePort, dependencias, null, Clock.systemDefaultZone());
     }
 
-    public GestionarObra(AdministracionObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias,
+    public GestionarObra(AdministracionObraPort obraPort, ConsultaClientesApi clientePort, ConsultaDependenciasObra dependencias,
                          AuditoriaEventoPort auditoriaPort, Clock clock) {
         this.obraPort = obraPort;
         this.dependencias = dependencias;
@@ -67,8 +67,8 @@ public class GestionarObra implements GestionarObraUseCase {
         String nombreClienteRegistrado = cliente == null ? "" : cliente.trim();
         if (idCliente != null && idCliente > 0) {
             if (clientePort != null) {
-                Cliente cli = clientePort.findById(idCliente)
-                        .filter(Cliente::isActivo)
+                ClienteVista cli = clientePort.findById(idCliente)
+                        .filter(ClienteVista::isActivo)
                         .orElseThrow(() -> new ReglaNegocioException(
                                 "El cliente seleccionado no existe o se encuentra inactivo."));
                 nombreClienteRegistrado = cli.getNombreRazonSocial();

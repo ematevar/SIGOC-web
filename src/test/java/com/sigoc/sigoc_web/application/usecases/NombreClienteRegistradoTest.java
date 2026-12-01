@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.PuentesClientesPrueba;
 
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.lowagie.text.pdf.PdfReader;
@@ -44,12 +45,12 @@ class NombreClienteRegistradoTest {
             "952123456",null,null);}
     private String publico(){
         var intentos=new IntentosPago(pagos,clock,72);
-        return new GestionarCobranza(pagos,obras,vals,comps,clientes,mock(TipoCambioPort.class),null,clock,
+        return new GestionarCobranza(pagos,obras,vals,comps,PuentesClientesPrueba.consulta(clientes),mock(TipoCambioPort.class),null,clock,
                 new ConsultaEnlacePagable(comps,vals,obras,clock,intentos),intentos,mock(ConsolidacionPago.class))
                 .consultarEnlacePublico("codigo").clienteNombre();
     }
     private String pdf() throws Exception {
-        var resultado=new GestionarComprobante(comps,vals,obras,clientes,new ComprobantePdfAdapter(),clock,72)
+        var resultado=new GestionarComprobante(comps,vals,obras,PuentesClientesPrueba.consulta(clientes),new ComprobantePdfAdapter(),clock,72)
                 .generarPdfPublico("codigo");
         try(var reader=new PdfReader(resultado.contenido())){
             var extractor=new PdfTextExtractor(reader);var texto=new StringBuilder();
@@ -65,13 +66,13 @@ class NombreClienteRegistradoTest {
     }
     @Test void guardarObraActualizaNombreDesdeElClienteVinculado(){
         renombrar();
-        var guardada=new GestionarObra(obras,clientes,mock(ConsultaDependenciasObra.class))
+        var guardada=new GestionarObra(obras,PuentesClientesPrueba.consulta(clientes),mock(ConsultaDependenciasObra.class))
                 .guardar(gerente,1,2,"Puente","Texto ignorado","Lima",new BigDecimal("1000"),
                         obra.getFechaInicioPlan(),obra.getFechaFinPlan(),obra.getEstado());
         assertEquals("Cliente vigente",guardada.getCliente());assertEquals(2,guardada.getIdCliente());
     }
     @Test void obraSinVinculoGuardaTextoYLoUsaEnPublicoYPdf() throws Exception {
-        new GestionarObra(obras,clientes,mock(ConsultaDependenciasObra.class))
+        new GestionarObra(obras,PuentesClientesPrueba.consulta(clientes),mock(ConsultaDependenciasObra.class))
                 .guardar(gerente,1,null,"Puente","  Cliente libre  ","Lima",new BigDecimal("1000"),
                         obra.getFechaInicioPlan(),obra.getFechaFinPlan(),obra.getEstado());
         assertNull(obra.getIdCliente());assertEquals("Cliente libre",obra.getCliente());

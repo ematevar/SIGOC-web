@@ -2,13 +2,13 @@ package com.sigoc.sigoc_web.application.usecases;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.api.ClienteVista;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
 import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarComprobanteUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
+import com.sigoc.sigoc_web.support.clientes.api.ConsultaClientesApi;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.domain.ports.out.ExportadorComprobantePdfPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
@@ -37,13 +37,13 @@ public class GestionarComprobante implements GestionarComprobanteUseCase {
     private final ComprobantePort comprobantePort;
     private final ValorizacionPort valorizacionPort;
     private final ConsultaObraPort obraPort;
-    private final ClientePort clientePort;
+    private final ConsultaClientesApi clientePort;
     private final ExportadorComprobantePdfPort pdfPort;
     private final Clock clock;
     private final int horasVigenciaEnlace;
 
     public GestionarComprobante(ComprobantePort comprobantePort, ValorizacionPort valorizacionPort,
-                                ConsultaObraPort obraPort, ClientePort clientePort,
+                                ConsultaObraPort obraPort, ConsultaClientesApi clientePort,
                                 ExportadorComprobantePdfPort pdfPort, Clock clock, int horasVigenciaEnlace) {
         this.comprobantePort = comprobantePort;
         this.valorizacionPort = valorizacionPort;
@@ -170,7 +170,7 @@ public class GestionarComprobante implements GestionarComprobanteUseCase {
     private ResultadoPdf generarParaComprobante(Comprobante comp) {
         Valorizacion val = valorizacionPort.findById(comp.getIdValorizacion()).orElse(null);
         Obra obra = val != null ? obraPort.findById(val.getIdObra()).orElse(null) : null;
-        Cliente cliente = obra != null && obra.getIdCliente() != null
+        ClienteVista cliente = obra != null && obra.getIdCliente() != null
                 ? clientePort.findById(obra.getIdCliente()).orElse(null)
                 : null;
         byte[] bytes = pdfPort.generarPdf(comp, val, obra, cliente);

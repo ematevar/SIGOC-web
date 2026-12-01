@@ -5,6 +5,8 @@ import com.sigoc.sigoc_web.support.auditoria.domain.ports.in.ConsultarAuditoriaU
 import com.sigoc.sigoc_web.infrastructure.config.RegistroFinancieroEnTransaccion;
 
 import com.sigoc.sigoc_web.application.usecases.*;
+import com.sigoc.sigoc_web.support.clientes.api.ConsultaClientesApi;
+import com.sigoc.sigoc_web.support.clientes.application.ConsultaClientes;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.domain.ports.in.*;
 import com.sigoc.sigoc_web.domain.ports.out.*;
@@ -24,6 +26,9 @@ import java.time.ZoneId;
  */
 @Configuration
 public class CasosUsoConfig {
+
+    @Bean
+    public ConsultaClientesApi consultaClientesApi(ClientePort clientes){return new ConsultaClientes(clientes);}
 
     @Bean
     public RecuperarCapturaUseCase recuperarCapturaUseCase(TentativaCapturaPort tentativas,ComprobantePort comprobantes,
@@ -117,7 +122,7 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public GestionarObraUseCase gestionarObraUseCase(AdministracionObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias,
+    public GestionarObraUseCase gestionarObraUseCase(AdministracionObraPort obraPort, ConsultaClientesApi clientePort, ConsultaDependenciasObra dependencias,
                                                      AuditoriaEventoPort auditoriaPort, Clock clock,
                                                      PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarObraUseCase.class,
@@ -255,7 +260,7 @@ public class CasosUsoConfig {
     @Bean
     public GestionarComprobanteUseCase gestionarComprobanteUseCase(ComprobantePort comprobantePort,
                                                                    ValorizacionPort valorizacionPort,
-                                                                   ConsultaObraPort obraPort, ClientePort clientePort,
+                                                                   ConsultaObraPort obraPort, ConsultaClientesApi clientePort,
                                                                    ExportadorComprobantePdfPort pdfPort, Clock clock,
                                                                    @Value("${sigoc.pago.enlace-horas-vigencia:72}") int horasVigencia,
                                                                    PlatformTransactionManager txManager) {
@@ -273,7 +278,7 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public GestionarCobranzaUseCase gestionarCobranzaUseCase(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranzaUseCase gestionarCobranzaUseCase(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ConsultaClientesApi clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, PlatformTransactionManager txManager, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         return TransaccionalProxy.envolver(GestionarCobranzaUseCase.class,
                 new GestionarCobranza(pagoPort, obraPort, valorizacionPort, comprobantePort, clientePort, tipoCambioPort, pasarelaExternaPort, clock, auditoriaPort, enlaces, intentos, consolidacion),
                 txManager, PagoRechazadoException.class);

@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.fixtures.PuentesClientesPrueba;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
@@ -33,7 +34,7 @@ class ObrasPartidasTest {
         obraPort = new ObrasEnMemoria();
         partidaPort = new PartidasEnMemoria();
         pmPort = new PartidaMaterialEnMemoria();
-        gestionarObra = new GestionarObra(obraPort, null, obraPort::tieneMovimientos);
+        gestionarObra = new GestionarObra(obraPort,PuentesClientesPrueba.consulta(null), obraPort::tieneMovimientos);
         gestionarPartida = new GestionarPartida(partidaPort, obraPort, pmPort, partidaPort::tieneMovimientos, pmPort::existeMaterialActivo);
     }
 

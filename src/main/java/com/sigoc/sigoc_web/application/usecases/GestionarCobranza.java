@@ -3,7 +3,7 @@ package com.sigoc.sigoc_web.application.usecases;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
-import com.sigoc.sigoc_web.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.api.ClienteVista;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
 import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.Pago;
@@ -11,7 +11,7 @@ import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarCobranzaUseCase;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
+import com.sigoc.sigoc_web.support.clientes.api.ConsultaClientesApi;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
@@ -43,17 +43,17 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     private final ConsultaObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
-    private final ClientePort clientePort;
+    private final ConsultaClientesApi clientePort;
     private final TipoCambioPort tipoCambioPort;
     private final PasarelaPagoExternaPort pasarelaExternaPort;
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public GestionarCobranza(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranza(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ConsultaClientesApi clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this(pagoPort, obraPort, valorizacionPort, comprobantePort, clientePort, tipoCambioPort, pasarelaExternaPort, clock, null, enlaces, intentos, consolidacion);
     }
 
-    public GestionarCobranza(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranza(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ConsultaClientesApi clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;
@@ -158,8 +158,8 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
 
         Valorizacion val = valorizacionPort.findById(comp.getIdValorizacion()).orElse(null);
         Obra obra = val != null ? obraPort.findById(val.getIdObra()).orElse(null) : null;
-        // Presentacion vigente: Cliente actual tiene precedencia; Obra.cliente es el fallback.
-        Cliente cliente = obra != null && obra.getIdCliente() != null && clientePort != null
+        // Presentacion vigente: ClienteVista actual tiene precedencia; Obra.cliente es el fallback.
+        ClienteVista cliente = obra != null && obra.getIdCliente() != null && clientePort != null
                 ? clientePort.findById(obra.getIdCliente()).orElse(null) : null;
 
         BigDecimal tc = CotizacionCobro.valor(tipoCambioPort);
