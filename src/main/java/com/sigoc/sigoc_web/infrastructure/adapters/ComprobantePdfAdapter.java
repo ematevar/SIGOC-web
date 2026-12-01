@@ -69,6 +69,7 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
             agregarPar(datos, "Vigencia enlace:", comp.getVenceEl() != null ? comp.getVenceEl().format(FECHA_HORA_FMT) : "72 horas", fEtiqueta, fTexto);
 
             String nombreObra = obra != null ? obra.getNombre() : "Obra #" + (val != null ? val.getIdObra() : "-");
+            // Se presenta el cliente actual; no se congela un snapshot legal del documento.
             String nombreCliente = cliente != null
                     ? cliente.getNombreRazonSocial() + " (" + cliente.getTipoDocumento() + " " + cliente.getNumeroDocumento() + ")"
                     : (obra != null && obra.getCliente() != null ? obra.getCliente() : "No especificado");

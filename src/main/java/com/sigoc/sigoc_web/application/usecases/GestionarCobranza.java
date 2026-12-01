@@ -158,6 +158,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
 
         Valorizacion val = valorizacionPort.findById(comp.getIdValorizacion()).orElse(null);
         Obra obra = val != null ? obraPort.findById(val.getIdObra()).orElse(null) : null;
+        // Presentacion vigente: Cliente actual tiene precedencia; Obra.cliente es el fallback.
         Cliente cliente = obra != null && obra.getIdCliente() != null && clientePort != null
                 ? clientePort.findById(obra.getIdCliente()).orElse(null) : null;
 

@@ -64,20 +64,20 @@ public class GestionarObra implements GestionarObraUseCase {
         }
 
         Integer idClienteFinal = idCliente;
-        String nombreClienteFinal = cliente == null ? "" : cliente.trim();
+        String nombreClienteRegistrado = cliente == null ? "" : cliente.trim();
         if (idCliente != null && idCliente > 0) {
             if (clientePort != null) {
                 Cliente cli = clientePort.findById(idCliente)
                         .filter(Cliente::isActivo)
                         .orElseThrow(() -> new ReglaNegocioException(
                                 "El cliente seleccionado no existe o se encuentra inactivo."));
-                nombreClienteFinal = cli.getNombreRazonSocial();
+                nombreClienteRegistrado = cli.getNombreRazonSocial();
             }
         } else {
             idClienteFinal = null;
         }
 
-        if (nombreClienteFinal.isBlank()) {
+        if (nombreClienteRegistrado.isBlank()) {
             throw new ReglaNegocioException("Completa el campo obligatorio: cliente.");
         }
 
@@ -120,7 +120,8 @@ public class GestionarObra implements GestionarObraUseCase {
 
         obra.setIdCliente(idClienteFinal);
         obra.setNombre(nombre.trim());
-        obra.setCliente(nombreClienteFinal);
+        // Solo guardar la obra refresca el nombre registrado desde el cliente vinculado.
+        obra.setCliente(nombreClienteRegistrado);
         obra.setUbicacion(ubicacion == null || ubicacion.isBlank() ? null : ubicacion.trim());
         obra.setPresupuestoTotal(presupuestoBd);
         obra.setFechaInicioPlan(fechaInicioPlan);
