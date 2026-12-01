@@ -15,13 +15,22 @@ public final class MotorCsv {
                 if (i > 0) {
                     sb.append(',');
                 }
-                sb.append(csv(row.get(i) == null ? "" : row.get(i).toString()));
+                sb.append(csv(row.get(i)));
             }
             sb.append("\n");
         }
         return sb.toString().getBytes(StandardCharsets.UTF_8);
     }
 
-    private String csv(String s) {
+    private String csv(Object valor) {
+        String s=valor==null?"":valor.toString();
+        if(valor instanceof CharSequence && esFormula(s))s="'"+s;
         return "\"" + s.replace("\"", "\"\"") + "\"";
-    }}
+    }
+    private boolean esFormula(String texto) {
+        if(texto.isEmpty())return false;
+        String limpio=texto.stripLeading();
+        return "\t\r\n".indexOf(texto.charAt(0))>=0
+                || (!limpio.isEmpty() && "=+-@".indexOf(limpio.charAt(0))>=0);
+    }
+}

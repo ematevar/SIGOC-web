@@ -9,6 +9,7 @@ export function crearMovimientos({api,esc,hoyIso,mostrarAlerta}){
                     <div class="form-group"><label>Monto (S/) *</label><input id="inMonto" type="number" step="0.01" min="0.01" required></div>
                     <div class="form-group"><button type="submit" class="btn btn-primary">Registrar Ingreso</button></div>
                 </form>
+                <div id="inSaldoInfo" class="alert alert-info" data-saldo-obra="inObra"></div>
             </div>
             <div class="card">
                 <h3>Ingresos Activos</h3>
@@ -50,6 +51,7 @@ export function crearMovimientos({api,esc,hoyIso,mostrarAlerta}){
                     <div class="form-group"><label>Monto (S/) *</label><input id="egMonto" type="number" step="0.01" min="0.01" required></div>
                     <div class="form-group"><button type="submit" class="btn btn-primary">Registrar Egreso</button></div>
                 </form>
+                <div id="egSaldoInfo" class="alert alert-info" data-saldo-obra="egObra"></div>
             </div>
             <div class="card">
                 <h3>Historial de Egresos</h3>

@@ -13,46 +13,40 @@ public class CompraMaterialEntity extends EntidadAuditable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_compra")
+    @lombok.Getter @lombok.Setter
     private Integer idCompra;
 
     @Column(name = "id_proveedor", nullable = false)
+    @lombok.Getter @lombok.Setter
     private Integer idProveedor;
 
     @Column(name = "tipo_comprobante", nullable = false, length = 20)
+    @lombok.Getter @lombok.Setter
     private String tipoComprobante;
 
     @Column(name = "fecha_compra", nullable = false)
+    @lombok.Getter @lombok.Setter
     private LocalDate fechaCompra;
 
     @Column(name = "numero_comprobante", nullable = false, length = 30)
+    @lombok.Getter @lombok.Setter
     private String numeroComprobante;
 
     @Column(name = "total", nullable = false, precision = 12, scale = 2)
+    @lombok.Getter @lombok.Setter
     private BigDecimal total;
 
     @Column(name = "activo", nullable = false)
     private boolean activo = true;
 
     @Column(name = "fecha_borrado")
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public CompraMaterialEntity() {
     }
 
-    public Integer getIdCompra() { return idCompra; }
-    public void setIdCompra(Integer idCompra) { this.idCompra = idCompra; }
-    public Integer getIdProveedor() { return idProveedor; }
-    public void setIdProveedor(Integer idProveedor) { this.idProveedor = idProveedor; }
-    public String getTipoComprobante() { return tipoComprobante; }
-    public void setTipoComprobante(String tipoComprobante) { this.tipoComprobante = tipoComprobante; }
-    public LocalDate getFechaCompra() { return fechaCompra; }
-    public void setFechaCompra(LocalDate fechaCompra) { this.fechaCompra = fechaCompra; }
-    public String getNumeroComprobante() { return numeroComprobante; }
-    public void setNumeroComprobante(String numeroComprobante) { this.numeroComprobante = numeroComprobante; }
-    public BigDecimal getTotal() { return total; }
-    public void setTotal(BigDecimal total) { this.total = total; }
     public boolean isActivo() { return activo; }
     public void setActivo(boolean activo) { this.activo = activo; }
-    public LocalDateTime getFechaBorrado() { return fechaBorrado; }
-    public void setFechaBorrado(LocalDateTime fechaBorrado) { this.fechaBorrado = fechaBorrado; }
+
 }

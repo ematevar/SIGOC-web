@@ -65,7 +65,11 @@ class NavegadorFase3MySqlIT {
   builder.environment().put("SIGOC_BROWSER_BASE_URL","http://127.0.0.1:"+puerto);
   Process proceso=builder.start();
   try {
-   assertTrue(proceso.waitFor(300,TimeUnit.SECONDS),"Timeout del navegador: "+log);
+   boolean terminado=proceso.waitFor(300,TimeUnit.SECONDS);
+   if(!terminado){
+    String detalle=Files.exists(log)?Files.readString(log):"Sin log del proceso";
+    fail("Timeout del navegador: "+log+"\n"+detalle.substring(Math.max(0,detalle.length()-15000)));
+   }
    assertEquals(0,proceso.exitValue(),()->{try{return Files.readString(log);}catch(Exception e){return e.toString();}});
    String informe=Files.readString(Path.of("target/fase3-browser.json"));assertTrue(informe.contains("\"passed\": true"));assertTrue(informe.contains("\"browser_closed\": true"));
    assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM pago p LEFT JOIN ingreso i ON i.id_pago=p.id_pago WHERE p.estado='APROBADO' AND (i.id_ingreso IS NULL OR p.id_ingreso_generado<>i.id_ingreso OR p.monto<>i.monto OR p.id_obra<>i.id_obra)",Integer.class));

@@ -1,8 +1,9 @@
-export function crearVistaAuditoria({api,moduleContainer,esc,mostrarAlerta}){
+export function crearVistaAuditoria({api,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta}){
 /**
  * CU-25: Vista de solo lectura de la bitácora de auditoría inmutable (exclusiva de GERENTE).
  */
 async function renderAuditoria() {
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         <div class="card">
             <h3 style="margin-top:0;">Bitácora de Auditoría Inmutable (CU-25)</h3>

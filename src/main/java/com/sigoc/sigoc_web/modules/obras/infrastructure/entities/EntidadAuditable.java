@@ -15,28 +15,11 @@ import java.time.LocalDateTime;
 public abstract class EntidadAuditable implements Auditable {
 
     @Column(name = "id_usuario_registro")
+    @lombok.Getter @lombok.Setter
     private Integer idUsuarioRegistro;
 
     @Column(name = "fecha_registro")
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaRegistro;
 
-    @Override
-    public Integer getIdUsuarioRegistro() {
-        return idUsuarioRegistro;
-    }
-
-    @Override
-    public void setIdUsuarioRegistro(Integer idUsuarioRegistro) {
-        this.idUsuarioRegistro = idUsuarioRegistro;
-    }
-
-    @Override
-    public LocalDateTime getFechaRegistro() {
-        return fechaRegistro;
-    }
-
-    @Override
-    public void setFechaRegistro(LocalDateTime fechaRegistro) {
-        this.fechaRegistro = fechaRegistro;
-    }
 }

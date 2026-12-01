@@ -6,14 +6,23 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 public class Asistencia {
+    @lombok.Getter @lombok.Setter
     private Integer idAsistencia;
+    @lombok.Getter @lombok.Setter
     private Integer idEmpleado;
+    @lombok.Getter @lombok.Setter
     private Integer idObra;
+    @lombok.Getter @lombok.Setter
     private LocalDate fecha;
+    @lombok.Getter @lombok.Setter
     private LocalTime horaEntrada;
+    @lombok.Getter @lombok.Setter
     private LocalTime horaSalida;
+    @lombok.Getter @lombok.Setter
     private String estado;
+    @lombok.Getter @lombok.Setter
     private boolean activo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public Asistencia() {
@@ -28,78 +37,6 @@ public class Asistencia {
         this.horaSalida = horaSalida;
         this.estado = estado;
         this.activo = activo;
-        this.fechaBorrado = fechaBorrado;
-    }
-
-    public Integer getIdAsistencia() {
-        return idAsistencia;
-    }
-
-    public void setIdAsistencia(Integer idAsistencia) {
-        this.idAsistencia = idAsistencia;
-    }
-
-    public Integer getIdEmpleado() {
-        return idEmpleado;
-    }
-
-    public void setIdEmpleado(Integer idEmpleado) {
-        this.idEmpleado = idEmpleado;
-    }
-
-    public Integer getIdObra() {
-        return idObra;
-    }
-
-    public void setIdObra(Integer idObra) {
-        this.idObra = idObra;
-    }
-
-    public LocalDate getFecha() {
-        return fecha;
-    }
-
-    public void setFecha(LocalDate fecha) {
-        this.fecha = fecha;
-    }
-
-    public LocalTime getHoraEntrada() {
-        return horaEntrada;
-    }
-
-    public void setHoraEntrada(LocalTime horaEntrada) {
-        this.horaEntrada = horaEntrada;
-    }
-
-    public LocalTime getHoraSalida() {
-        return horaSalida;
-    }
-
-    public void setHoraSalida(LocalTime horaSalida) {
-        this.horaSalida = horaSalida;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
-
-    public LocalDateTime getFechaBorrado() {
-        return fechaBorrado;
-    }
-
-    public void setFechaBorrado(LocalDateTime fechaBorrado) {
         this.fechaBorrado = fechaBorrado;
     }
 

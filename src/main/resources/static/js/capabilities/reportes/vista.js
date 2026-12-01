@@ -1,9 +1,10 @@
 import {crearGraficos} from './graficos.js?v=fase3';
-/** Vista de la capacidad con dependencias explicitas; una instancia por shell. */
-export function crearVistaReportes({api,moduleContainer,esc,mostrarAlerta}){
+/** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
+export function crearVistaReportes({api,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta}){
 const {renderReporteSvg}=crearGraficos({esc});
 async function renderReportes() {
     const obras = await api('/api/obras');
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         <div class="card">
             <h3>Reportes Gerenciales (RF-16 / RF-22)</h3>

@@ -14,7 +14,7 @@ for field in ['tests','pass','fail','skipped','cancelled','todo']:
  m=re.search(r'# '+field+r' (\d+)',js.stdout);r['frontend'][field]=int(m[1]) if m else -1
 browser=json.loads((root/'target/fase3-browser.json').read_text(encoding='utf8'))
 esperados={*['navegacion_'+rol+'_cache_fria_y_caliente' for rol in ['ADMIN','GERENTE','RESIDENTE','ALMACENERO','CONTADOR']],
- 'obras_alta_edicion_cierre_y_baja','partidas_y_material_presupuestado','avance_fisico_y_porcentaje_ponderado',
+ 'navegacion_con_respuestas_fuera_de_orden','obras_alta_edicion_cierre_y_baja','partidas_y_material_presupuestado','avance_fisico_y_porcentaje_ponderado',
  'clientes_DNI_RUC_normalizacion_edicion_y_baja','proveedor_material_y_alerta_de_stock',
  'compra_multiitem_egreso_y_rechazo_de_duplicados','consumo_presupuestado_y_stock_insuficiente_sin_efectos',
  'personal_asistencia_individual_lote_FALTA_y_produccion','finanzas_movimientos_manuales_y_jornal_historico',
@@ -32,7 +32,8 @@ for line in (root/'target/fase3-propietarios.txt').read_text(encoding='utf8').sp
 arquitectura=[s for s in r['surefire']['suites'] if '.architecture.' in s['name'] or s['name'].endswith('.ArquitecturaHexagonalFitnessTest')]
 r['architecture']={'tests':sum(s['tests'] for s in arquitectura),'selectors':selectores,'owners':propietarios,'sql_inventory':json.loads((root/'docs/fase3/sql-inventory.json').read_text(encoding='utf8'))}
 config=(root/'src/main/java/com/sigoc/sigoc_web/bootstrap/CasosUsoConfig.java').read_text(encoding='utf8')
-checks={'frontend_all_passed':js.returncode==0 and r['frontend']['tests']>=26 and all(r['frontend'][k]==0 for k in ['fail','skipped','cancelled','todo']),
+checks={'frontend_all_passed':js.returncode==0 and r['frontend']['tests']>=29 and all(r['frontend'][k]==0 for k in ['fail','skipped','cancelled','todo']),
+ 'admin_concurrency_mysql_executed':any(s['name'].endswith('.AdministracionUsuariosMySqlIT') and s['tests']>=2 and all(s[k]==0 for k in ['failures','errors','skipped']) for s in r['failsafe']['suites']),
  'browser_scenarios_complete':len(actual)==len(esperados) and set(actual)==esperados and all(x.get('passed') is True for x in browser['scenarios']),
  'browser_closed_without_runtime_or_api_errors':browser.get('passed') is True and browser.get('browser_closed') is True and browser.get('page_errors')==[] and browser.get('api_errors')==[],
  'browser_mysql_it_executed':any(s['name'].endswith('.NavegadorFase3MySqlIT') and s['tests']==1 for s in r['failsafe']['suites']),

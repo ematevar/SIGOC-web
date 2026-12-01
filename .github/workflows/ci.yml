@@ -11,6 +11,9 @@ jobs:
   test:
     name: Compilar y Ejecutar Pruebas
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Descargar código fuente
@@ -42,4 +45,20 @@ jobs:
           ./mvnw clean verify --batch-mode 2>&1 | tee verify-fase3.log
 
       - name: Verificar gates G0 a G7 de FASE-3
+        if: always()
         run: python scripts/fase3-gates.py --verify-log verify-fase3.log --output target/fase3-gates.json
+
+      - name: Conservar evidencia de pruebas y navegador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-fase3
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            verify-fase3.log
+            target/surefire-reports/
+            target/failsafe-reports/
+            target/fase3-*.json
+            target/fase3-browser.log
+            target/ui-*.png

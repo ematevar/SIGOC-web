@@ -50,6 +50,11 @@ public class UsuarioJpaAdapter implements ConsultaUsuarioSesionPort, Administrac
     }
 
     @Override
+    public void bloquearAdministracion() {
+        rolRepository.bloquearCatalogo();
+    }
+
+    @Override
     public long contarAdminsActivos() {
         return repository.contarAdminsActivos();
     }

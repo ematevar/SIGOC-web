@@ -1,8 +1,9 @@
-/** Vista de la capacidad con dependencias explicitas; una instancia por shell. */
-export function crearVistasPersonal({api,sesion,moduleContainer,esc,hoyIso,mostrarAlerta}){
+/** Personal y asistencia; conserva los aportes de UI del equipo. */
+export function crearVistasPersonal({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
 async function renderPersonal() {
     const empleados = await api('/api/empleados');
     const esAdmin = sesion.rol === 'GERENTE' || sesion.rol === 'RESIDENTE';
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         ${esAdmin ? `
         <div class="card">
@@ -52,12 +53,16 @@ async function renderPersonal() {
         };
     }
 }
+
 async function renderAsistencia() {
     const [empleados, obras, asistencias] = await Promise.all([
         api('/api/empleados'), api('/api/obras'), api('/api/asistencias')
     ]);
     const esResidente = sesion.rol === 'RESIDENTE';
     const obrasActivas = obras.filter(o => o.operable);
+    const empMap = new Map(empleados.map(e => [e.idEmpleado, e]));
+    const obraMap = new Map(obras.map(o => [o.idObra, o]));
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         ${esResidente ? `
         <div class="card">
@@ -98,7 +103,13 @@ async function renderAsistencia() {
             <h3>Asistencias Registradas</h3>
             <div class="table-wrap"><table>
                 <thead><tr><th>ID</th><th>Trabajador</th><th>Obra</th><th>Fecha</th><th>Estado</th><th>Entrada</th><th>Salida</th></tr></thead>
-                <tbody>${asistencias.map(a => `<tr><td>${a.idAsistencia}</td><td>#${a.idEmpleado}</td><td>#${a.idObra}</td><td>${esc(a.fecha)}</td><td><span class="badge badge-info">${esc(a.estado)}</span></td><td>${esc(a.horaEntrada || '-')}</td><td>${esc(a.horaSalida || '-')}</td></tr>`).join('')}</tbody>
+                <tbody>${asistencias.map(a => {
+                    const emp = empMap.get(a.idEmpleado);
+                    const obr = obraMap.get(a.idObra);
+                    const empTxt = emp ? `${esc(emp.nombresApellidos)} <small style="color:var(--muted,#64748b);">(${esc(emp.cargo)})</small>` : `#${a.idEmpleado}`;
+                    const obraTxt = esc(obr ? obr.nombre : `#${a.idObra}`);
+                    return `<tr><td>${a.idAsistencia}</td><td>${empTxt}</td><td>${obraTxt}</td><td>${esc(a.fecha)}</td><td><span class="badge badge-info">${esc(a.estado)}</span></td><td>${esc(a.horaEntrada || '-')}</td><td>${esc(a.horaSalida || '-')}</td></tr>`;
+                }).join('')}</tbody>
             </table></div>
         </div>`;
 
@@ -151,6 +162,7 @@ async function renderAsistencia() {
         } catch (err) { mostrarAlerta(err.message, 'error'); }
     };
 }
+
 async function renderProduccion() {
     const [empleados, obras, lista] = await Promise.all([
         api('/api/empleados'), api('/api/obras'), api('/api/produccion')
@@ -161,13 +173,17 @@ async function renderProduccion() {
         const ps = await api(`/api/partidas?idObra=${o.idObra}`);
         ps.forEach(p => partidasAll.push({ ...p, obraNombre: o.nombre }));
     }
+    const empMap = new Map(empleados.map(e => [e.idEmpleado, e]));
+    const partMap = new Map(partidasAll.map(p => [p.idPartida, p]));
+
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         ${esResidente ? `
         <div class="card">
             <h3>Registrar Producción por Trabajador y Partida (RF-12)</h3>
             <form id="formProd" class="form-grid">
                 <div class="form-group"><label>Trabajador</label><select id="pdEmp">${empleados.map(e => `<option value="${e.idEmpleado}">${esc(e.nombresApellidos)}</option>`).join('')}</select></div>
-                <div class="form-group"><label>Partida</label><select id="pdPar">${partidasAll.map(p => `<option value="${p.idPartida}">${esc(p.obraNombre)} — ${esc(p.nombre)}</option>`).join('')}</select></div>
+                <div class="form-group"><label>Partida</label><select id="pdPar">${partidasAll.map(p => `<option value="${p.idPartida}">${esc(p.obraNombre)} — ${esc(p.nombre)}${p.unidadMedida ? ` (${esc(p.unidadMedida)})` : ''}</option>`).join('')}</select></div>
                 <div class="form-group"><label>Fecha</label><input id="pdFecha" type="date" value="${hoyIso()}" required></div>
                 <div class="form-group"><label>Cantidad Producida *</label><input id="pdCant" type="number" step="0.01" min="0.01" required></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Registrar Producción</button></div>
@@ -177,11 +193,29 @@ async function renderProduccion() {
             <h3>Historial de Producción</h3>
             <div class="table-wrap"><table>
                 <thead><tr><th>ID</th><th>Trabajador</th><th>Partida</th><th>Fecha</th><th>Cantidad</th></tr></thead>
-                <tbody>${lista.map(p => `<tr><td>${p.idProduccion}</td><td>#${p.idEmpleado}</td><td>#${p.idPartida}</td><td>${esc(p.fecha)}</td><td>${p.cantidadProducida}</td></tr>`).join('')}</tbody>
+                <tbody>${lista.map(p => {
+                    const emp = empMap.get(p.idEmpleado);
+                    const par = partMap.get(p.idPartida);
+                    const empTxt = emp ? emp.nombresApellidos : `#${p.idEmpleado}`;
+                    const parTxt = par ? `${par.obraNombre} — ${par.nombre}` : `#${p.idPartida}`;
+                    const cantTxt = `${Number(p.cantidadProducida).toFixed(2)}${par?.unidadMedida ? ` ${esc(par.unidadMedida)}` : ''}`;
+                    return `<tr><td>${p.idProduccion}</td><td>${esc(empTxt)}</td><td>${esc(parTxt)}</td><td>${esc(p.fecha)}</td><td>${cantTxt}</td></tr>`;
+                }).join('')}</tbody>
             </table></div>
         </div>`;
 
     if (!esResidente) return;
+    const pdParEl = document.getElementById('pdPar');
+    const pdCantLbl = document.getElementById('pdCant')?.closest('.form-group')?.querySelector('label');
+    const actualizarUnidadProd = () => {
+        const par = partMap.get(Number(pdParEl.value));
+        if (pdCantLbl) {
+            pdCantLbl.textContent = par?.unidadMedida ? `Cantidad Producida (${par.unidadMedida}) *` : 'Cantidad Producida *';
+        }
+    };
+    pdParEl.onchange = actualizarUnidadProd;
+    actualizarUnidadProd();
+
     document.getElementById('formProd').onsubmit = async (e) => {
         e.preventDefault();
         try {
@@ -199,5 +233,7 @@ async function renderProduccion() {
         } catch (err) { mostrarAlerta(err.message, 'error'); }
     };
 }
+
+
 return {PERSONAL:renderPersonal,ASISTENCIA:renderAsistencia,PRODUCCION:renderProduccion};
 }

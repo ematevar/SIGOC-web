@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>{
  const paginas=new Map();const estado={};
- const fecha=(dias=0)=>{const d=new Date();d.setUTCDate(d.getUTCDate()+dias);return d.toISOString().slice(0,10);};
+ const fecha=(dias=0)=>{const hoy=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const d=new Date(hoy+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+dias);return d.toISOString().slice(0,10);};
  async function pagina(rol){if(!paginas.has(rol)){const context=await browser.newContext({acceptDownloads:true});const page=await nuevaPagina(context);await login(page,rol.toLowerCase());paginas.set(rol,{page,context});}return paginas.get(rol).page;}
  async function api(page,url,method='GET',body){return page.evaluate(async({url,method,body})=>{
   const r=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':document.body.dataset.csrf},...(body?{body:JSON.stringify(body)}:{})});

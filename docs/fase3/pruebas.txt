@@ -29,8 +29,8 @@ El verificador ejecuta todos los contratos JavaScript y exige todos los IT MySQL
 sin fallos, errores ni omisiones. Conserva el control de nueve JVM de caida/reinicio,
 compatibilidad de esquema expandido, benchmark y cierre de pools de FASE-2.
 Comprueba selectores no vacios, diez propietarios, inventario SQL finito y modo
-LEGACY por defecto. La suite incluye 183 pruebas unitarias, 92 de integracion y
-26 JavaScript; los 24 escenarios de navegador estan dentro de un IT y no se suman
+LEGACY por defecto. La suite incluye 186 pruebas unitarias, 94 de integracion y
+29 JavaScript (309 en total); los 25 escenarios de navegador estan dentro de un IT y no se suman
 otra vez al total. Los 23 tests de arquitectura ya estan incluidos en los unitarios.
 
 NavegadorFase3MySqlIT levanta Spring y MySQL reales, usuarios sinteticos autenticados
@@ -45,6 +45,24 @@ El corte final usa /js/bootstrap.js?v=fase3 y todos sus imports de la misma vers
 Plantilla y conjunto completo de assets deben distribuirse juntos. Para revertir,
 restaurar un conjunto coherente de HTML y JS; no mezclar versiones ni revertir asientos.
 La presentacion mantiene los 18 modulos y los permisos efectivos siguen en el servidor.
+
+La integracion de UI conserva el logo, la agrupacion visual del menu, el panel por rol,
+los indicadores de saldo/unidades y los nuevos formatos PDF en sus capacidades modulares.
+El orden visual de grupos cambia; los IDs, etiquetas y permisos del catalogo permanecen.
+Una revision de navegacion invalida respuestas antiguas antes de pintar una vista.
+La fecha predeterminada utiliza America/Lima, igual que Clock en el backend.
+
+AdministracionUsuariosMySqlIT contrasta bajas y cambios de rol concurrentes: ambas
+operaciones comparten un lock de BD sobre el catalogo de roles antes de contar ADMIN.
+Los accesores mecanicos se generan selectivamente con Lombok sin cambiar las firmas
+publicas, ni generar equals/toString de entidades, ni excluir clases de Sonar.
+El CSV neutraliza prefijos de formula en celdas textuales; conserva numeros negativos
+numericos y el escape CSV anterior. Es un cambio intencional del contrato de seguridad.
+
+CI usa Ubuntu 24.04 y shell Bash con pipefail. Conserva el fallo original de Maven
+y publica logs, JSON, reportes Surefire/Failsafe y capturas aun cuando falle una prueba.
+Cada escenario de navegador registra inicio/resultado y tiene esperas acotadas;
+se espera al trabajo de la aplicacion en vez de usar networkidle como disponibilidad.
 
 La configuracion productiva permanece LEGACY. DURABLE se activa solo en las propiedades
 del IT aislado; el ensayo no constituye una activacion de produccion. Sigue vigente

@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIGOC Web — Gestión de Obras</title>
+    <link rel="icon" type="image/png" th:href="@{/images/logo_sigoc.png}" href="/images/logo_sigoc.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" th:href="@{/css/sigoc.css}" href="/css/sigoc.css">
 </head>
 <body th:data-username="${username}"
@@ -16,25 +20,33 @@
 <div class="app-shell">
     <aside class="sidebar">
         <div class="sidebar-header">
-            <h2>SIGOC Web</h2>
-            <small>Control de Obras Civiles</small>
+            <span class="brand-mark">
+                <img th:src="@{/images/logo_sigoc.png}" src="/images/logo_sigoc.png" alt="Logo SIGOC">
+            </span>
+            <div>
+                <span class="brand-name">SIGOC Web</span>
+                <span class="brand-tag">Control de Obras Civiles</span>
+            </div>
         </div>
-        <nav id="sidebarNav" class="sidebar-nav"></nav>
+        <nav id="sidebarNav" class="sidebar-nav" aria-label="Módulos"></nav>
+        <div class="sidebar-user">
+            <strong class="user-name" th:text="${nombreCompleto}">Usuario</strong>
+            <span class="role-pill" th:text="${rolEtiqueta}">Rol</span>
+            <div class="user-actions">
+                <button type="button" id="btnAbrirClave" class="btn btn-secondary btn-sm">Cambiar clave</button>
+                <button type="button" id="btnLogout" class="btn btn-danger btn-sm">Cerrar sesión</button>
+            </div>
+        </div>
     </aside>
 
     <div class="main-area">
         <header class="topbar">
+            <div id="viewBreadcrumb" class="breadcrumb">Inicio</div>
             <div id="viewTitle" class="topbar-title">Panel de Control</div>
-            <div class="topbar-user">
-                <strong th:text="${nombreCompleto}">Usuario</strong>
-                <span class="role-pill" th:text="${rolEtiqueta}">Rol</span>
-                <button type="button" id="btnAbrirClave" class="btn btn-secondary btn-sm">Cambiar clave</button>
-                <button type="button" id="btnLogout" class="btn btn-danger btn-sm">Cerrar sesión</button>
-            </div>
         </header>
 
         <main class="content">
-            <div id="globalAlert" class="alert hidden"></div>
+            <div id="globalAlert" class="alert hidden" role="status"></div>
             <div id="stockAlertBanner" class="alert alert-warning hidden"></div>
             <section id="moduleContainer"></section>
         </main>
@@ -42,9 +54,9 @@
 </div>
 
 <div id="modalClave" class="modal-backdrop hidden">
-    <div class="modal-card">
-        <h3 id="modalClaveTitulo" style="margin-top:0;color:var(--navy);">Cambiar Contraseña</h3>
-        <p id="modalClaveDesc" style="font-size:13px;color:var(--muted);margin-top:0;">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalClaveTitulo">
+        <h3 id="modalClaveTitulo" class="modal-title">Cambiar Contraseña</h3>
+        <p id="modalClaveDesc" class="modal-desc">
             Usa mínimo 6 caracteres combinando letras y números.
         </p>
         <div id="claveError" class="alert alert-error hidden"></div>
@@ -55,9 +67,9 @@
             </div>
             <div class="form-group">
                 <label for="claveNueva">Nueva contraseña</label>
-                <input id="claveNueva" type="password" required minlength="6">
+                <input id="claveNueva" type="password" required minlength="8">
             </div>
-            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+            <div class="modal-actions">
                 <button type="button" id="btnCancelarClave" class="btn btn-secondary">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Guardar contraseña</button>
             </div>

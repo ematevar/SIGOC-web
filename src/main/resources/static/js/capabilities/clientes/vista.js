@@ -1,10 +1,11 @@
-/** Vista de la capacidad con dependencias explicitas; una instancia por shell. */
-export function crearVistaClientes({api,sesion,moduleContainer,esc,mostrarAlerta}){
+/** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
+export function crearVistaClientes({api,sesion,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta}){
 async function renderClientes() {
     const clientes = await api('/api/clientes');
     const esAdmin = sesion.rol === 'GERENTE';
     let editId = null;
 
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         ${esAdmin ? `
         <div class="card">
@@ -30,7 +31,7 @@ async function renderClientes() {
                     <button type="button" id="btnClLimpiar" class="btn btn-secondary">Limpiar</button>
                 </div>
             </form>
-        </div>` : '<div class="alert alert-info">Vista de consulta (solo el Administrador crea, edita o elimina clientes).</div>'}
+        </div>` : '<div class="alert alert-info">Vista de consulta (solo el Gerente crea, edita o elimina clientes).</div>'}
         <div class="card">
             <h3>Clientes Activos</h3>
             <div class="table-wrap"><table>

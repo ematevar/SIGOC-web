@@ -5,13 +5,21 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class Ingreso {
+    @lombok.Getter @lombok.Setter
     private Integer idIngreso;
+    @lombok.Getter @lombok.Setter
     private Integer idObra;
+    @lombok.Getter @lombok.Setter
     private Integer idPago;
+    @lombok.Getter @lombok.Setter
     private LocalDate fecha;
+    @lombok.Getter @lombok.Setter
     private String concepto;
+    @lombok.Getter @lombok.Setter
     private BigDecimal monto;
+    @lombok.Getter @lombok.Setter
     private boolean activo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public Ingreso() {
@@ -34,20 +42,4 @@ public class Ingreso {
         this.fechaBorrado = fechaBorrado;
     }
 
-    public Integer getIdIngreso() { return idIngreso; }
-    public void setIdIngreso(Integer idIngreso) { this.idIngreso = idIngreso; }
-    public Integer getIdObra() { return idObra; }
-    public void setIdObra(Integer idObra) { this.idObra = idObra; }
-    public Integer getIdPago() { return idPago; }
-    public void setIdPago(Integer idPago) { this.idPago = idPago; }
-    public LocalDate getFecha() { return fecha; }
-    public void setFecha(LocalDate fecha) { this.fecha = fecha; }
-    public String getConcepto() { return concepto; }
-    public void setConcepto(String concepto) { this.concepto = concepto; }
-    public BigDecimal getMonto() { return monto; }
-    public void setMonto(BigDecimal monto) { this.monto = monto; }
-    public boolean isActivo() { return activo; }
-    public void setActivo(boolean activo) { this.activo = activo; }
-    public LocalDateTime getFechaBorrado() { return fechaBorrado; }
-    public void setFechaBorrado(LocalDateTime fechaBorrado) { this.fechaBorrado = fechaBorrado; }
 }

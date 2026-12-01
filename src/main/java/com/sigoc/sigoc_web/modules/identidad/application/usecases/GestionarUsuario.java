@@ -84,6 +84,7 @@ public class GestionarUsuario implements GestionarUsuarioUseCase {
     @Override
     public void actualizar(UsuarioSesion actor, Integer idUsuario, String nombre, Integer idRol) {
         PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.GESTIONAR_USUARIOS);
+        usuarioPort.bloquearAdministracion();
         if (idUsuario == null || idUsuario <= 0 || nombre == null || nombre.isBlank() || idRol == null || idRol <= 0) {
             throw new ReglaNegocioException("Nombre o rol inválido.");
         }
@@ -105,6 +106,7 @@ public class GestionarUsuario implements GestionarUsuarioUseCase {
     @Override
     public void cambiarEstado(UsuarioSesion actor, Integer idUsuario, boolean activo) {
         PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.GESTIONAR_USUARIOS);
+        usuarioPort.bloquearAdministracion();
         if (idUsuario == null || idUsuario <= 0) {
             throw new ReglaNegocioException("Usuario inválido.");
         }

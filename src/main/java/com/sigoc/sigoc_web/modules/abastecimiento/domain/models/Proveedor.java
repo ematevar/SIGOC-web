@@ -1,11 +1,17 @@
 package com.sigoc.sigoc_web.modules.abastecimiento.domain.models;
 
 public class Proveedor {
+    @lombok.Getter @lombok.Setter
     private Integer idProveedor;
+    @lombok.Getter @lombok.Setter
     private String razonSocial;
+    @lombok.Getter @lombok.Setter
     private String ruc;
+    @lombok.Getter @lombok.Setter
     private String telefono;
+    @lombok.Getter @lombok.Setter
     private String direccion;
+    @lombok.Getter @lombok.Setter
     private boolean activo;
 
     public Proveedor() {
@@ -20,51 +26,4 @@ public class Proveedor {
         this.activo = activo;
     }
 
-    public Integer getIdProveedor() {
-        return idProveedor;
-    }
-
-    public void setIdProveedor(Integer idProveedor) {
-        this.idProveedor = idProveedor;
-    }
-
-    public String getRazonSocial() {
-        return razonSocial;
-    }
-
-    public void setRazonSocial(String razonSocial) {
-        this.razonSocial = razonSocial;
-    }
-
-    public String getRuc() {
-        return ruc;
-    }
-
-    public void setRuc(String ruc) {
-        this.ruc = ruc;
-    }
-
-    public String getTelefono() {
-        return telefono;
-    }
-
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
-    }
-
-    public String getDireccion() {
-        return direccion;
-    }
-
-    public void setDireccion(String direccion) {
-        this.direccion = direccion;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
 }
