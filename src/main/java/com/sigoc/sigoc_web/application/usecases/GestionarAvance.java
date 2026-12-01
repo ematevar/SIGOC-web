@@ -28,7 +28,6 @@ import java.util.Optional;
 public class GestionarAvance implements GestionarAvanceUseCase {
 
     private static final BigDecimal CIEN_DEC = new BigDecimal("100.00");
-    private static final BigDecimal CIEN = new BigDecimal("100");
 
     private final AvancePartidaPort avancePort;
     private final PartidaPort partidaPort;
