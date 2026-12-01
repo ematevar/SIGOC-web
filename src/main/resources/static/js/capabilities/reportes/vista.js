@@ -1,4 +1,4 @@
-import {crearGraficos} from './graficos.js';
+import {crearGraficos} from './graficos.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas; una instancia por shell. */
 export function crearVistaReportes({api,moduleContainer,esc,mostrarAlerta}){
 const {renderReporteSvg}=crearGraficos({esc});
