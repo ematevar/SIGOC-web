@@ -5,7 +5,7 @@ import com.sigoc.sigoc_web.domain.models.Material;
 import java.util.List;
 import java.util.Optional;
 
-public interface MaterialPort {
+public interface MaterialPort extends CatalogoMaterialPort, StockMaterialPort {
     List<Material> findAllActivos();
 
     List<Material> findAlertasStockMinimo();

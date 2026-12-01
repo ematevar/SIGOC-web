@@ -139,7 +139,7 @@ public class CasosUsoConfig {
     // ---------- Logística: Materiales, Compras, Consumos y Proveedores (CU-06..CU-09) ----------
 
     @Bean
-    public GestionarMaterialUseCase gestionarMaterialUseCase(MaterialPort materialPort,
+    public GestionarMaterialUseCase gestionarMaterialUseCase(CatalogoMaterialPort materialPort,
                                                              PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarMaterialUseCase.class,
                 new GestionarMaterial(materialPort), txManager);
@@ -147,7 +147,7 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarCompraUseCase gestionarCompraUseCase(CompraPort compraPort, ProveedorPort proveedorPort,
-                                                         ObraPort obraPort, MaterialPort materialPort,
+                                                         ObraPort obraPort, StockMaterialPort materialPort,
                                                          RegistroFinancieroPorOrigen registroFinanciero, Clock clock,
                                                          PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarCompraUseCase.class,
@@ -155,7 +155,7 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public GestionarConsumoUseCase gestionarConsumoUseCase(ConsumoPort consumoPort, MaterialPort materialPort,
+    public GestionarConsumoUseCase gestionarConsumoUseCase(ConsumoPort consumoPort, StockMaterialPort materialPort,
                                                            PartidaPort partidaPort, ObraPort obraPort, Clock clock,
                                                            PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarConsumoUseCase.class,

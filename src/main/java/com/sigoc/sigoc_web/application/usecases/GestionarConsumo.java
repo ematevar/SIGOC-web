@@ -8,7 +8,7 @@ import com.sigoc.sigoc_web.domain.models.Partida;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarConsumoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.ConsumoPort;
-import com.sigoc.sigoc_web.domain.ports.out.MaterialPort;
+import com.sigoc.sigoc_web.domain.ports.out.StockMaterialPort;
 import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
@@ -25,12 +25,12 @@ import java.util.List;
 public class GestionarConsumo implements GestionarConsumoUseCase {
 
     private final ConsumoPort consumoPort;
-    private final MaterialPort materialPort;
+    private final StockMaterialPort materialPort;
     private final PartidaPort partidaPort;
     private final ObraPort obraPort;
     private final Clock clock;
 
-    public GestionarConsumo(ConsumoPort consumoPort, MaterialPort materialPort,
+    public GestionarConsumo(ConsumoPort consumoPort, StockMaterialPort materialPort,
                             PartidaPort partidaPort, ObraPort obraPort, Clock clock) {
         this.consumoPort = consumoPort;
         this.materialPort = materialPort;
