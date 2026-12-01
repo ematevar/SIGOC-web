@@ -20,4 +20,15 @@ class CoberturaModularTest {
    assertEquals(Set.of("models/UsuarioSesion.java","models/RolSistema.java"),files.filter(p->p.toString().endsWith(".java")).map(p->Path.of("src/main/java/com/sigoc/sigoc_web/domain").relativize(p).toString().replace('\\','/')).collect(java.util.stream.Collectors.toSet()));
   }
  }
+
+ @Test void ningunaClaseProductivaQuedaFueraDePropietarioOComposicion() throws Exception {
+  Path root=Path.of("src/main/java/com/sigoc/sigoc_web");
+  try(var archivos=Files.walk(root)){
+   for(Path p:archivos.filter(p->p.toString().endsWith(".java")).toList()){
+    String nombre=root.relativize(p).toString().replace('\\','/');
+    boolean conocido=nombre.equals("SigocWebApplication.java") || nombre.equals("domain/models/UsuarioSesion.java") || nombre.equals("domain/models/RolSistema.java") || nombre.startsWith("bootstrap/") || nombre.startsWith("shared/kernel/") || nombre.startsWith("integration/read/") || ReglasModulares.PROPIETARIOS.stream().anyMatch(owner->nombre.startsWith(owner.replace('.','/')+"/"));
+    assertTrue(conocido,nombre);
+   }
+  }
+ }
 }

@@ -2,9 +2,9 @@ package com.sigoc.sigoc_web.modules.personal.infrastructure.controllers;
 
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarAsistenciaUseCase;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.PersonalDtos.AsistenciaResponse;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.PersonalDtos.RegistrarAsistenciaLoteRequest;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.PersonalDtos.RegistrarAsistenciaRequest;
+import com.sigoc.sigoc_web.modules.personal.infrastructure.controllers.dto.PersonalDtos.AsistenciaResponse;
+import com.sigoc.sigoc_web.modules.personal.infrastructure.controllers.dto.PersonalDtos.RegistrarAsistenciaLoteRequest;
+import com.sigoc.sigoc_web.modules.personal.infrastructure.controllers.dto.PersonalDtos.RegistrarAsistenciaRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;

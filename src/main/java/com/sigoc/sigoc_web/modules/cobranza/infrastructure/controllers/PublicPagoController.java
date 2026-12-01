@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.controllers;
+package com.sigoc.sigoc_web.modules.cobranza.infrastructure.controllers;
 
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarCobranzaUseCase;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarCobranzaUseCase.DetalleEnlacePublico;

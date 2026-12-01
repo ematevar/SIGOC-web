@@ -26,7 +26,7 @@ public final class ReglasModulares {
                         boolean firmaInterna=api(root,desde,origen) && hacia!=null && !api(root,hacia,destino);
                         boolean legacy=destino.getName().startsWith(root+".domain.") &&
                             !List.of(root+".domain.models.UsuarioSesion",root+".domain.models.RolSistema").contains(destino.getName());
-                        if(privado || firmaInterna || legacy)events.add(SimpleConditionEvent.violated(origen,dependencia.getDescription()));
+                        if(privado || firmaInterna || legacy || destino.getName().startsWith(root+".bootstrap.") || destino.getName().startsWith(root+".integration."))events.add(SimpleConditionEvent.violated(origen,dependencia.getDescription()));
                     }
                 }
             });

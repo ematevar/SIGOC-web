@@ -2,8 +2,8 @@ package com.sigoc.sigoc_web.modules.personal.infrastructure.controllers;
 
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarProduccionUseCase;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.PersonalDtos.ProduccionResponse;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.PersonalDtos.RegistrarProduccionRequest;
+import com.sigoc.sigoc_web.modules.personal.infrastructure.controllers.dto.PersonalDtos.ProduccionResponse;
+import com.sigoc.sigoc_web.modules.personal.infrastructure.controllers.dto.PersonalDtos.RegistrarProduccionRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;

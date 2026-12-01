@@ -76,4 +76,21 @@ public class ArquitecturaHexagonalFitnessTest {
             }
         }
     }
+
+    @ArchTest static void integracionConsumeSoloApi(com.tngtech.archunit.core.domain.JavaClasses tipos){
+        for(var tipo:tipos){if(!tipo.getPackageName().startsWith("com.sigoc.sigoc_web.integration."))continue;
+            for(var d:tipo.getDirectDependenciesFromSelf()){
+                var destino=d.getTargetClass();String owner=com.sigoc.sigoc_web.architecture.ReglasModulares.propietario("com.sigoc.sigoc_web",destino);
+                if(owner!=null && !com.sigoc.sigoc_web.architecture.ReglasModulares.api("com.sigoc.sigoc_web",owner,destino))throw new AssertionError(d.getDescription());
+            }
+        }
+    }
+    @ArchTest static void reportesNoConsumeComandosDeNegocio(com.tngtech.archunit.core.domain.JavaClasses tipos){
+        for(var tipo:tipos){if(!tipo.getPackageName().startsWith("com.sigoc.sigoc_web.read.reportes."))continue;
+            for(var d:tipo.getDirectDependenciesFromSelf()){
+                String nombre=d.getTargetClass().getName();
+                if(nombre.startsWith("com.sigoc.sigoc_web.modules.") && !nombre.equals("com.sigoc.sigoc_web.modules.personal.api.EstadosAsistencia"))throw new AssertionError(d.getDescription());
+            }
+        }
+    }
 }
