@@ -126,7 +126,7 @@ public class CasosUsoConfig {
     public ConsultaAvanceValorizableApi consultaAvanceValorizable(PartidaPort partidas,AvancePartidaPort avances){return new com.sigoc.sigoc_web.modules.obras.application.ConsultaAvanceValorizable(partidas,avances);}
 
     @Bean
-    public ConsultasObras consultasObras(BloqueoObraPort obras, PartidaPort partidas, AvancePartidaPort avances){return new ConsultasObras(obras,partidas,avances);}
+    public ConsultasObras consultasObras(BloqueoObraPort obras, PartidaPort partidas){return new ConsultasObras(obras,partidas);}
 
     @Bean
     public com.sigoc.sigoc_web.support.clientes.api.ClientesAdministracionApi clientesAdministracionApi(GestionarClienteUseCase administrar){
