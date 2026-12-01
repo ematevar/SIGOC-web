@@ -15,7 +15,7 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.Clock;
-import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.transaction.PlatformTransactionManager;

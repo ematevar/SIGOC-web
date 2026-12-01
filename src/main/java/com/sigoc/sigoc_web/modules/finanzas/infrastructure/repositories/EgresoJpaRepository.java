@@ -1,6 +1,6 @@
-package com.sigoc.sigoc_web.infrastructure.repositories;
+package com.sigoc.sigoc_web.modules.finanzas.infrastructure.repositories;
 
-import com.sigoc.sigoc_web.infrastructure.entities.EgresoEntity;
+import com.sigoc.sigoc_web.modules.finanzas.infrastructure.entities.EgresoEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

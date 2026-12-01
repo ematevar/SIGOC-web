@@ -1,4 +1,7 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.finanzas.application.usecases.RegistrarFinanzasPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.EgresoPort;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;

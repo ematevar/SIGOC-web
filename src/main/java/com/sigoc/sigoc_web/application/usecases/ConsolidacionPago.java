@@ -4,7 +4,7 @@ import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.Pago;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 

@@ -1,4 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.EgresoPort;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.domain.models.*;

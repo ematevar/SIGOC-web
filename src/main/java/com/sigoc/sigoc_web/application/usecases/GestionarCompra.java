@@ -8,7 +8,7 @@ import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.Proveedor;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarCompraUseCase;
-import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.CompraPort;
 import com.sigoc.sigoc_web.domain.ports.out.StockMaterialPort;
 import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;

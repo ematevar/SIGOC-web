@@ -1,5 +1,5 @@
-package com.sigoc.sigoc_web.infrastructure.config;
-import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
+package com.sigoc.sigoc_web.modules.finanzas.infrastructure.config;
+import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 /** No abre ni confirma TX: exige la transaccion de escritura del origen. */
 public final class RegistroFinancieroEnTransaccion implements RegistroFinancieroPorOrigen {
