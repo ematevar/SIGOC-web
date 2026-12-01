@@ -82,3 +82,6 @@ __pycache__/
 *.tar
 *.tgz
 /graphify-out/
+
+# Dependencias de las pruebas de navegador.
+scripts/node_modules/

@@ -23,6 +23,19 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Configurar Node para contratos y navegador
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: scripts/package-lock.json
+
+      - name: Instalar navegador de pruebas
+        run: |
+          npm ci --prefix scripts
+          cd scripts
+          npx playwright install --with-deps chromium
+
       - name: Compilar y ejecutar pruebas unitarias e integración (Surefire + Failsafe)
         run: |
           chmod +x ./mvnw
