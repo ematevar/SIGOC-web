@@ -84,6 +84,8 @@ final class Fakes {
         }
 
         @Override
+        public void bloquearAdministracion() { /* Doble secuencial; la exclusion real se prueba en MySQL. */ }
+
         public long contarAdminsActivos() {
             return usuarios.values().stream().filter(u -> u.isActivo() && u.getRol().contains("ADMIN")).count();
         }

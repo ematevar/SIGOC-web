@@ -13,6 +13,14 @@ import java.util.zip.*;
 import static org.junit.jupiter.api.Assertions.*;
 class MotorCsvTest {
     private final MotorCsv motor=new MotorCsv();
+    @Test void formulasTextualesNoSeConfundenConNumerosLegitimos(){
+        var reporte=new Reporte("T",List.of("=Cabecera","Dato"),List.of(
+                List.of("=1+1",new BigDecimal("-1.20")),List.of("  +SUM(A1:A2)","@SUM(A1)"),List.of("-texto","\t=1+1")));
+        var texto=new String(motor.exportar(reporte),StandardCharsets.UTF_8);
+        assertTrue(texto.contains("\"'=Cabecera\""));assertTrue(texto.contains("\"'=1+1\",\"-1.20\""));
+        assertTrue(texto.contains("\"'  +SUM(A1:A2)\""));assertTrue(texto.contains("\"'@SUM(A1)\""));
+        assertTrue(texto.contains("\"'-texto\",\"'\t=1+1\""));
+    }
     @Test void unicodeComillasSaltosYNulosConservanContenidoExacto(){
         var reporte=new Reporte("Titulo",List.of("Descripción","Valor"),
                 List.of(Arrays.asList("Ñandú, \"José\"\n第二行 😀",null),List.of("Más",new BigDecimal("1.20"))));

@@ -1,5 +1,5 @@
-/** Vista de la capacidad con dependencias explicitas; una instancia por shell. */
-export function crearVistasObras({api,sesion,moduleContainer,esc,hoyIso,mostrarAlerta}){
+/** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
+export function crearVistasObras({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
 async function renderObras() {
     const [obras, clientes] = await Promise.all([
         api('/api/obras'),
@@ -7,6 +7,7 @@ async function renderObras() {
     ]);
     const puedeEscribir = sesion.rol === 'GERENTE';
     let editId = null;
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         ${puedeEscribir ? `
         <div class="card">
@@ -36,7 +37,7 @@ async function renderObras() {
                     <button type="button" id="btnObLimpiar" class="btn btn-secondary">Limpiar</button>
                 </div>
             </form>
-        </div>` : '<div class="alert alert-info">Vista de consulta (solo el Administrador puede crear, editar o cerrar obras).</div>'}
+        </div>` : '<div class="alert alert-info">Vista de consulta (solo el Gerente puede crear, editar o cerrar obras).</div>'}
         <div class="card">
             <h3>Listado de Obras</h3>
             <div class="table-wrap"><table>
@@ -146,6 +147,7 @@ async function renderPartidas() {
     const esAdmin = sesion.rol === 'GERENTE' || sesion.rol === 'RESIDENTE';
     let idObraSel = obras[0] ? obras[0].idObra : 0;
 
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         <div class="card">
             <div class="form-grid">
@@ -158,9 +160,10 @@ async function renderPartidas() {
         ${esAdmin ? `
         <div class="card">
             <h3>Nueva Partida</h3>
+            <div id="parPesoInfo" class="alert alert-info" style="margin-bottom:12px;padding:8px 12px;"></div>
             <form id="formPartida" class="form-grid">
                 <div class="form-group"><label>Nombre *</label><input id="parNombre" required></div>
-                <div class="form-group"><label>Unidad *</label><input id="parUnidad" required placeholder="m3, m2, kg"></div>
+                <div class="form-group"><label>Unidad *</label><input id="parUnidad" list="parUnidadList" required placeholder="m3, m2, kg"><datalist id="parUnidadList"><option value="m2"><option value="m3"><option value="ml"><option value="kg"><option value="und"><option value="bls"><option value="glb"></datalist></div>
                 <div class="form-group"><label>Metrado Plan. *</label><input id="parMetrado" type="number" step="0.01" min="0.01" required></div>
                 <div class="form-group"><label>Peso Presup. (%) *</label><input id="parPeso" type="number" step="0.01" min="0.01" max="100" required></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Agregar Partida</button></div>
@@ -168,6 +171,7 @@ async function renderPartidas() {
         </div>` : ''}
         <div class="card">
             <h3>Partidas de la Obra</h3>
+            ${!esAdmin ? `<div id="parPesoInfo" class="alert alert-info" style="margin-bottom:12px;padding:8px 12px;"></div>` : ''}
             <div class="table-wrap"><table>
                 <thead><tr><th>ID</th><th>Nombre</th><th>Unidad</th><th>Metrado Plan.</th><th>Peso (%)</th><th>Acciones</th></tr></thead>
                 <tbody id="tbPartidas"></tbody>
@@ -192,8 +196,19 @@ async function renderPartidas() {
     let idPartidaMatSel = null;
 
     async function cargarListaPartidas() {
-        if (!idObraSel) { document.getElementById('tbPartidas').innerHTML = ''; return; }
+        const pesoInfo = document.getElementById('parPesoInfo');
+        if (!idObraSel) {
+            document.getElementById('tbPartidas').innerHTML = '';
+            if (pesoInfo) pesoInfo.textContent = 'Asignado: 0.00% · Disponible: 100.00% de 100%';
+            return;
+        }
         const partidas = await api(`/api/partidas?idObra=${idObraSel}`);
+        const asignado = partidas.reduce((s, p) => s + Number(p.pesoPresupuestal || 0), 0);
+        const disponible = Math.max(0, 100 - asignado);
+        if (pesoInfo) {
+            pesoInfo.textContent = `Asignado: ${asignado.toFixed(2)}% · Disponible: ${disponible.toFixed(2)}% de 100%`;
+            pesoInfo.className = `alert ${asignado > 100 ? 'alert-error' : (disponible === 0 ? 'alert-warning' : 'alert-info')}`;
+        }
         const tb = document.getElementById('tbPartidas');
         tb.innerHTML = partidas.map(p => `
             <tr>
@@ -251,6 +266,18 @@ async function renderPartidas() {
     };
 
     if (esAdmin) {
+        const pmMatEl = document.getElementById('pmMaterial');
+        const pmCantLbl = document.getElementById('pmCant')?.closest('.form-group')?.querySelector('label');
+        const actualizarUnidadMatPartida = () => {
+            const mat = materiales.find(m => m.idMaterial === Number(pmMatEl?.value));
+            if (pmCantLbl) {
+                pmCantLbl.textContent = mat?.unidadMedida ? `Cantidad Presupuestada (${mat.unidadMedida})` : 'Cantidad Presupuestada';
+            }
+        };
+        if (pmMatEl) {
+            pmMatEl.onchange = actualizarUnidadMatPartida;
+            actualizarUnidadMatPartida();
+        }
         document.getElementById('formPartida').onsubmit = async (e) => {
             e.preventDefault();
             try {
@@ -293,6 +320,7 @@ async function renderAvances() {
     const esResidente = sesion.rol === 'RESIDENTE';
     let idObra = obras[0] ? obras[0].idObra : 0;
 
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         <div class="card">
             <div class="form-grid">
@@ -316,6 +344,7 @@ async function renderAvances() {
                 <div class="form-group"><label>Observaciones</label><input id="avObs"></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Registrar Avance</button></div>
             </form>
+            <div id="avPartidaInfo" class="alert alert-info" style="margin-top:10px;padding:8px 12px;"></div>
         </div>` : '<div class="alert alert-info">Vista de solo lectura: solo el Residente de Obra registra avances físicos (RF-05).</div>'}
         <div class="card">
             <h3>Historial de Avances</h3>
@@ -336,8 +365,24 @@ async function renderAvances() {
         document.getElementById('avBar').style.width = `${Math.min(100, pct)}%`;
         document.getElementById('avPctTxt').textContent = `${pct.toFixed(2)}%`;
         const avPartida = document.getElementById('avPartida');
+        const actualizarInfoPartidaAvance = () => {
+            const infoEl = document.getElementById('avPartidaInfo');
+            if (!avPartida || !infoEl) return;
+            const idPartida = Number(avPartida.value);
+            const par = partidas.find(p => p.idPartida === idPartida);
+            if (!par) {
+                infoEl.textContent = 'No hay partidas registradas en esta obra.';
+                return;
+            }
+            const avPrevio = lista
+                .filter(a => a.idPartida === idPartida)
+                .reduce((mx, a) => Math.max(mx, Number(a.porcentajeAvance || 0)), 0);
+            infoEl.textContent = `Avance acumulado actual: ${avPrevio.toFixed(2)}% — el nuevo porcentaje debe ser mayor o igual · Metrado planificado: ${par.metradoPlanificado} ${par.unidadMedida || ''}`.trim();
+        };
         if (avPartida) {
             avPartida.innerHTML = partidas.map(p => `<option value="${p.idPartida}">${esc(p.nombre)} (Peso ${p.pesoPresupuestal}%)</option>`).join('');
+            avPartida.onchange = actualizarInfoPartidaAvance;
+            actualizarInfoPartidaAvance();
         }
         document.getElementById('tbAvances').innerHTML = lista.map(a => {
             const p = partidas.find(x => x.idPartida === a.idPartida);

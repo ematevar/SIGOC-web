@@ -5,20 +5,31 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class Obra {
+    @lombok.Getter @lombok.Setter
     private Integer idObra;
+    @lombok.Getter @lombok.Setter
     private Integer idCliente;
+    @lombok.Getter @lombok.Setter
     private String nombre;
     /** Nombre registrado al ultimo guardado de la obra (ADR-05).
      * No se sincroniza al renombrar Cliente ni es una instantanea legal al emitir.
      * La propiedad JSON y el contrato de persistencia siguen llamandose cliente.
      */
+    @lombok.Getter @lombok.Setter
     private String cliente;
+    @lombok.Getter @lombok.Setter
     private String ubicacion;
+    @lombok.Getter @lombok.Setter
     private BigDecimal presupuestoTotal;
+    @lombok.Getter @lombok.Setter
     private LocalDate fechaInicioPlan;
+    @lombok.Getter @lombok.Setter
     private LocalDate fechaFinPlan;
+    @lombok.Getter @lombok.Setter
     private String estado;
+    @lombok.Getter @lombok.Setter
     private boolean activo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public Obra() {
@@ -40,94 +51,6 @@ public class Obra {
         this.fechaFinPlan = fechaFinPlan;
         this.estado = estado;
         this.activo = activo;
-        this.fechaBorrado = fechaBorrado;
-    }
-
-    public Integer getIdObra() {
-        return idObra;
-    }
-
-    public void setIdObra(Integer idObra) {
-        this.idObra = idObra;
-    }
-
-    public Integer getIdCliente() {
-        return idCliente;
-    }
-
-    public void setIdCliente(Integer idCliente) {
-        this.idCliente = idCliente;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getCliente() {
-        return cliente;
-    }
-
-    public void setCliente(String cliente) {
-        this.cliente = cliente;
-    }
-
-    public String getUbicacion() {
-        return ubicacion;
-    }
-
-    public void setUbicacion(String ubicacion) {
-        this.ubicacion = ubicacion;
-    }
-
-    public BigDecimal getPresupuestoTotal() {
-        return presupuestoTotal;
-    }
-
-    public void setPresupuestoTotal(BigDecimal presupuestoTotal) {
-        this.presupuestoTotal = presupuestoTotal;
-    }
-
-    public LocalDate getFechaInicioPlan() {
-        return fechaInicioPlan;
-    }
-
-    public void setFechaInicioPlan(LocalDate fechaInicioPlan) {
-        this.fechaInicioPlan = fechaInicioPlan;
-    }
-
-    public LocalDate getFechaFinPlan() {
-        return fechaFinPlan;
-    }
-
-    public void setFechaFinPlan(LocalDate fechaFinPlan) {
-        this.fechaFinPlan = fechaFinPlan;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
-
-    public LocalDateTime getFechaBorrado() {
-        return fechaBorrado;
-    }
-
-    public void setFechaBorrado(LocalDateTime fechaBorrado) {
         this.fechaBorrado = fechaBorrado;
     }
 

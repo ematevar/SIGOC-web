@@ -116,6 +116,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> generico(Exception ex) {
+        if(ex instanceof org.springframework.web.ErrorResponse error){
+            int estado=error.getStatusCode().value();
+            String mensaje=switch(estado){
+                case 404 -> "El recurso solicitado no existe.";
+                case 405 -> "El metodo HTTP no esta permitido para este recurso.";
+                case 415 -> "El formato enviado no esta soportado.";
+                default -> "No se pudo atender la solicitud con los parametros indicados.";
+            };
+            return ResponseEntity.status(error.getStatusCode()).headers(error.getHeaders()).body(ErrorResponse.of(estado,mensaje));
+        }
         log.error("Error no controlado", ex);
         return respuesta(HttpStatus.INTERNAL_SERVER_ERROR,
                 "No se pudo completar la operación solicitada. Se registró el detalle técnico en el log del sistema.");

@@ -5,13 +5,21 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class CompraMaterial {
+    @lombok.Getter @lombok.Setter
     private Integer idCompra;
+    @lombok.Getter @lombok.Setter
     private Integer idProveedor;
+    @lombok.Getter @lombok.Setter
     private String tipoComprobante;
+    @lombok.Getter @lombok.Setter
     private LocalDate fechaCompra;
+    @lombok.Getter @lombok.Setter
     private String numeroComprobante;
+    @lombok.Getter @lombok.Setter
     private BigDecimal total;
+    @lombok.Getter @lombok.Setter
     private boolean activo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public CompraMaterial() {
@@ -28,67 +36,4 @@ public class CompraMaterial {
         this.fechaBorrado = fechaBorrado;
     }
 
-    public Integer getIdCompra() {
-        return idCompra;
-    }
-
-    public void setIdCompra(Integer idCompra) {
-        this.idCompra = idCompra;
-    }
-
-    public Integer getIdProveedor() {
-        return idProveedor;
-    }
-
-    public void setIdProveedor(Integer idProveedor) {
-        this.idProveedor = idProveedor;
-    }
-
-    public String getTipoComprobante() {
-        return tipoComprobante;
-    }
-
-    public void setTipoComprobante(String tipoComprobante) {
-        this.tipoComprobante = tipoComprobante;
-    }
-
-    public LocalDate getFechaCompra() {
-        return fechaCompra;
-    }
-
-    public void setFechaCompra(LocalDate fechaCompra) {
-        this.fechaCompra = fechaCompra;
-    }
-
-    public String getNumeroComprobante() {
-        return numeroComprobante;
-    }
-
-    public void setNumeroComprobante(String numeroComprobante) {
-        this.numeroComprobante = numeroComprobante;
-    }
-
-    public BigDecimal getTotal() {
-        return total;
-    }
-
-    public void setTotal(BigDecimal total) {
-        this.total = total;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
-
-    public LocalDateTime getFechaBorrado() {
-        return fechaBorrado;
-    }
-
-    public void setFechaBorrado(LocalDateTime fechaBorrado) {
-        this.fechaBorrado = fechaBorrado;
-    }
 }

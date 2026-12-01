@@ -1,5 +1,5 @@
-/** Vista de la capacidad con dependencias explicitas; una instancia por shell. */
-export function crearVistaPagos({api,sesion,moduleContainer,mostrarAlerta}){
+/** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
+export function crearVistaPagos({api,sesion,moduleContainer,esVistaActual=()=>true,mostrarAlerta}){
 async function renderPagos() {
     const [obras, valorizaciones, comprobantes, pagos, tipoCambio] = await Promise.all([
         api('/api/obras'), api('/api/valorizaciones'), api('/api/valorizaciones/comprobantes'),
@@ -9,6 +9,7 @@ async function renderPagos() {
     const compsEmitidos = comprobantes.filter(c => c.estado === 'EMITIDO');
     const esFinanzas = sesion.rol === 'CONTADOR';
 
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         <div class="card">
             <h3>Tipo de Cambio Referencial USD → PEN (PayPal Sandbox)</h3>

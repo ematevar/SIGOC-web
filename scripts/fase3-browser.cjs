@@ -5,12 +5,15 @@ const base=process.env.SIGOC_BROWSER_BASE_URL;
 assert.match(base||'',/^http:\/\/127\.0\.0\.1:\d+$/);
 const informe={passed:false,browser_closed:false,scenarios:[],page_errors:[],api_errors:[],assets:[]};
 let browser;
+function guardarInforme(){fs.mkdirSync('target',{recursive:true});fs.writeFileSync('target/fase3-browser.json',JSON.stringify(informe,null,2)+'\n');}
 async function escenario(nombre,fn){
- const inicio=Date.now();try{await fn();informe.scenarios.push({name:nombre,passed:true,ms:Date.now()-inicio});console.log('PASS '+nombre);}
+ const inicio=Date.now();informe.active_scenario=nombre;guardarInforme();console.log('START '+nombre);
+ let timer;try{await Promise.race([fn(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Timeout de escenario: '+nombre)),45000);})]);informe.scenarios.push({name:nombre,passed:true,ms:Date.now()-inicio});console.log('PASS '+nombre);}
  catch(e){informe.scenarios.push({name:nombre,passed:false,error:String(e)});throw e;}
+ finally{clearTimeout(timer);guardarInforme();}
 }
 async function nuevaPagina(context){
- const page=await context.newPage();
+ const page=await context.newPage();page.setDefaultTimeout(12000);page.setDefaultNavigationTimeout(15000);
  await page.addInitScript(()=>{
   window.__f3Pendientes=0;
   window.__f3Errores=[];
@@ -49,7 +52,7 @@ async function comprobarEntradaNativa(page){
 }
 async function listo(page){
  await page.waitForFunction(()=>window.__f3Pendientes===0);
- await page.waitForLoadState('networkidle');
+ // Esperar al trabajo de la aplicacion; networkidle depende de conexiones ajenas al renderer.
  assert.deepEqual(await page.evaluate(()=>window.__f3Errores),[]);
  await page.waitForFunction(()=>!document.getElementById('moduleContainer').textContent.includes('Cargando...'));
  assert.doesNotMatch(await page.locator('#moduleContainer').innerText(),/ReferenceError|not defined|Cannot read|is not a function/);
@@ -64,7 +67,14 @@ async function navegar(page,label){await page.locator('#sidebarNav button').filt
    await escenario('navegacion_'+rol+'_cache_fria_y_caliente',async()=>{
     const context=await browser.newContext({acceptDownloads:true});const page=await nuevaPagina(context);
     try{
-     await login(page,rol.toLowerCase());const esperados=baseline.filter(m=>m.roles.includes(rol)).map(m=>m.label);
+     await login(page,rol.toLowerCase());await listo(page);
+     if(rol==='GERENTE'){
+      await page.setViewportSize({width:1440,height:900});await page.screenshot({path:'target/ui-gerente-desktop.png',fullPage:true});
+      await page.setViewportSize({width:390,height:844});await page.screenshot({path:'target/ui-gerente-mobile.png',fullPage:true});
+      await page.setViewportSize({width:1280,height:720});
+     }
+     const grupos=[['INICIO'],['OBRAS','PARTIDAS','AVANCES','PRODUCCION'],['MATERIALES','PROVEEDORES','COMPRAS','CONSUMOS','PERSONAL','ASISTENCIA'],['FINANZAS','CLIENTES','VALORIZACIONES','PAGOS','REPORTES'],['AUDITORIA','USUARIOS']].flat();
+     const esperados=grupos.map(id=>baseline.find(m=>m.id===id)).filter(m=>m.roles.includes(rol)).map(m=>m.label);
      for(let vuelta=0;vuelta<2;vuelta++){
       if(vuelta){await page.reload();await page.waitForFunction(()=>document.getElementById('viewTitle').textContent==='Panel Principal');}
       await comprobarEntradaNativa(page);assert.deepEqual(await page.locator('#sidebarNav button').allTextContents(),esperados);
@@ -73,13 +83,28 @@ async function navegar(page,label){await page.locator('#sidebarNav button').filt
     }finally{await context.close();}
    });
   }
+  await escenario('navegacion_con_respuestas_fuera_de_orden',async()=>{
+   const context=await browser.newContext();const page=await nuevaPagina(context);let liberar;
+   try{
+    await login(page);await listo(page);
+    let avisar;const iniciada=new Promise(resolve=>{avisar=resolve;});
+    const retenida=new Promise(resolve=>{liberar=resolve;});
+    await page.route('**/api/obras',async route=>{avisar();await retenida;await route.continue();});
+    await page.getByRole('button',{name:'Obras',exact:true}).click();await iniciada;
+    await page.getByRole('button',{name:'Materiales y Stock',exact:true}).click();
+    await page.getByRole('heading',{name:'Catálogo e Inventario de Materiales'}).waitFor();
+    liberar();await listo(page);
+    assert.equal(await page.locator('#viewTitle').innerText(),'Materiales y Stock');
+    assert.equal(await page.getByRole('heading',{name:'Listado de Obras'}).count(),0);
+   }finally{if(liberar)liberar();await context.close();}
+  });
   await require('./fase3-flujos.cjs')({browser,base,escenario,nuevaPagina,login,navegar,listo});
   assert.deepEqual(informe.page_errors,[]);assert.deepEqual(informe.api_errors,[]);
   assert.ok(informe.assets.length>0);assert.ok(informe.assets.every(a=>a.status===200 && /javascript/.test(a.mime)),JSON.stringify(informe.assets));
-  informe.passed=true;
+  informe.passed=true;informe.active_scenario=null;
  }catch(e){console.error(e);informe.error=String(e);process.exitCode=1;}
  finally{
   if(browser){await browser.close();informe.browser_closed=true;}
-  fs.mkdirSync('target',{recursive:true});fs.writeFileSync('target/fase3-browser.json',JSON.stringify(informe,null,2)+'\n');
+  guardarInforme();
  }
 })();

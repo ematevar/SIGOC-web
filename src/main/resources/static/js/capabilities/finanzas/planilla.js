@@ -11,6 +11,7 @@ export function crearPlanilla({api,esc,hoyIso,mostrarAlerta}){
                         <button type="submit" class="btn btn-warning">Cerrar Planilla</button>
                     </div>
                 </form>
+                <div id="clSaldoInfo" class="alert alert-info" data-saldo-obra="clObra"></div>
                 <div id="planillaPreviewBox" class="hidden" style="margin-top:14px;"></div>
             </div>
             <div class="card">

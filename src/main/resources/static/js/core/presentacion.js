@@ -7,7 +7,7 @@ const globalAlert = document.getElementById('globalAlert');
 const stockAlertBanner = document.getElementById('stockAlertBanner');
 const modalClave = document.getElementById('modalClave');
 const btnCancelarClave = document.getElementById('btnCancelarClave');
-const hoyIso = () => new Date().toISOString().slice(0, 10);
+const hoyIso = () => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 
 function esc(v) {
     if (v === null || v === undefined) return '';

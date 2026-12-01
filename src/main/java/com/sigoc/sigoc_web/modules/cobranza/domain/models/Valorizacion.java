@@ -5,21 +5,32 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class Valorizacion {
+    @lombok.Getter @lombok.Setter
     private Integer idValorizacion;
+    @lombok.Getter @lombok.Setter
     private Integer idObra;
     private Integer numero = 1;
+    @lombok.Getter @lombok.Setter
     private String periodo;
+    @lombok.Getter @lombok.Setter
     private LocalDate periodoInicio;
+    @lombok.Getter @lombok.Setter
     private LocalDate periodoFin;
+    @lombok.Getter @lombok.Setter
     private LocalDate fechaEmision;
     private BigDecimal avanceAcumulado = BigDecimal.ZERO;
+    @lombok.Getter @lombok.Setter
     private BigDecimal porcentajeAvancePeriodo;
     private BigDecimal subtotal = BigDecimal.ZERO;
     private BigDecimal igv = BigDecimal.ZERO;
     private BigDecimal total = BigDecimal.ZERO;
+    @lombok.Getter @lombok.Setter
     private BigDecimal montoValorizado;
+    @lombok.Getter @lombok.Setter
     private String estado;
+    @lombok.Getter @lombok.Setter
     private boolean activo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public Valorizacion() {
@@ -64,36 +75,17 @@ public class Valorizacion {
         return activo && "PENDIENTE".equalsIgnoreCase(estado);
     }
 
-    public Integer getIdValorizacion() { return idValorizacion; }
-    public void setIdValorizacion(Integer idValorizacion) { this.idValorizacion = idValorizacion; }
-    public Integer getIdObra() { return idObra; }
-    public void setIdObra(Integer idObra) { this.idObra = idObra; }
     public Integer getNumero() { return numero; }
     public void setNumero(Integer numero) { this.numero = numero; }
-    public String getPeriodo() { return periodo; }
-    public void setPeriodo(String periodo) { this.periodo = periodo; }
-    public LocalDate getPeriodoInicio() { return periodoInicio; }
-    public void setPeriodoInicio(LocalDate periodoInicio) { this.periodoInicio = periodoInicio; }
-    public LocalDate getPeriodoFin() { return periodoFin; }
-    public void setPeriodoFin(LocalDate periodoFin) { this.periodoFin = periodoFin; }
-    public LocalDate getFechaEmision() { return fechaEmision; }
-    public void setFechaEmision(LocalDate fechaEmision) { this.fechaEmision = fechaEmision; }
+
     public BigDecimal getAvanceAcumulado() { return avanceAcumulado; }
     public void setAvanceAcumulado(BigDecimal avanceAcumulado) { this.avanceAcumulado = avanceAcumulado; }
-    public BigDecimal getPorcentajeAvancePeriodo() { return porcentajeAvancePeriodo; }
-    public void setPorcentajeAvancePeriodo(BigDecimal porcentajeAvancePeriodo) { this.porcentajeAvancePeriodo = porcentajeAvancePeriodo; }
+
     public BigDecimal getSubtotal() { return subtotal; }
     public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
     public BigDecimal getIgv() { return igv; }
     public void setIgv(BigDecimal igv) { this.igv = igv; }
     public BigDecimal getTotal() { return total; }
     public void setTotal(BigDecimal total) { this.total = total; }
-    public BigDecimal getMontoValorizado() { return montoValorizado; }
-    public void setMontoValorizado(BigDecimal montoValorizado) { this.montoValorizado = montoValorizado; }
-    public String getEstado() { return estado; }
-    public void setEstado(String estado) { this.estado = estado; }
-    public boolean isActivo() { return activo; }
-    public void setActivo(boolean activo) { this.activo = activo; }
-    public LocalDateTime getFechaBorrado() { return fechaBorrado; }
-    public void setFechaBorrado(LocalDateTime fechaBorrado) { this.fechaBorrado = fechaBorrado; }
+
 }

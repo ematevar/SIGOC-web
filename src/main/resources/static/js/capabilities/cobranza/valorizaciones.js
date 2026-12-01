@@ -1,5 +1,5 @@
-/** Vista de la capacidad con dependencias explicitas; una instancia por shell. */
-export function crearVistaValorizaciones({api,sesion,moduleContainer,esc,hoyIso,mostrarAlerta}){
+/** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
+export function crearVistaValorizaciones({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
 async function renderValorizaciones() {
     const [obras, valorizaciones, comprobantes] = await Promise.all([
         api('/api/obras'), api('/api/valorizaciones'), api('/api/valorizaciones/comprobantes')
@@ -9,6 +9,7 @@ async function renderValorizaciones() {
     const pendientes = valorizaciones.filter(v => v.estado === 'PENDIENTE');
     const inicioMes = hoyIso().slice(0, 7) + '-01';
 
+    if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         ${puedeValorizar ? `
         <div class="card">
@@ -25,6 +26,7 @@ async function renderValorizaciones() {
                     <button type="submit" class="btn btn-primary">Registrar Valorización</button>
                 </div>
             </form>
+            <div id="valObraResumen" class="alert alert-info"></div>
             <div id="valPreviewBox" class="hidden" style="margin-top:12px; padding:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;"></div>
         </div>` : ''}
         ${esAdmin ? `
@@ -107,6 +109,32 @@ async function renderValorizaciones() {
     }
 
     if (!puedeValorizar) return;
+
+    const valObraEl = document.getElementById('valObra');
+    const valObraResumenEl = document.getElementById('valObraResumen');
+    const actualizarResumenValObra = async () => {
+        if (!valObraEl || !valObraResumenEl) return;
+        const idObra = Number(valObraEl.value);
+        if (!idObra) {
+            valObraResumenEl.textContent = 'No hay obras operables disponibles.';
+            return;
+        }
+        const valsObra = valorizaciones.filter(v => v.idObra === idObra);
+        const totalVal = valsObra.reduce((s, v) => s + Number(v.montoValorizado || 0), 0);
+        let avanceActual = 0;
+        try {
+            const pond = await api(`/api/avances/obra/${idObra}`);
+            avanceActual = Number(pond.avanceAcumulado || 0);
+        } catch {
+            avanceActual = 0;
+        }
+        const detalleVals = valsObra.length > 0
+            ? `${valsObra.length} emitida(s) · Total: S/ ${totalVal.toFixed(2)}`
+            : '0 emitidas';
+        valObraResumenEl.textContent = `Avance físico actual: ${avanceActual.toFixed(2)}% · Valorizaciones en esta obra: ${detalleVals}`;
+    };
+    valObraEl.onchange = actualizarResumenValObra;
+    await actualizarResumenValObra();
 
     document.getElementById('btnValPreview').onclick = async () => {
         const box = document.getElementById('valPreviewBox');

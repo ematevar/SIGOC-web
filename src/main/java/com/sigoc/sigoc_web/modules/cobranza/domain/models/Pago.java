@@ -4,26 +4,45 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Pago {
+    @lombok.Getter @lombok.Setter
     private Integer idPago;
+    @lombok.Getter @lombok.Setter
     private Integer idObra;
+    @lombok.Getter @lombok.Setter
     private Integer idValorizacion;
+    @lombok.Getter @lombok.Setter
     private Integer idComprobante;
+    @lombok.Getter @lombok.Setter
     private Integer idIngresoGenerado;
+    @lombok.Getter @lombok.Setter
     private BigDecimal monto;
+    @lombok.Getter @lombok.Setter
     private String metodoPago;
+    @lombok.Getter @lombok.Setter
     private String codigoOperacion;
     private String pasarela = "PASARELA_SIMULADA";
+    @lombok.Getter @lombok.Setter
     private String idOrdenExterna;
+    @lombok.Getter @lombok.Setter
     private String idCapturaExterna;
+    @lombok.Getter @lombok.Setter
     private BigDecimal montoCobro;
     private String monedaCobro = "PEN";
+    @lombok.Getter @lombok.Setter
     private BigDecimal tipoCambio;
+    @lombok.Getter @lombok.Setter
     private String marcaTarjeta;
+    @lombok.Getter @lombok.Setter
     private String ultimos4;
+    @lombok.Getter @lombok.Setter
     private String motivo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaPago;
+    @lombok.Getter @lombok.Setter
     private String estado;
+    @lombok.Getter @lombok.Setter
     private boolean activo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public Pago() {
@@ -65,46 +84,10 @@ public class Pago {
         this.fechaBorrado = fechaBorrado;
     }
 
-    public Integer getIdPago() { return idPago; }
-    public void setIdPago(Integer idPago) { this.idPago = idPago; }
-    public Integer getIdObra() { return idObra; }
-    public void setIdObra(Integer idObra) { this.idObra = idObra; }
-    public Integer getIdValorizacion() { return idValorizacion; }
-    public void setIdValorizacion(Integer idValorizacion) { this.idValorizacion = idValorizacion; }
-    public Integer getIdComprobante() { return idComprobante; }
-    public void setIdComprobante(Integer idComprobante) { this.idComprobante = idComprobante; }
-    public Integer getIdIngresoGenerado() { return idIngresoGenerado; }
-    public void setIdIngresoGenerado(Integer idIngresoGenerado) { this.idIngresoGenerado = idIngresoGenerado; }
-    public BigDecimal getMonto() { return monto; }
-    public void setMonto(BigDecimal monto) { this.monto = monto; }
-    public String getMetodoPago() { return metodoPago; }
-    public void setMetodoPago(String metodoPago) { this.metodoPago = metodoPago; }
-    public String getCodigoOperacion() { return codigoOperacion; }
-    public void setCodigoOperacion(String codigoOperacion) { this.codigoOperacion = codigoOperacion; }
     public String getPasarela() { return pasarela; }
     public void setPasarela(String pasarela) { this.pasarela = pasarela; }
-    public String getIdOrdenExterna() { return idOrdenExterna; }
-    public void setIdOrdenExterna(String idOrdenExterna) { this.idOrdenExterna = idOrdenExterna; }
-    public String getIdCapturaExterna() { return idCapturaExterna; }
-    public void setIdCapturaExterna(String idCapturaExterna) { this.idCapturaExterna = idCapturaExterna; }
-    public BigDecimal getMontoCobro() { return montoCobro; }
-    public void setMontoCobro(BigDecimal montoCobro) { this.montoCobro = montoCobro; }
+
     public String getMonedaCobro() { return monedaCobro; }
     public void setMonedaCobro(String monedaCobro) { this.monedaCobro = monedaCobro; }
-    public BigDecimal getTipoCambio() { return tipoCambio; }
-    public void setTipoCambio(BigDecimal tipoCambio) { this.tipoCambio = tipoCambio; }
-    public String getMarcaTarjeta() { return marcaTarjeta; }
-    public void setMarcaTarjeta(String marcaTarjeta) { this.marcaTarjeta = marcaTarjeta; }
-    public String getUltimos4() { return ultimos4; }
-    public void setUltimos4(String ultimos4) { this.ultimos4 = ultimos4; }
-    public String getMotivo() { return motivo; }
-    public void setMotivo(String motivo) { this.motivo = motivo; }
-    public LocalDateTime getFechaPago() { return fechaPago; }
-    public void setFechaPago(LocalDateTime fechaPago) { this.fechaPago = fechaPago; }
-    public String getEstado() { return estado; }
-    public void setEstado(String estado) { this.estado = estado; }
-    public boolean isActivo() { return activo; }
-    public void setActivo(boolean activo) { this.activo = activo; }
-    public LocalDateTime getFechaBorrado() { return fechaBorrado; }
-    public void setFechaBorrado(LocalDateTime fechaBorrado) { this.fechaBorrado = fechaBorrado; }
+
 }

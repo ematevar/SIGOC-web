@@ -11,30 +11,88 @@ import {crearVistaAuditoria} from './capabilities/auditoria/vista.js?v=fase3';
 export async function iniciarAplicacion(core){
 const {sesion,api,sidebarNav,moduleContainer,viewTitle,stockAlertBanner,modalClave,btnCancelarClave,esc,mostrarAlerta,ocultarAlerta}=core;
 let moduloActual='INICIO';
+let revision=0;
 const contexto={api,sesion,moduleContainer,esc,hoyIso:core.hoyIso,mostrarAlerta,cargarAlertasStock};
-const vistas={...crearVistasObras(contexto),...crearVistaClientes(contexto),...crearVistasAbastecimiento(contexto),...crearVistasPersonal(contexto),...crearVistaFinanzas(contexto),...crearVistaReportes(contexto),...crearVistaValorizaciones(contexto),...crearVistaPagos(contexto),...crearVistaAuditoria(contexto)};
+const crearVistas=ctx=>({...crearVistasObras(ctx),...crearVistaClientes(ctx),...crearVistasAbastecimiento(ctx),...crearVistasPersonal(ctx),...crearVistaFinanzas(ctx),...crearVistaReportes(ctx),...crearVistaValorizaciones(ctx),...crearVistaPagos(ctx),...crearVistaAuditoria(ctx)});
+const vistas=Object.fromEntries(Object.keys(crearVistas(contexto)).map(id=>[id,()=>{
+ const actual=revision,esVistaActual=()=>actual===revision;
+ const comprobar=()=>{if(!esVistaActual())throw new Error('Vista reemplazada.');};
+ const apiVista=async(...args)=>{comprobar();const resultado=await api(...args);comprobar();return resultado;};
+ const ctx={...contexto,esVistaActual,api:apiVista,mostrarAlerta:(...args)=>{if(esVistaActual())mostrarAlerta(...args);},
+  cargarAlertasStock:()=>cargarAlertasStock(actual)};
+ return crearVistas(ctx)[id]();
+}]));
 const MODULOS=crearRegistro({INICIO:renderInicio,USUARIOS:renderUsuarios,...vistas});
 // SIGOC Web - Enrutador principal, Dashboard y Usuarios
 
-function renderSidebar() {
-    sidebarNav.innerHTML = '';
-    MODULOS.filter(m => m.roles.includes(sesion.rol)).forEach(m => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `nav-btn ${m.id === moduloActual ? 'active' : ''}`;
-        btn.textContent = m.label;
-        btn.addEventListener('click', () => seleccionarModulo(m.id));
-        sidebarNav.appendChild(btn);
-    });
+// Agrupación visual del menú por flujo operativo (los permisos siguen en MODULOS)
+const GRUPOS_NAV = [
+    { titulo: 'Inicio', ids: ['INICIO'] },
+    { titulo: 'Ingeniería y campo', ids: ['OBRAS', 'PARTIDAS', 'AVANCES', 'PRODUCCION'] },
+    { titulo: 'Almacén y personal', ids: ['MATERIALES', 'PROVEEDORES', 'COMPRAS', 'CONSUMOS', 'PERSONAL', 'ASISTENCIA'] },
+    { titulo: 'Finanzas y control', ids: ['FINANZAS', 'CLIENTES', 'VALORIZACIONES', 'PAGOS', 'REPORTES'] },
+    { titulo: 'Auditoría y seguridad', ids: ['AUDITORIA', 'USUARIOS'] }
+];
+
+const ACCESOS_PRINCIPALES = {
+    ADMIN: ['USUARIOS'],
+    GERENTE: ['OBRAS', 'REPORTES', 'AUDITORIA'],
+    RESIDENTE: ['AVANCES', 'PRODUCCION', 'CONSUMOS'],
+    ALMACENERO: ['MATERIALES', 'COMPRAS', 'CONSUMOS'],
+    CONTADOR: ['FINANZAS', 'VALORIZACIONES', 'PAGOS']
+};
+
+// Máximo de obras consultadas para el resumen de avance del panel
+const MAX_OBRAS_PANEL = 12;
+
+function crearElemento(etiqueta, clase, texto) {
+    const el = document.createElement(etiqueta);
+    if (clase) el.className = clase;
+    if (texto !== undefined) el.textContent = texto;
+    return el;
 }
 
-async function cargarAlertasStock() {
+function grupoDeModulo(id) {
+    const grupo = GRUPOS_NAV.find(g => g.ids.includes(id));
+    return grupo ? grupo.titulo : 'SIGOC Web';
+}
+
+function renderSidebar() {
+    const { scrollTop, scrollLeft } = sidebarNav;
+    sidebarNav.innerHTML = '';
+    const permitidos = MODULOS.filter(m => m.roles.includes(sesion.rol));
+    const agrupados = GRUPOS_NAV.flatMap(g => g.ids);
+    const grupos = [
+        ...GRUPOS_NAV,
+        { titulo: 'Otros', ids: permitidos.filter(m => !agrupados.includes(m.id)).map(m => m.id) }
+    ];
+
+    grupos.forEach(g => {
+        const modulos = g.ids.map(id => permitidos.find(m => m.id === id)).filter(Boolean);
+        if (modulos.length === 0) return;
+        modulos.forEach((m, i) => {
+            const btn = crearElemento('button', `nav-btn ${m.id === moduloActual ? 'active' : ''}`, m.label);
+            btn.type = 'button';
+            if (i === 0) btn.dataset.grupo = g.titulo; // el CSS dibuja el rótulo del grupo
+            if (m.id === moduloActual) btn.setAttribute('aria-current', 'page');
+            btn.addEventListener('click', () => seleccionarModulo(m.id));
+            sidebarNav.appendChild(btn);
+        });
+    });
+
+    sidebarNav.scrollTop = scrollTop;
+    sidebarNav.scrollLeft = scrollLeft;
+    sidebarNav.querySelector?.('.nav-btn.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+async function cargarAlertasStock(actual=revision) {
     if (!['GERENTE', 'ALMACENERO', 'RESIDENTE'].includes(sesion.rol) || sesion.requiereCambioClave) {
         stockAlertBanner.classList.add('hidden');
         return [];
     }
     try {
         const alertas = await api('/api/materiales/alertas');
+        if(actual!==revision)return [];
         if (alertas && alertas.length > 0) {
             const lista = alertas.map(a => `${a.nombre} (${a.stockActual} / min ${a.stockMinimo} ${a.unidadMedida})`).join(' · ');
             stockAlertBanner.replaceChildren();
@@ -54,11 +112,14 @@ async function cargarAlertasStock() {
 }
 
 async function seleccionarModulo(id) {
+    const actual=++revision;
     moduloActual = id;
     ocultarAlerta();
     renderSidebar();
     const def = MODULOS.find(m => m.id === id);
     viewTitle.textContent = def ? def.label : 'SIGOC Web';
+    document.getElementById('viewBreadcrumb').textContent = `${grupoDeModulo(id)} · ${sesion.rolEtiqueta}`;
+    window.scrollTo?.(0, 0);
     moduleContainer.innerHTML = '<div class="card">Cargando...</div>';
     if (sesion.requiereCambioClave) {
         moduleContainer.innerHTML = '<div class="card">Debes cambiar la contraseña inicial antes de continuar.</div>';
@@ -68,6 +129,7 @@ async function seleccionarModulo(id) {
         if(def && typeof def.render==='function')await def.render();
         else moduleContainer.innerHTML = '<div class="card">Módulo no disponible.</div>';
     } catch (e) {
+        if(actual!==revision)return;
         mostrarAlerta(e.message, 'error');
         moduleContainer.replaceChildren();
         const errCard = document.createElement('div');
@@ -77,94 +139,216 @@ async function seleccionarModulo(id) {
     }
 }
 
+function formatoSoles(valor) {
+    return `S/ ${Number(valor || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function crearKpi(etiqueta, valor, detalle, estado) {
+    const card = crearElemento('div', `kpi-card ${estado || ''}`.trim());
+    const val = crearElemento('div', 'kpi-value', String(valor));
+    if (String(valor).length > 11) val.classList.add('is-text');
+    card.append(crearElemento('div', 'kpi-label', etiqueta), val);
+    if (detalle) card.appendChild(crearElemento('div', 'kpi-hint', detalle));
+    return card;
+}
+
+function crearCard(titulo, ...contenido) {
+    const card = crearElemento('div', 'card');
+    card.append(crearElemento('h3', '', titulo), ...contenido);
+    return card;
+}
+
+async function cargarAvanceObras(obras) {
+    return Promise.all(obras.slice(0, MAX_OBRAS_PANEL).map(async obra => {
+        try {
+            const pond = await api(`/api/avances/obra/${obra.idObra}`);
+            return { obra, avance: Number(pond.avanceAcumulado || 0) };
+        } catch {
+            return { obra, avance: null };
+        }
+    }));
+}
+
+function crearResumenAvance(resumen, totalActivas) {
+    const contenedor = crearElemento('div');
+    if (resumen.length === 0) {
+        contenedor.appendChild(crearElemento('p', 'dash-empty', 'No hay obras activas registradas.'));
+    }
+    resumen.forEach(({ obra, avance }) => {
+        const fila = crearElemento('div', 'obra-row');
+        const cabecera = crearElemento('div', 'obra-head');
+        cabecera.append(
+            crearElemento('span', 'obra-name', obra.nombre),
+            crearElemento('span', 'obra-pct', avance === null ? 'Sin dato' : `${avance.toFixed(2)}%`)
+        );
+        const pista = crearElemento('div', 'progress-track');
+        const barra = crearElemento('div', 'progress-fill');
+        barra.style.width = `${Math.min(100, Math.max(0, avance || 0))}%`;
+        pista.appendChild(barra);
+        const detalle = [obra.estado, obra.fechaFinPlan ? `Fin planificado: ${obra.fechaFinPlan}` : '']
+            .filter(Boolean).join(' · ');
+        fila.append(cabecera, pista, crearElemento('div', 'obra-meta', detalle));
+        contenedor.appendChild(fila);
+    });
+    if (totalActivas > resumen.length) {
+        contenedor.appendChild(crearElemento('p', 'dash-note',
+            `Se muestran ${resumen.length} de ${totalActivas} obras activas.`));
+    }
+    return crearCard('Avance físico de obras activas', contenedor);
+}
+
+function crearListaStock(alertas) {
+    const contenedor = crearElemento('div');
+    if (alertas.length === 0) {
+        contenedor.appendChild(crearElemento('p', 'dash-empty', 'Sin materiales en alerta de stock.'));
+    }
+    alertas.forEach(a => {
+        const fila = crearElemento('div', 'stock-row');
+        fila.append(
+            crearElemento('span', '', a.nombre),
+            crearElemento('span', 'stock-qty', `${a.stockActual} / ${a.stockMinimo} ${a.unidadMedida || ''}`.trim())
+        );
+        contenedor.appendChild(fila);
+    });
+    return crearCard('Materiales críticos (actual / mínimo)', contenedor);
+}
+
+function crearUsuariosPorRol(usuarios) {
+    const conteo = new Map();
+    usuarios.forEach(u => conteo.set(u.rol, (conteo.get(u.rol) || 0) + 1));
+    const contenedor = crearElemento('div');
+    conteo.forEach((cantidad, rol) => {
+        const fila = crearElemento('div', 'stock-row');
+        fila.append(crearElemento('span', '', rol), crearElemento('span', 'obra-pct', String(cantidad)));
+        contenedor.appendChild(fila);
+    });
+    return crearCard('Usuarios por rol', contenedor);
+}
+
+function crearAccesos(titulo, modulos) {
+    const lista = crearElemento('div', 'shortcut-list');
+    modulos.forEach(m => {
+        const boton = crearElemento('button', 'shortcut');
+        boton.type = 'button';
+        const texto = crearElemento('span', '', m.label);
+        texto.appendChild(crearElemento('small', '', grupoDeModulo(m.id)));
+        boton.appendChild(texto);
+        boton.onclick = () => { seleccionarModulo(m.id).catch(console.error); };
+        lista.appendChild(boton);
+    });
+    return crearCard(titulo, lista);
+}
+
 async function renderInicio() {
-    const obras = await api('/api/obras').catch(() => []);
-    const alertas = await cargarAlertasStock();
+    const actual=revision;
     const permitidos = MODULOS.filter(m => m.id !== 'INICIO' && m.roles.includes(sesion.rol));
+    const puede = id => permitidos.some(m => m.id === id);
+    const veStock = ['GERENTE', 'ALMACENERO', 'RESIDENTE'].includes(sesion.rol);
+
+    const [obras, alertas, usuarios] = await Promise.all([
+        puede('OBRAS') ? api('/api/obras').catch(() => null) : null,
+        cargarAlertasStock(),
+        puede('USUARIOS') ? api('/api/usuarios').catch(() => null) : null
+    ]);
+    const activas = (obras || []).filter(o => o.operable);
+    const resumen = obras && puede('AVANCES') ? await cargarAvanceObras(activas) : null;
+
+    // El usuario pudo cambiar de módulo mientras llegaban los datos
+    if (actual!==revision) return;
+
+    const kpis = crearElemento('div', 'kpi-grid');
+    const paneles = [];
+
+    if (usuarios) {
+        const habilitados = usuarios.filter(u => u.activo).length;
+        const inactivos = usuarios.length - habilitados;
+        kpis.append(
+            crearKpi('Usuarios registrados', usuarios.length),
+            crearKpi('Usuarios activos', habilitados, '', 'is-ok'),
+            crearKpi('Usuarios inactivos', inactivos, '', inactivos ? 'is-warn' : 'is-ok')
+        );
+        paneles.push(crearUsuariosPorRol(usuarios));
+    }
+
+    if (obras) {
+        kpis.appendChild(crearKpi('Obras activas', activas.length, `${obras.length} registradas`));
+        if (['GERENTE', 'CONTADOR'].includes(sesion.rol)) {
+            const presupuesto = activas.reduce((s, o) => s + Number(o.presupuestoTotal || 0), 0);
+            kpis.appendChild(crearKpi('Presupuesto en ejecución', formatoSoles(presupuesto), 'Suma de obras activas'));
+        }
+    }
+
+    const conDato = (resumen || []).filter(r => r.avance !== null);
+    if (conDato.length > 0) {
+        const promedio = conDato.reduce((s, r) => s + r.avance, 0) / conDato.length;
+        kpis.appendChild(crearKpi('Avance físico promedio', `${promedio.toFixed(2)}%`,
+            `Promedio simple de ${conDato.length} obra(s)`));
+    }
+    if (resumen && (resumen.length === 0 || conDato.length > 0)) {
+        paneles.push(crearResumenAvance(resumen, activas.length));
+    }
+
+    if (veStock && !sesion.requiereCambioClave) {
+        kpis.appendChild(crearKpi('Alertas de stock', alertas.length, 'Materiales bajo el mínimo',
+            alertas.length ? 'is-warn' : 'is-ok'));
+        paneles.push(crearListaStock(alertas));
+    }
 
     moduleContainer.replaceChildren();
+    if (kpis.childElementCount > 0) moduleContainer.appendChild(kpis);
 
-    const gridKpis = document.createElement('div');
-    gridKpis.className = 'kpi-grid';
+    if (paneles.length > 0) {
+        const rejilla = crearElemento('div', `dash-grid ${paneles.length === 1 ? 'is-single' : ''}`.trim());
+        rejilla.append(...paneles);
+        moduleContainer.appendChild(rejilla);
+    }
 
-    const kpi1 = document.createElement('div');
-    kpi1.className = 'kpi-card';
-    const lbl1 = document.createElement('div');
-    lbl1.className = 'kpi-label';
-    lbl1.textContent = 'Obras activas';
-    const val1 = document.createElement('div');
-    val1.className = 'kpi-value';
-    val1.textContent = String(obras.length);
-    kpi1.append(lbl1, val1);
+    const principales = (ACCESOS_PRINCIPALES[sesion.rol] || [])
+        .map(id => permitidos.find(m => m.id === id)).filter(Boolean);
+    const otros = permitidos.filter(m => !principales.includes(m));
+    if (principales.length > 0) moduleContainer.appendChild(crearAccesos('Accesos directos', principales));
+    if (otros.length > 0) moduleContainer.appendChild(crearAccesos('Otros módulos', otros));
+}
 
-    const kpi2 = document.createElement('div');
-    kpi2.className = 'kpi-card';
-    const lbl2 = document.createElement('div');
-    lbl2.className = 'kpi-label';
-    lbl2.textContent = 'Perfil activo';
-    const val2 = document.createElement('div');
-    val2.className = 'kpi-value';
-    val2.style.fontSize = '20px';
-    val2.textContent = String(sesion.rolEtiqueta || '');
-    kpi2.append(lbl2, val2);
+// Marca columnas de cifras (derecha, tabular) y de códigos o fechas (monoespaciado)
+const RE_CIFRA = /^(?:(?:S\/|US\$|USD|PEN)\s*)?-?\d[\d.,]*(?:\s*%)?(?:\s*\(-?\d[\d.,]*\s*%?\))?(?:\s+[^\d\s]\S{0,11})?$/;
+const RE_CODIGO = /^(?:\d{4}-\d{2}(?:-\d{2}.*)?|\d{1,2}:\d{2}(?::\d{2})?|#\d+|[A-Z]{1,4}\d{0,3}-\d+)$/;
+const RE_COLUMNA_IDENTIFICADOR = /^(?:id\b|n°|ruc|dni|documento|tel[eé]fono|comprob\.|n[uú]mero|c[oó]d)/i;
 
-    const kpi3 = document.createElement('div');
-    kpi3.className = 'kpi-card';
-    const lbl3 = document.createElement('div');
-    lbl3.className = 'kpi-label';
-    lbl3.textContent = 'Alertas stock';
-    const val3 = document.createElement('div');
-    val3.className = 'kpi-value';
-    val3.textContent = String(alertas.length);
-    kpi3.append(lbl3, val3);
+function decorarTablas() {
+    moduleContainer.querySelectorAll('table').forEach(tabla => {
+        const encabezados = Array.from(tabla.querySelectorAll('thead th'));
+        const filas = Array.from(tabla.querySelectorAll('tbody tr'))
+            .filter(f => f.cells.length === encabezados.length);
 
-    gridKpis.append(kpi1, kpi2, kpi3);
+        encabezados.forEach((th, i) => {
+            const celdas = filas.map(f => f.cells[i]).filter(c => !c.querySelector('input, select, button'));
+            const textos = celdas.map(c => c.textContent.trim()).filter(t => t && t !== '-');
+            const sonCifras = textos.length > 0 && textos.every(t => RE_CIFRA.test(t));
+            const sonCodigos = textos.length > 0 && textos.every(t => RE_CIFRA.test(t) || RE_CODIGO.test(t));
+            const alinearDerecha = sonCifras && !RE_COLUMNA_IDENTIFICADOR.test(th.textContent.trim());
 
-    const cardAccesos = document.createElement('div');
-    cardAccesos.className = 'card';
-    const h3 = document.createElement('h3');
-    h3.textContent = 'Accesos directos';
-    cardAccesos.appendChild(h3);
-
-    const gridModulos = document.createElement('div');
-    gridModulos.className = 'kpi-grid';
-
-    permitidos.forEach(m => {
-        const item = document.createElement('div');
-        item.className = 'kpi-card';
-        item.style.cursor = 'pointer';
-        item.onclick = () => { seleccionarModulo(m.id).catch(console.error); };
-
-        const lbl = document.createElement('div');
-        lbl.className = 'kpi-label';
-        lbl.textContent = 'Módulo';
-
-        const tit = document.createElement('div');
-        tit.style.cssText = 'font-size:17px;font-weight:700;color:var(--navy);margin-top:6px;';
-        tit.textContent = m.label;
-
-        const link = document.createElement('div');
-        link.style.cssText = 'font-size:12px;color:var(--blue);margin-top:8px;';
-        link.textContent = 'Abrir módulo →';
-
-        item.append(lbl, tit, link);
-        gridModulos.appendChild(item);
+            th.classList.toggle('cell-num', alinearDerecha);
+            celdas.forEach(c => {
+                c.classList.toggle('cell-mono', sonCodigos);
+                c.classList.toggle('cell-num', alinearDerecha);
+            });
+        });
     });
-
-    cardAccesos.appendChild(gridModulos);
-    moduleContainer.append(gridKpis, cardAccesos);
 }
 
 
 async function renderUsuarios() {
+    const actual=revision;
     const [usuarios, roles] = await Promise.all([api('/api/usuarios'), api('/api/roles')]);
+    if(actual!==revision)return;
     moduleContainer.innerHTML = `
         <div class="card">
             <h3>Crear Usuario (RF-02)</h3>
             <form id="formUser" class="form-grid">
                 <div class="form-group"><label>Nombre Completo *</label><input id="usNombre" required></div>
                 <div class="form-group"><label>Usuario *</label><input id="usLogin" required></div>
-                <div class="form-group"><label>Contraseña Inicial *</label><input id="usClave" type="password" minlength="6" required></div>
+                <div class="form-group"><label>Contraseña Inicial *</label><input id="usClave" type="password" minlength="8" required></div>
                 <div class="form-group"><label>Rol *</label><select id="usRol">${roles.map(r => `<option value="${r.idRol}">${esc(r.nombreRol)}</option>`).join('')}</select></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Crear Usuario</button></div>
             </form>
@@ -191,7 +375,7 @@ async function renderUsuarios() {
                 body: { activo: b.dataset.act === 'true' }
             });
             mostrarAlerta('Estado actualizado.');
-            await renderUsuarios();
+            if(actual===revision)await renderUsuarios();
         } catch (err) { mostrarAlerta(err.message, 'error'); }
     });
 
@@ -208,7 +392,7 @@ async function renderUsuarios() {
                 }
             });
             mostrarAlerta('Usuario creado.');
-            await renderUsuarios();
+            if(actual===revision)await renderUsuarios();
         } catch (err) { mostrarAlerta(err.message, 'error'); }
     };
 }
@@ -254,6 +438,9 @@ document.getElementById('btnLogout').onclick = async () => {
     window.location.href = '/login';
 };
 
+if (typeof MutationObserver === 'function') {
+    new MutationObserver(decorarTablas).observe(moduleContainer, { childList: true, subtree: true });
+}
 renderSidebar();
 if (sesion.requiereCambioClave) {
     abrirModalClave(true);

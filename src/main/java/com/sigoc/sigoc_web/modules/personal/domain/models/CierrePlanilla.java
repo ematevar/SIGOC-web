@@ -5,14 +5,23 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class CierrePlanilla {
+    @lombok.Getter @lombok.Setter
     private Integer idCierre;
+    @lombok.Getter @lombok.Setter
     private Integer idObra;
+    @lombok.Getter @lombok.Setter
     private LocalDate fechaInicioPeriodo;
+    @lombok.Getter @lombok.Setter
     private LocalDate fechaFinPeriodo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaCierre;
+    @lombok.Getter @lombok.Setter
     private BigDecimal montoTotal;
+    @lombok.Getter @lombok.Setter
     private Integer idUsuario;
+    @lombok.Getter @lombok.Setter
     private boolean activo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public CierrePlanilla() {
@@ -30,75 +39,4 @@ public class CierrePlanilla {
         this.fechaBorrado = fechaBorrado;
     }
 
-    public Integer getIdCierre() {
-        return idCierre;
-    }
-
-    public void setIdCierre(Integer idCierre) {
-        this.idCierre = idCierre;
-    }
-
-    public Integer getIdObra() {
-        return idObra;
-    }
-
-    public void setIdObra(Integer idObra) {
-        this.idObra = idObra;
-    }
-
-    public LocalDate getFechaInicioPeriodo() {
-        return fechaInicioPeriodo;
-    }
-
-    public void setFechaInicioPeriodo(LocalDate fechaInicioPeriodo) {
-        this.fechaInicioPeriodo = fechaInicioPeriodo;
-    }
-
-    public LocalDate getFechaFinPeriodo() {
-        return fechaFinPeriodo;
-    }
-
-    public void setFechaFinPeriodo(LocalDate fechaFinPeriodo) {
-        this.fechaFinPeriodo = fechaFinPeriodo;
-    }
-
-    public LocalDateTime getFechaCierre() {
-        return fechaCierre;
-    }
-
-    public void setFechaCierre(LocalDateTime fechaCierre) {
-        this.fechaCierre = fechaCierre;
-    }
-
-    public BigDecimal getMontoTotal() {
-        return montoTotal;
-    }
-
-    public void setMontoTotal(BigDecimal montoTotal) {
-        this.montoTotal = montoTotal;
-    }
-
-    public Integer getIdUsuario() {
-        return idUsuario;
-    }
-
-    public void setIdUsuario(Integer idUsuario) {
-        this.idUsuario = idUsuario;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
-
-    public LocalDateTime getFechaBorrado() {
-        return fechaBorrado;
-    }
-
-    public void setFechaBorrado(LocalDateTime fechaBorrado) {
-        this.fechaBorrado = fechaBorrado;
-    }
 }

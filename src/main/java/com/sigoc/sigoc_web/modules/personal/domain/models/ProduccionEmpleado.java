@@ -5,12 +5,19 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class ProduccionEmpleado {
+    @lombok.Getter @lombok.Setter
     private Integer idProduccion;
+    @lombok.Getter @lombok.Setter
     private Integer idEmpleado;
+    @lombok.Getter @lombok.Setter
     private Integer idPartida;
+    @lombok.Getter @lombok.Setter
     private LocalDate fecha;
+    @lombok.Getter @lombok.Setter
     private BigDecimal cantidadProducida;
+    @lombok.Getter @lombok.Setter
     private boolean activo;
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public ProduccionEmpleado() {
@@ -25,59 +32,4 @@ public class ProduccionEmpleado {
         this.fechaBorrado = fechaBorrado;
     }
 
-    public Integer getIdProduccion() {
-        return idProduccion;
-    }
-
-    public void setIdProduccion(Integer idProduccion) {
-        this.idProduccion = idProduccion;
-    }
-
-    public Integer getIdEmpleado() {
-        return idEmpleado;
-    }
-
-    public void setIdEmpleado(Integer idEmpleado) {
-        this.idEmpleado = idEmpleado;
-    }
-
-    public Integer getIdPartida() {
-        return idPartida;
-    }
-
-    public void setIdPartida(Integer idPartida) {
-        this.idPartida = idPartida;
-    }
-
-    public LocalDate getFecha() {
-        return fecha;
-    }
-
-    public void setFecha(LocalDate fecha) {
-        this.fecha = fecha;
-    }
-
-    public BigDecimal getCantidadProducida() {
-        return cantidadProducida;
-    }
-
-    public void setCantidadProducida(BigDecimal cantidadProducida) {
-        this.cantidadProducida = cantidadProducida;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
-
-    public LocalDateTime getFechaBorrado() {
-        return fechaBorrado;
-    }
-
-    public void setFechaBorrado(LocalDateTime fechaBorrado) {
-        this.fechaBorrado = fechaBorrado;
-    }
 }

@@ -12,12 +12,15 @@ public class MaterialEntity extends EntidadAuditable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_material")
+    @lombok.Getter @lombok.Setter
     private Integer idMaterial;
 
     @Column(name = "nombre", nullable = false, length = 120)
+    @lombok.Getter @lombok.Setter
     private String nombre;
 
     @Column(name = "unidad_medida", nullable = false, length = 20)
+    @lombok.Getter @lombok.Setter
     private String unidadMedida;
 
     @Column(name = "stock_actual", nullable = false, precision = 10, scale = 2)
@@ -33,33 +36,10 @@ public class MaterialEntity extends EntidadAuditable {
     private boolean activo = true;
 
     @Column(name = "fecha_borrado")
+    @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
 
     public MaterialEntity() {
-    }
-
-    public Integer getIdMaterial() {
-        return idMaterial;
-    }
-
-    public void setIdMaterial(Integer idMaterial) {
-        this.idMaterial = idMaterial;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getUnidadMedida() {
-        return unidadMedida;
-    }
-
-    public void setUnidadMedida(String unidadMedida) {
-        this.unidadMedida = unidadMedida;
     }
 
     public BigDecimal getStockActual() {
@@ -94,11 +74,4 @@ public class MaterialEntity extends EntidadAuditable {
         this.activo = activo;
     }
 
-    public LocalDateTime getFechaBorrado() {
-        return fechaBorrado;
-    }
-
-    public void setFechaBorrado(LocalDateTime fechaBorrado) {
-        this.fechaBorrado = fechaBorrado;
-    }
 }
