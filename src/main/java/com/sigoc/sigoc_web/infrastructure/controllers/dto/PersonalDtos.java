@@ -1,8 +1,8 @@
 package com.sigoc.sigoc_web.infrastructure.controllers.dto;
 
-import com.sigoc.sigoc_web.domain.models.Asistencia;
-import com.sigoc.sigoc_web.domain.models.Empleado;
-import com.sigoc.sigoc_web.domain.models.ProduccionEmpleado;
+import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
+import com.sigoc.sigoc_web.modules.personal.domain.models.Empleado;
+import com.sigoc.sigoc_web.modules.personal.domain.models.ProduccionEmpleado;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;

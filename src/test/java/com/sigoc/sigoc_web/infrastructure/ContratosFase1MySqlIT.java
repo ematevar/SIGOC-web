@@ -1,4 +1,7 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarAsistenciaUseCase;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarPlanillaUseCase;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.AsistenciaPort;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CompraPort;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.StockMaterialPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.BloqueoObraPort;
@@ -175,8 +178,8 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
         for(String tabla:new String[]{"egreso","ingreso","compra_material","cierre_planilla","pago"})
             assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM "+tabla,Integer.class),tabla);
     }
-    @Autowired com.sigoc.sigoc_web.domain.ports.in.GestionarPlanillaUseCase planillas;
-    @Autowired com.sigoc.sigoc_web.domain.ports.in.GestionarAsistenciaUseCase asistencias;
+    @Autowired com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarPlanillaUseCase planillas;
+    @Autowired com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarAsistenciaUseCase asistencias;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean AsistenciaPort asistenciaPort;
     private static final com.sigoc.sigoc_web.domain.models.UsuarioSesion CONT=new com.sigoc.sigoc_web.domain.models.UsuarioSesion(4,"cont","Contador",com.sigoc.sigoc_web.domain.models.RolSistema.CONTADOR,false);
     @org.junit.jupiter.api.Test void cierresConcurrentesConservanUnCierreYDosEgresos() throws Exception {

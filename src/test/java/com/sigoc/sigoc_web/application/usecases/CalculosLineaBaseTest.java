@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
 import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarAvance;
 import com.sigoc.sigoc_web.modules.obras.domain.models.AvancePartida;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
