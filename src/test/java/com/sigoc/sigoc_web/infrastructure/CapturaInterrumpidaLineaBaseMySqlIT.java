@@ -1,9 +1,10 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort;
 import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;
 
 import com.sigoc.sigoc_web.SigocWebApplication;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoExternoUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoExternoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

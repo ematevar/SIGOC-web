@@ -1,9 +1,10 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ValidacionEvidenciaCaptura;
+import com.sigoc.sigoc_web.modules.cobranza.domain.exceptions.DiscrepanciaCapturaException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.models.TentativaCaptura;
-import com.sigoc.sigoc_web.domain.ports.in.RecuperarCapturaUseCase.*;
-import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort.Resultado;
-import com.sigoc.sigoc_web.domain.exceptions.*;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.TentativaCaptura;
+import com.sigoc.sigoc_web.modules.cobranza.api.RecuperarCapturaUseCase.*;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort.Resultado;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

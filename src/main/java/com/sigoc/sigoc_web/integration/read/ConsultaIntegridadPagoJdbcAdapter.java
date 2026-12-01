@@ -1,5 +1,5 @@
 package com.sigoc.sigoc_web.integration.read;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaIntegridadPagoPort;
+import com.sigoc.sigoc_web.modules.cobranza.api.spi.ConsultaIntegridadPagoPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;

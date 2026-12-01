@@ -1,6 +1,7 @@
 package com.sigoc.sigoc_web.domain.services;
-import com.sigoc.sigoc_web.domain.models.TipoCambio;
-import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.services.CotizacionCobro;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.TipoCambio;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TipoCambioPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

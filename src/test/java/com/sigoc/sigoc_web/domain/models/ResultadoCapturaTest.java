@@ -1,5 +1,5 @@
 package com.sigoc.sigoc_web.domain.models;
-import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort.*;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort.*;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;

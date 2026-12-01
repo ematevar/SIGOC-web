@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
-import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort.Resultado;
+import com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters.PayPalSandboxAdapter;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort.Resultado;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;

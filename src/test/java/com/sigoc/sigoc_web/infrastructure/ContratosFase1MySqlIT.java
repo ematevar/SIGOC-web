@@ -1,4 +1,9 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PagoPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TransaccionPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarAsistenciaUseCase;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarPlanillaUseCase;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.out.AsistenciaPort;
@@ -118,8 +123,8 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
         assertEquals(102,jdbc.queryForObject("SELECT stock_actual FROM material WHERE id_material=300",Integer.class));
     }
     @Autowired PagoPort pagos;
-    private com.sigoc.sigoc_web.domain.models.Pago rechazo(String codigo,java.time.LocalDateTime fecha,boolean activo){
-        var p=new com.sigoc.sigoc_web.domain.models.Pago();
+    private com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago rechazo(String codigo,java.time.LocalDateTime fecha,boolean activo){
+        var p=new com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago();
         p.setIdObra(100);p.setIdComprobante(800);p.setMonto(java.math.BigDecimal.TEN);
         p.setMetodoPago("TARJETA");p.setCodigoOperacion(codigo);p.setIdCapturaExterna("CAP-"+codigo);
         p.setFechaPago(fecha);p.setEstado("RECHAZADO");p.setActivo(activo);

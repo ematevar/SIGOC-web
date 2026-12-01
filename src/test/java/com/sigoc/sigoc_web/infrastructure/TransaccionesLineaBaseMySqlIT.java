@@ -1,4 +1,10 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarCobranzaUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoTarjetaUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PagoPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarPlanillaUseCase;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.GestionarCompraUseCase;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CompraPort;

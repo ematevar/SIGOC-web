@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
 import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;

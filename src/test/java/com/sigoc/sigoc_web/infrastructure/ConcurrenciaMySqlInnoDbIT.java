@@ -1,11 +1,11 @@
 package com.sigoc.sigoc_web.infrastructure;
 
-import com.sigoc.sigoc_web.domain.models.Comprobante;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
-import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.StockMaterialPort;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CatalogoMaterialPort;
-import com.sigoc.sigoc_web.domain.ports.out.TransaccionPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TransaccionPort;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
