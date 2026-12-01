@@ -6,7 +6,7 @@ import com.sigoc.sigoc_web.modules.obras.api.PartidaVista;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarValorizacionUseCase;
-import com.sigoc.sigoc_web.modules.obras.api.ConsultaAvancesApi;
+import com.sigoc.sigoc_web.modules.obras.api.ConsultaAvanceValorizableApi;
 import com.sigoc.sigoc_web.modules.obras.api.BloqueoObrasApi;
 import com.sigoc.sigoc_web.modules.obras.api.ConsultaPartidasApi;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
@@ -28,15 +28,13 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
 
     private final ValorizacionPort valorizacionPort;
     private final BloqueoObrasApi obraPort;
-    private final ConsultaPartidasApi partidaPort;
-    private final ConsultaAvancesApi avancePartidaPort;
+    private final ConsultaAvanceValorizableApi avancePartidaPort;
     private final Clock clock;
 
     public GestionarValorizacion(ValorizacionPort valorizacionPort, BloqueoObrasApi obraPort,
-                                 ConsultaPartidasApi partidaPort, ConsultaAvancesApi avancePartidaPort, Clock clock) {
+                                 ConsultaAvanceValorizableApi avancePartidaPort, Clock clock) {
         this.valorizacionPort = valorizacionPort;
         this.obraPort = obraPort;
-        this.partidaPort = partidaPort;
         this.avancePartidaPort = avancePartidaPort;
         this.clock = clock;
     }
@@ -135,14 +133,14 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
     }
 
     private ResumenCalculoValorizacion calcularResumen(ObraVista obra, LocalDate inicio, LocalDate fin) {
-        if (partidaPort == null || avancePartidaPort == null) {
+        if (avancePartidaPort == null) {
             throw new ReglaNegocioException("Faltan los puertos de partidas/avances para el cálculo automático.");
         }
-        List<PartidaVista> partidas = partidaPort.findActivasByObra(obra.getIdObra());
-        if (partidas.isEmpty()) {
+        var avance = avancePartidaPort.resumenACorte(obra.getIdObra(), fin);
+        if (avance.partidas() == 0) {
             throw new ReglaNegocioException("La obra no tiene partidas registradas para valorizar.");
         }
-        BigDecimal avanceAcumulado = avancePartidaPort.avanceACorte(obra.getIdObra(), fin);
+        BigDecimal avanceAcumulado = avance.porcentaje();
 
         List<Valorizacion> existentes = valorizacionPort.findActivasByObra(obra.getIdObra());
         BigDecimal yaValorizado = existentes.stream()
