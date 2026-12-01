@@ -5,7 +5,7 @@ import com.sigoc.sigoc_web.domain.models.TentativaCaptura.Estado;
 import com.sigoc.sigoc_web.domain.ports.in.RecuperarCapturaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import com.sigoc.sigoc_web.domain.exceptions.*;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 import java.util.*;
 /** Resolucion supervisada sin dependencia de pasarela: jamas recaptura para consultar. */
 public final class RecuperarCaptura implements RecuperarCapturaUseCase {

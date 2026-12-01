@@ -10,7 +10,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarAvanceUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AvancePartidaPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 import com.sigoc.sigoc_web.domain.services.CalculoAvance;
 import java.util.HashMap;
 import java.util.Map;

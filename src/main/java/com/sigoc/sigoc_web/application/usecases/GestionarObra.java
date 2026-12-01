@@ -11,7 +11,7 @@ import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
 import com.sigoc.sigoc_web.domain.ports.out.AdministracionObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaDependenciasObra;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

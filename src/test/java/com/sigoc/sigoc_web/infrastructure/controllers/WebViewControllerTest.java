@@ -2,7 +2,7 @@ package com.sigoc.sigoc_web.infrastructure.controllers;
 
 import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.infrastructure.security.SesionHttp;
+import com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.ui.ConcurrentModel;

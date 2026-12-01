@@ -6,7 +6,7 @@ import com.sigoc.sigoc_web.domain.models.Empleado;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarEmpleadoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.EmpleadoPort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 import com.sigoc.sigoc_web.shared.kernel.ValidadorSigoc;
 
 import java.math.BigDecimal;

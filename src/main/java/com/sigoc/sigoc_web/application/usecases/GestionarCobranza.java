@@ -19,7 +19,7 @@ import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
 import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.domain.services.ControlIntentosPago;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 import com.sigoc.sigoc_web.shared.kernel.ValidadorSigoc;
 
 import com.sigoc.sigoc_web.domain.services.CotizacionCobro;

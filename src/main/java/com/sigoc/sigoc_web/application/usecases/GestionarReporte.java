@@ -8,7 +8,7 @@ import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GenerarReporteUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.ExportadorReportePort;
 import com.sigoc.sigoc_web.domain.ports.out.ReporteQueryPort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.time.LocalDate;
 

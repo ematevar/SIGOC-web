@@ -6,7 +6,7 @@ import com.sigoc.sigoc_web.domain.models.Cliente;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarClienteUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 import com.sigoc.sigoc_web.shared.kernel.ValidadorSigoc;
 
 import java.util.List;

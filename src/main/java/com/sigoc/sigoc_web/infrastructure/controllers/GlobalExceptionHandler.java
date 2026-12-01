@@ -8,7 +8,7 @@ import com.sigoc.sigoc_web.domain.models.AuditoriaEvento;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.infrastructure.controllers.dto.ErrorResponse;
-import com.sigoc.sigoc_web.infrastructure.security.SesionHttp;
+import com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

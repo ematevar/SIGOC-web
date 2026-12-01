@@ -7,7 +7,7 @@ import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarEgresoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.EgresoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

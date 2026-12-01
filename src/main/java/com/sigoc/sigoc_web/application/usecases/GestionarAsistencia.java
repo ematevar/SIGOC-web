@@ -9,7 +9,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarAsistenciaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AsistenciaPort;
 import com.sigoc.sigoc_web.domain.ports.out.EmpleadoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.time.Clock;
 import java.time.LocalDate;

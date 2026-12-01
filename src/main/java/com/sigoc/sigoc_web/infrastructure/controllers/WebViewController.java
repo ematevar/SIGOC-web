@@ -4,7 +4,7 @@ import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.Usuario;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaUsuarioSesionPort;
-import com.sigoc.sigoc_web.infrastructure.security.SesionHttp;
+import com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
