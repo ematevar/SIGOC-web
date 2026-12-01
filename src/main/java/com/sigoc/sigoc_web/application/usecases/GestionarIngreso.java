@@ -6,7 +6,7 @@ import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarIngresoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.IngresoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -21,10 +21,10 @@ import java.util.List;
 public class GestionarIngreso implements GestionarIngresoUseCase {
 
     private final IngresoPort ingresoPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final Clock clock;
 
-    public GestionarIngreso(IngresoPort ingresoPort, ObraPort obraPort, Clock clock) {
+    public GestionarIngreso(IngresoPort ingresoPort, ConsultaObraPort obraPort, Clock clock) {
         this.ingresoPort = ingresoPort;
         this.obraPort = obraPort;
         this.clock = clock;

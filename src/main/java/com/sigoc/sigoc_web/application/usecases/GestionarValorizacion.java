@@ -7,7 +7,7 @@ import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarValorizacionUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AvancePartidaPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.BloqueoObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
@@ -28,12 +28,12 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
     private static final BigDecimal TASA_IGV = new BigDecimal("0.18");
 
     private final ValorizacionPort valorizacionPort;
-    private final ObraPort obraPort;
+    private final BloqueoObraPort obraPort;
     private final PartidaPort partidaPort;
     private final AvancePartidaPort avancePartidaPort;
     private final Clock clock;
 
-    public GestionarValorizacion(ValorizacionPort valorizacionPort, ObraPort obraPort,
+    public GestionarValorizacion(ValorizacionPort valorizacionPort, BloqueoObraPort obraPort,
                                  PartidaPort partidaPort, AvancePartidaPort avancePartidaPort, Clock clock) {
         this.valorizacionPort = valorizacionPort;
         this.obraPort = obraPort;

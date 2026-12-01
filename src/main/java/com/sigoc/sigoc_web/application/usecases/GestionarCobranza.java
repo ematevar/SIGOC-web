@@ -13,7 +13,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarCobranzaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
 import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
@@ -40,7 +40,7 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     private final IntentosPago intentos;
     private final ConsolidacionPago consolidacion;
     private final PagoPort pagoPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
     private final ClientePort clientePort;
@@ -49,11 +49,11 @@ public class GestionarCobranza implements GestionarCobranzaUseCase {
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranza(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this(pagoPort, obraPort, valorizacionPort, comprobantePort, clientePort, tipoCambioPort, pasarelaExternaPort, clock, null, enlaces, intentos, consolidacion);
     }
 
-    public GestionarCobranza(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public GestionarCobranza(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, ClientePort clientePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;

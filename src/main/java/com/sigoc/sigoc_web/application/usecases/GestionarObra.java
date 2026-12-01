@@ -9,7 +9,7 @@ import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarObraUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.AdministracionObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaDependenciasObra;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
@@ -28,17 +28,17 @@ public class GestionarObra implements GestionarObraUseCase {
     private static final Set<String> ESTADOS_VALIDOS = Set.of(
             "Planificada", "En Ejecución", "Suspendida", "Finalizada");
 
-    private final ObraPort obraPort;
+    private final AdministracionObraPort obraPort;
     private final ConsultaDependenciasObra dependencias;
     private final ClientePort clientePort;
     private final AuditoriaEventoPort auditoriaPort;
     private final Clock clock;
 
-    public GestionarObra(ObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias) {
+    public GestionarObra(AdministracionObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias) {
         this(obraPort, clientePort, dependencias, null, Clock.systemDefaultZone());
     }
 
-    public GestionarObra(ObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias,
+    public GestionarObra(AdministracionObraPort obraPort, ClientePort clientePort, ConsultaDependenciasObra dependencias,
                          AuditoriaEventoPort auditoriaPort, Clock clock) {
         this.obraPort = obraPort;
         this.dependencias = dependencias;

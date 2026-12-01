@@ -11,7 +11,7 @@ import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoExternoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasarelaPagoExternaPort;
 import com.sigoc.sigoc_web.domain.ports.out.TipoCambioPort;
@@ -36,7 +36,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
     private final IntentosPago intentos;
     private final ConsolidacionPago consolidacion;
     private final PagoPort pagoPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final ValorizacionPort valorizacionPort;
     private final ComprobantePort comprobantePort;
     private final TipoCambioPort tipoCambioPort;
@@ -45,7 +45,7 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public ProcesarPagoExterno(PagoPort pagoPort, ObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
+    public ProcesarPagoExterno(PagoPort pagoPort, ConsultaObraPort obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
         this.consolidacion = consolidacion;
         this.intentos = intentos;
         this.enlaces = enlaces;

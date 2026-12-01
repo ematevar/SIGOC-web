@@ -6,7 +6,7 @@ import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarEgresoUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.EgresoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -21,10 +21,10 @@ import java.util.List;
 public class GestionarEgreso implements GestionarEgresoUseCase {
 
     private final EgresoPort egresoPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final Clock clock;
 
-    public GestionarEgreso(EgresoPort egresoPort, ObraPort obraPort, Clock clock) {
+    public GestionarEgreso(EgresoPort egresoPort, ConsultaObraPort obraPort, Clock clock) {
         this.egresoPort = egresoPort;
         this.obraPort = obraPort;
         this.clock = clock;
