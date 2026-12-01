@@ -23,6 +23,7 @@ async function renderFinanzas() {
                     <div class="form-group"><label>Monto (S/) *</label><input id="inMonto" type="number" step="0.01" min="0.01" required></div>
                     <div class="form-group"><button type="submit" class="btn btn-primary">Registrar Ingreso</button></div>
                 </form>
+                <div id="inSaldoInfo" class="alert alert-info" style="margin-top:10px;padding:8px 12px;"></div>
             </div>
             <div class="card">
                 <h3>Ingresos Activos</h3>
@@ -45,6 +46,7 @@ async function renderFinanzas() {
                         <button type="submit" class="btn btn-warning">Cerrar Planilla</button>
                     </div>
                 </form>
+                <div id="clSaldoInfo" class="alert alert-info" style="margin-top:10px;padding:8px 12px;"></div>
                 <div id="planillaPreviewBox" class="hidden" style="margin-top:14px;"></div>
             </div>
             <div class="card">
@@ -66,6 +68,7 @@ async function renderFinanzas() {
                     <div class="form-group"><label>Monto (S/) *</label><input id="egMonto" type="number" step="0.01" min="0.01" required></div>
                     <div class="form-group"><button type="submit" class="btn btn-primary">Registrar Egreso</button></div>
                 </form>
+                <div id="egSaldoInfo" class="alert alert-info" style="margin-top:10px;padding:8px 12px;"></div>
             </div>
             <div class="card">
                 <h3>Historial de Egresos</h3>
@@ -75,6 +78,30 @@ async function renderFinanzas() {
                 </table></div>
             </div>
         </div>`;
+
+    const vincularSaldoObra = (selId, infoId) => {
+        const sel = document.getElementById(selId);
+        const info = document.getElementById(infoId);
+        if (!sel || !info) return;
+        const actualizar = () => {
+            const idObra = Number(sel.value);
+            if (!idObra) {
+                info.textContent = 'No hay obras operables disponibles.';
+                info.className = 'alert alert-info';
+                return;
+            }
+            const totIng = ingresos.filter(i => i.idObra === idObra).reduce((s, i) => s + Number(i.monto || 0), 0);
+            const totEgr = egresos.filter(e => e.idObra === idObra).reduce((s, e) => s + Number(e.monto || 0), 0);
+            const saldo = totIng - totEgr;
+            info.textContent = `Saldo disponible de obra: S/ ${saldo.toFixed(2)} (Ingresos: S/ ${totIng.toFixed(2)} − Egresos: S/ ${totEgr.toFixed(2)})`;
+            info.className = `alert ${saldo < 0 ? 'alert-error' : saldo === 0 ? 'alert-warning' : 'alert-info'}`;
+        };
+        sel.onchange = actualizar;
+        actualizar();
+    };
+    vincularSaldoObra('inObra', 'inSaldoInfo');
+    vincularSaldoObra('clObra', 'clSaldoInfo');
+    vincularSaldoObra('egObra', 'egSaldoInfo');
 
     document.querySelectorAll('[data-ftab]').forEach(btn => btn.onclick = () => {
         ['ing', 'pla', 'egr'].forEach(k => document.getElementById(`ftab-${k}`).classList.toggle('hidden', k !== btn.dataset.ftab));
@@ -355,6 +382,7 @@ async function renderValorizaciones() {
                     <button type="submit" class="btn btn-primary">Registrar Valorización</button>
                 </div>
             </form>
+            <div id="valObraResumen" class="alert alert-info" style="margin-top:10px;padding:8px 12px;"></div>
             <div id="valPreviewBox" class="hidden" style="margin-top:12px; padding:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;"></div>
         </div>` : ''}
         ${esAdmin ? `
@@ -437,6 +465,32 @@ async function renderValorizaciones() {
     }
 
     if (!puedeValorizar) return;
+
+    const valObraEl = document.getElementById('valObra');
+    const valObraResumenEl = document.getElementById('valObraResumen');
+    const actualizarResumenValObra = async () => {
+        if (!valObraEl || !valObraResumenEl) return;
+        const idObra = Number(valObraEl.value);
+        if (!idObra) {
+            valObraResumenEl.textContent = 'No hay obras operables disponibles.';
+            return;
+        }
+        const valsObra = valorizaciones.filter(v => v.idObra === idObra);
+        const totalVal = valsObra.reduce((s, v) => s + Number(v.montoValorizado || 0), 0);
+        let avanceActual = 0;
+        try {
+            const pond = await api(`/api/avances/obra/${idObra}`);
+            avanceActual = Number(pond.avanceAcumulado || 0);
+        } catch {
+            avanceActual = 0;
+        }
+        const detalleVals = valsObra.length > 0
+            ? `${valsObra.length} emitida(s) · Total: S/ ${totalVal.toFixed(2)}`
+            : '0 emitidas';
+        valObraResumenEl.textContent = `Avance físico actual: ${avanceActual.toFixed(2)}% · Valorizaciones en esta obra: ${detalleVals}`;
+    };
+    valObraEl.onchange = actualizarResumenValObra;
+    await actualizarResumenValObra();
 
     document.getElementById('btnValPreview').onclick = async () => {
         const box = document.getElementById('valPreviewBox');
