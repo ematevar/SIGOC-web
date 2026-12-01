@@ -5,7 +5,9 @@ import com.sigoc.sigoc_web.domain.models.Usuario;
 import com.sigoc.sigoc_web.domain.ports.out.IntentosLoginPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasswordHasherPort;
 import com.sigoc.sigoc_web.domain.ports.out.RolPort;
-import com.sigoc.sigoc_web.domain.ports.out.UsuarioPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaUsuarioSesionPort;
+import com.sigoc.sigoc_web.domain.ports.out.AdministracionUsuariosPort;
+import com.sigoc.sigoc_web.domain.ports.out.CredencialesUsuarioPort;
 
 import java.time.Instant;
 import java.util.*;
@@ -51,7 +53,7 @@ final class Fakes {
         }
     }
 
-    static final class UsuariosEnMemoria implements UsuarioPort {
+    static final class UsuariosEnMemoria implements ConsultaUsuarioSesionPort, AdministracionUsuariosPort, CredencialesUsuarioPort {
         final Map<Integer, Usuario> usuarios = new LinkedHashMap<>();
         private int secuencia = 1;
 

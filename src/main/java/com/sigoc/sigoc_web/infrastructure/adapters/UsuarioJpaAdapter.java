@@ -2,7 +2,9 @@ package com.sigoc.sigoc_web.infrastructure.adapters;
 
 import com.sigoc.sigoc_web.domain.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.domain.models.Usuario;
-import com.sigoc.sigoc_web.domain.ports.out.UsuarioPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaUsuarioSesionPort;
+import com.sigoc.sigoc_web.domain.ports.out.AdministracionUsuariosPort;
+import com.sigoc.sigoc_web.domain.ports.out.CredencialesUsuarioPort;
 import com.sigoc.sigoc_web.infrastructure.entities.UsuarioEntity;
 import com.sigoc.sigoc_web.infrastructure.repositories.RolJpaRepository;
 import com.sigoc.sigoc_web.infrastructure.repositories.UsuarioJpaRepository;
@@ -14,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class UsuarioJpaAdapter implements UsuarioPort {
+public class UsuarioJpaAdapter implements ConsultaUsuarioSesionPort, AdministracionUsuariosPort, CredencialesUsuarioPort {
 
     private final UsuarioJpaRepository repository;
     private final RolJpaRepository rolRepository;
