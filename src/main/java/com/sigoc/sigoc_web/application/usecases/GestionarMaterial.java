@@ -5,7 +5,7 @@ import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.Material;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarMaterialUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.MaterialPort;
+import com.sigoc.sigoc_web.domain.ports.out.CatalogoMaterialPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -17,9 +17,9 @@ import java.util.List;
  */
 public class GestionarMaterial implements GestionarMaterialUseCase {
 
-    private final MaterialPort materialPort;
+    private final CatalogoMaterialPort materialPort;
 
-    public GestionarMaterial(MaterialPort materialPort) {
+    public GestionarMaterial(CatalogoMaterialPort materialPort) {
         this.materialPort = materialPort;
     }
 
