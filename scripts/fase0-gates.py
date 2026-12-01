@@ -34,7 +34,7 @@ if summary_path.exists():
 result["failsafe_summary"] = summary
 result["failsafe_aggregate_matches"] = bool(summary) and all(summary[key] == result["failsafe"][key]
                                                             for key in summary)
-node = subprocess.run(["node", "--test", "--test-reporter=tap", "scripts/fase0-frontend.test.cjs"],
+node = subprocess.run(["node", "--experimental-vm-modules", "--test", "--test-reporter=tap", "scripts/fase0-frontend.test.cjs"],
                       cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
 result["frontend"] = {"exit_code": node.returncode, "output": node.stdout + node.stderr}
 result["frontend"]["tests"] = int(re.search(r"# tests (\d+)", node.stdout).group(1)) if re.search(r"# tests (\d+)", node.stdout) else 0
