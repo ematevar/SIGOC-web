@@ -33,10 +33,8 @@ import static org.mockito.ArgumentMatchers.*;
 class NavegadorFase3MySqlIT {
  @Container static final MySQLContainer<?> MYSQL=new MySQLContainer<>("mysql:8.0.36").withDatabaseName("fase3_browser");
  @DynamicPropertySource static void base(DynamicPropertyRegistry r){
-  r.add("spring.datasource.url",MYSQL::getJdbcUrl);r.add("spring.datasource.username",MYSQL::getUsername);
-  r.add("spring.datasource.password",MYSQL::getPassword);r.add("spring.datasource.driver-class-name",()->"com.mysql.cj.jdbc.Driver");
-  r.add("spring.jpa.database-platform",()->"org.hibernate.dialect.MySQLDialect");r.add("spring.jpa.hibernate.ddl-auto",()->"create-drop");
- }
+        MySqlPropiedadesPrueba.registrar(r, MYSQL);
+    }
  @LocalServerPort int puerto;
  @Autowired JdbcTemplate jdbc;@Autowired Clock clock;@Autowired PasswordHasherPort hasher;
  @Autowired ProcesarPagoExternoUseCase externo;
