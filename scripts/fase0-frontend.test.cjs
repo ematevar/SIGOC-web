@@ -87,7 +87,7 @@ async function bootstrap(options) {
 
 test('el arranque inicializa DOM, sesion, catalogo y renderizadores sin errores', async () => {
     const e = await bootstrap();
-    assert.equal(new Set(e.scripts).size,e.scripts.length);
+    assert.deepEqual(e.scripts,['/js/bootstrap.js?v=fase3']);
     assert.deepEqual(e.errors, []);
     assert.ok(e.requests.some(r => r.url === '/api/obras'));
     assert.equal(e.nodes.get('viewTitle').textContent, 'Panel Principal');

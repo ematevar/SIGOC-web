@@ -1,5 +1,5 @@
-import {crearMovimientos} from './movimientos.js';
-import {crearPlanilla} from './planilla.js';
+import {crearMovimientos} from './movimientos.js?v=fase3';
+import {crearPlanilla} from './planilla.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas; una instancia por shell. */
 export function crearVistaFinanzas({api,moduleContainer,esc,hoyIso,mostrarAlerta}){
 const movimientos=crearMovimientos({api,esc,hoyIso,mostrarAlerta});

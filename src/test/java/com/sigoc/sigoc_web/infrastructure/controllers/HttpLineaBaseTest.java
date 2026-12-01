@@ -121,7 +121,7 @@ class HttpLineaBaseTest {
         mvc.perform(get("/").session(sesion())).andExpect(status().isOk()).andExpect(view().name("index"))
                 .andExpect(model().attribute("username","cont")).andExpect(model().attribute("rol","CONTADOR"))
                 .andExpect(model().attribute("csrfToken","csrf-fase0"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("/js/bootstrap-legacy.js")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/js/bootstrap.js?v=fase3")));
     }
 
     @Test void compraMultiItemMantiene201PayloadYDesvioAlMetodoCorrecto() throws Exception {
