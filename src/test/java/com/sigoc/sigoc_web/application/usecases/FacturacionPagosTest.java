@@ -37,7 +37,6 @@ import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import com.sigoc.sigoc_web.shared.kernel.ValidadorSigoc;
 import com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters.ComprobantePdfAdapter;
 import com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters.PasarelaSimuladaAdapter;

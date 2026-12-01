@@ -1,13 +1,13 @@
-package com.sigoc.sigoc_web.application.usecases;
+package com.sigoc.sigoc_web.read.reportes.application.usecases;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
-import com.sigoc.sigoc_web.domain.models.Reporte;
-import com.sigoc.sigoc_web.domain.models.TipoReporte;
+import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
+import com.sigoc.sigoc_web.read.reportes.api.TipoReporte;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.in.GenerarReporteUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.ExportadorReportePort;
-import com.sigoc.sigoc_web.domain.ports.out.ReporteQueryPort;
+import com.sigoc.sigoc_web.read.reportes.api.GenerarReporteUseCase;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ExportadorReportePort;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ReporteQueryPort;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.time.LocalDate;

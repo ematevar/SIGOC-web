@@ -1,6 +1,6 @@
-package com.sigoc.sigoc_web.infrastructure.adapters.reportes;
+package com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.reportes;
 
-import com.sigoc.sigoc_web.domain.models.Reporte;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.*;
 import java.awt.Color;

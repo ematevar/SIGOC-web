@@ -6,7 +6,6 @@ import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.modules.obras.api.*;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import com.sigoc.sigoc_web.modules.obras.domain.services.CalculoAvance;
 import java.util.*;
 public final class PuentesObrasPrueba {

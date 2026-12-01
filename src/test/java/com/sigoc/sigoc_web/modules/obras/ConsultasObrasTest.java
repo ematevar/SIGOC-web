@@ -3,7 +3,6 @@ import com.sigoc.sigoc_web.modules.obras.domain.ports.out.AvancePartidaPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.BloqueoObraPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.modules.obras.application.ConsultasObras;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;

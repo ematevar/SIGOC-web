@@ -6,8 +6,6 @@ import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TentativaCapturaPor
 import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.SigocWebApplication;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.in.*;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.springframework.boot.*;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.TestConfiguration;

@@ -4,8 +4,7 @@ import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarPlanillaUse
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarAvanceUseCase;
 
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.in.*;
-import com.sigoc.sigoc_web.domain.ports.out.ReporteQueryPort;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ReporteQueryPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

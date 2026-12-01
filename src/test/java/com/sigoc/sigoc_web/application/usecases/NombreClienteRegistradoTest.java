@@ -23,7 +23,6 @@ import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters.ComprobantePdfAdapter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

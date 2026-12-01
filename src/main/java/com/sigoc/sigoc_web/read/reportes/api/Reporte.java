@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.models;
+package com.sigoc.sigoc_web.read.reportes.api;
 
 import java.util.List;
 

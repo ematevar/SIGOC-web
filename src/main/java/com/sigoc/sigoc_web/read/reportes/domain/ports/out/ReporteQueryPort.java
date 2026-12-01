@@ -1,6 +1,6 @@
-package com.sigoc.sigoc_web.domain.ports.out;
+package com.sigoc.sigoc_web.read.reportes.domain.ports.out;
 
-import com.sigoc.sigoc_web.domain.models.Reporte;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
 
 import java.time.LocalDate;
 

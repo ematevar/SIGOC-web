@@ -1,5 +1,8 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
-import com.sigoc.sigoc_web.infrastructure.adapters.reportes.*;
+import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
+import com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.ExportadorReporteAdapter;
+import com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.reportes.MotorCsv;
 import com.sigoc.sigoc_web.domain.models.*;
 import org.junit.jupiter.api.Test;
 import java.io.*;

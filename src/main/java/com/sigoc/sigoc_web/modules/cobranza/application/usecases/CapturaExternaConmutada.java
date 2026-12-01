@@ -3,7 +3,6 @@ import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExterna
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TentativaCapturaPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoExternoUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 /** Una sola ruta activa. LEGACY no puede reprocesar ordenes que ya tienen tentativa durable. */
 public final class CapturaExternaConmutada implements ProcesarPagoExternoUseCase {

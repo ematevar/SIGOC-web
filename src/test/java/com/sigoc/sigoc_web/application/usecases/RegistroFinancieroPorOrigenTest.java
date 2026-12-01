@@ -7,7 +7,6 @@ import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.EgresoPort;
 import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen.*;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import java.math.BigDecimal;

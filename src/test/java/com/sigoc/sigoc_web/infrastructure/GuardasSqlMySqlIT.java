@@ -7,7 +7,6 @@ import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarPartidaUseCase;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.BeforeEach;
