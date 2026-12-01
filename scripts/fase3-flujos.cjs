@@ -45,7 +45,7 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    assert.match(await p.locator('#avPctTxt').innerText(),/50\.00%/);
   });
   await escenario('clientes_DNI_RUC_normalizacion_edicion_y_baja',async()=>{
-   const p=await pagina('GERENTE');await navegar(p,'Clientes');await p.locator('#clTipo').selectOption('DNI');
+   const p=await pagina('GERENTE');await navegar(p,'Clientes');await p.locator('#clTipo').selectOption('DNI');await listo(p);
    assert.equal(await p.locator('#clDoc').getAttribute('maxlength'),'8');
    await p.locator('#clDoc').fill('12ab3456');assert.match(await p.locator('#clDoc').inputValue(),/^\d+$/);
    await llenar(p,{clDoc:'123',clNombre:'Cliente modular F3',clTel:'952123456'});

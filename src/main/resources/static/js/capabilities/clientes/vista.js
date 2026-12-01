@@ -64,8 +64,8 @@ async function renderClientes() {
     function ajustarDoc(limpiarValor) {
         if (limpiarValor) clDoc.value = '';
         if (clTipo.value === 'DNI') {
-            clDoc.maxLength = 8;
             clDoc.minLength = 8;
+            clDoc.maxLength = 8;
             clDoc.placeholder = '8 dígitos (DNI)';
         } else {
             clDoc.maxLength = 11;
