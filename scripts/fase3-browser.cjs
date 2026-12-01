@@ -17,6 +17,17 @@ async function nuevaPagina(context){
  await page.addInitScript(()=>{
   window.__f3Pendientes=0;
   window.__f3Errores=[];
+  window.__f3Respuestas=[];
+  const fetchReal=window.fetch.bind(window);
+  window.fetch=async(...args)=>{
+   const respuesta=await fetchReal(...args);
+   const ruta=new URL(typeof args[0]==='string'?args[0]:args[0].url,location.href).pathname;
+   if(ruta.startsWith('/api/')){
+    const texto=await respuesta.clone().text();
+    window.__f3Respuestas.push({url:ruta,method:(args[1]?.method||'GET').toUpperCase(),status:respuesta.status,texto});
+   }
+   return respuesta;
+  };
   function vigilar(listener){return function(evento){
    const resultado=listener.call(this,evento);
    if(resultado && typeof resultado.then==='function'){
