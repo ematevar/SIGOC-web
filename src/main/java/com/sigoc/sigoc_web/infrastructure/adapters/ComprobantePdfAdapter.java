@@ -4,7 +4,7 @@ import com.lowagie.text.*;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
-import com.sigoc.sigoc_web.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.api.ClienteVista;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
 import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
@@ -28,7 +28,7 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
     private static final DateTimeFormatter FECHA_HORA_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @Override
-    public byte[] generarPdf(Comprobante comp, Valorizacion val, Obra obra, Cliente cliente) {
+    public byte[] generarPdf(Comprobante comp, Valorizacion val, Obra obra, ClienteVista cliente) {
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
             Document doc = new Document(PageSize.A4, 40, 40, 36, 36);
             PdfWriter.getInstance(doc, baos);
@@ -75,7 +75,7 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
                     : (obra != null && obra.getCliente() != null ? obra.getCliente() : "No especificado");
             agregarPar(datos, "Obra:", nombreObra, fEtiqueta, fTexto);
             agregarPar(datos, "Valorización N°:", val != null && val.getNumero() != null ? "N° " + val.getNumero() : "-", fEtiqueta, fTexto);
-            agregarPar(datos, "Cliente:", nombreCliente, fEtiqueta, fTexto);
+            agregarPar(datos, "ClienteVista:", nombreCliente, fEtiqueta, fTexto);
             agregarPar(datos, "Periodo:", val != null ? val.getPeriodo() : "-", fEtiqueta, fTexto);
 
             doc.add(datos);
