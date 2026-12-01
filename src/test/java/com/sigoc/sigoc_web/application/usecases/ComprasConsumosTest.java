@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
 
+import com.sigoc.sigoc_web.fixtures.MaterialesPrueba;
 import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
@@ -231,7 +232,7 @@ class ComprasConsumosTest {
         @Override public void desactivar(Integer id) {}
     }
 
-    private static final class MaterialesFake implements MaterialPort {
+    private static final class MaterialesFake implements MaterialesPrueba {
         // Doble unitario sin garantia de bloqueo de BD.
         @Override public Optional<Material> findByIdParaActualizar(Integer id) { return findById(id); }
 

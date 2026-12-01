@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
 
+import com.sigoc.sigoc_web.fixtures.MaterialesPrueba;
 import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.ports.out.*;
@@ -45,7 +46,7 @@ class ConcurrenciaStockYPagosTest {
                 return c;
             }
         };
-        MaterialPort materialPort = new MaterialPort() {
+        MaterialesPrueba materialPort = new MaterialesPrueba() {
         // Doble unitario sin garantia de bloqueo de BD.
         @Override public Optional<Material> findByIdParaActualizar(Integer id) { return findById(id); }
 

@@ -53,7 +53,7 @@ class TransaccionesLineaBaseMySqlIT {
     @MockitoSpyBean ComprobantePort comprobantes;
     @MockitoSpyBean ValorizacionPort valorizaciones;
     @MockitoSpyBean CompraPort compraPort;
-    @MockitoSpyBean MaterialPort materiales;
+    @MockitoSpyBean StockMaterialPort materiales;
     private static final UsuarioSesion ALM = new UsuarioSesion(3,"alm","Almacen",RolSistema.ALMACENERO,false);
     private static final UsuarioSesion CONT = new UsuarioSesion(4,"cont","Contador",RolSistema.CONTADOR,false);
 
