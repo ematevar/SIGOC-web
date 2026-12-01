@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -36,21 +35,6 @@ public class ExportadorReporteAdapter implements ExportadorReportePort {
             case XLSX -> exportarXlsx(reporte);
             case PDF -> exportarPdf(reporte);
         };
-    }
-
-    private byte[] exportarCsv(Reporte reporte) {
-        StringBuilder sb = new StringBuilder("\uFEFF");
-        sb.append(reporte.columnas().stream().map(this::csv).collect(Collectors.joining(","))).append("\n");
-        for (List<Object> row : reporte.filas()) {
-            for (int i = 0; i < row.size(); i++) {
-                if (i > 0) {
-                    sb.append(',');
-                }
-                sb.append(csv(row.get(i) == null ? "" : row.get(i).toString()));
-            }
-            sb.append("\n");
-        }
-        return sb.toString().getBytes(StandardCharsets.UTF_8);
     }
 
     private byte[] exportarXlsx(Reporte reporte) {
@@ -235,7 +219,4 @@ public class ExportadorReporteAdapter implements ExportadorReportePort {
                 .replace("'", "&apos;");
     }
 
-    private String csv(String s) {
-        return "\"" + s.replace("\"", "\"\"") + "\"";
-    }
 }
