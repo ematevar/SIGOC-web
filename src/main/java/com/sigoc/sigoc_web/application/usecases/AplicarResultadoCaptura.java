@@ -15,14 +15,14 @@ public final class AplicarResultadoCaptura {
     private final PagoPort pagos;
     private final ComprobantePort comprobantes;
     private final ValorizacionPort valorizaciones;
-    private final ObraPort obras;
+    private final ConsultaObraPort obras;
     private final ConsultaIntegridadPagoPort integridad;
     private final ConsolidacionPago consolidacion;
     private final IntentosPago intentos;
     private final AuditoriaEventoPort auditoria;
     private final Clock clock;
     public AplicarResultadoCaptura(TentativaCapturaPort tentativas,PagoPort pagos,ComprobantePort comprobantes,
-            ValorizacionPort valorizaciones,ObraPort obras,ConsultaIntegridadPagoPort integridad,
+            ValorizacionPort valorizaciones,ConsultaObraPort obras,ConsultaIntegridadPagoPort integridad,
             ConsolidacionPago consolidacion,IntentosPago intentos,AuditoriaEventoPort auditoria,Clock clock){
         this.tentativas=Objects.requireNonNull(tentativas);this.pagos=Objects.requireNonNull(pagos);
         this.comprobantes=Objects.requireNonNull(comprobantes);this.valorizaciones=Objects.requireNonNull(valorizaciones);

@@ -11,7 +11,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarComprobanteUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.ClientePort;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.domain.ports.out.ExportadorComprobantePdfPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 import com.sigoc.sigoc_web.domain.validators.ValidadorSigoc;
@@ -36,14 +36,14 @@ public class GestionarComprobante implements GestionarComprobanteUseCase {
 
     private final ComprobantePort comprobantePort;
     private final ValorizacionPort valorizacionPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final ClientePort clientePort;
     private final ExportadorComprobantePdfPort pdfPort;
     private final Clock clock;
     private final int horasVigenciaEnlace;
 
     public GestionarComprobante(ComprobantePort comprobantePort, ValorizacionPort valorizacionPort,
-                                ObraPort obraPort, ClientePort clientePort,
+                                ConsultaObraPort obraPort, ClientePort clientePort,
                                 ExportadorComprobantePdfPort pdfPort, Clock clock, int horasVigenciaEnlace) {
         this.comprobantePort = comprobantePort;
         this.valorizacionPort = valorizacionPort;

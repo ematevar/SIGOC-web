@@ -11,7 +11,7 @@ import com.sigoc.sigoc_web.domain.ports.in.GestionarCompraUseCase;
 import com.sigoc.sigoc_web.domain.ports.in.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.domain.ports.out.CompraPort;
 import com.sigoc.sigoc_web.domain.ports.out.StockMaterialPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.ProveedorPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
@@ -32,12 +32,12 @@ public class GestionarCompra implements GestionarCompraUseCase {
 
     private final CompraPort compraPort;
     private final ProveedorPort proveedorPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final StockMaterialPort materialPort;
     private final RegistroFinancieroPorOrigen registroFinanciero;
     private final Clock clock;
 
-    public GestionarCompra(CompraPort compraPort, ProveedorPort proveedorPort, ObraPort obraPort,
+    public GestionarCompra(CompraPort compraPort, ProveedorPort proveedorPort, ConsultaObraPort obraPort,
                            StockMaterialPort materialPort, RegistroFinancieroPorOrigen registroFinanciero, Clock clock) {
         this.compraPort = compraPort;
         this.proveedorPort = proveedorPort;

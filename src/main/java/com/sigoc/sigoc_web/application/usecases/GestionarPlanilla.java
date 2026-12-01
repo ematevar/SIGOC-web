@@ -13,7 +13,7 @@ import com.sigoc.sigoc_web.domain.ports.out.AsistenciaPort;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.CierrePlanillaPort;
 import com.sigoc.sigoc_web.domain.ports.out.EmpleadoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.BloqueoObraPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -32,20 +32,20 @@ import java.util.Map;
 public class GestionarPlanilla implements GestionarPlanillaUseCase {
 
     private final CierrePlanillaPort cierrePort;
-    private final ObraPort obraPort;
+    private final BloqueoObraPort obraPort;
     private final AsistenciaPort asistenciaPort;
     private final EmpleadoPort empleadoPort;
     private final RegistroFinancieroPorOrigen registroFinanciero;
     private final Clock clock;
     private final AuditoriaEventoPort auditoriaPort;
 
-    public GestionarPlanilla(CierrePlanillaPort cierrePort, ObraPort obraPort,
+    public GestionarPlanilla(CierrePlanillaPort cierrePort, BloqueoObraPort obraPort,
                              AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
                              RegistroFinancieroPorOrigen registroFinanciero, Clock clock) {
         this(cierrePort, obraPort, asistenciaPort, empleadoPort, registroFinanciero, clock, null);
     }
 
-    public GestionarPlanilla(CierrePlanillaPort cierrePort, ObraPort obraPort,
+    public GestionarPlanilla(CierrePlanillaPort cierrePort, BloqueoObraPort obraPort,
                              AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
                              RegistroFinancieroPorOrigen registroFinanciero, Clock clock, AuditoriaEventoPort auditoriaPort) {
         this.cierrePort = cierrePort;

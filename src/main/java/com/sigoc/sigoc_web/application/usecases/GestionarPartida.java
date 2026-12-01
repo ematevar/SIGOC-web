@@ -7,7 +7,7 @@ import com.sigoc.sigoc_web.domain.models.Partida;
 import com.sigoc.sigoc_web.domain.models.PartidaMaterial;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarPartidaUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaMaterialPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaMaterialPresupuestable;
@@ -30,10 +30,10 @@ public class GestionarPartida implements GestionarPartidaUseCase {
     private final PartidaPort partidaPort;
     private final ConsultaMaterialPresupuestable materialPresupuestable;
     private final ConsultaDependenciasPartida dependencias;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final PartidaMaterialPort partidaMaterialPort;
 
-    public GestionarPartida(PartidaPort partidaPort, ObraPort obraPort, PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable) {
+    public GestionarPartida(PartidaPort partidaPort, ConsultaObraPort obraPort, PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable) {
         this.partidaPort = partidaPort;
         this.materialPresupuestable = materialPresupuestable;
         this.dependencias = dependencias;

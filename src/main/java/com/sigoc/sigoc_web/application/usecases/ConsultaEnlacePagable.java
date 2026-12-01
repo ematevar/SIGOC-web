@@ -5,7 +5,7 @@ import com.sigoc.sigoc_web.domain.models.Comprobante;
 import com.sigoc.sigoc_web.domain.models.Obra;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.domain.services.ControlIntentosPago;
 
@@ -16,10 +16,10 @@ import java.time.LocalDateTime;
 public final class ConsultaEnlacePagable {
     private final ComprobantePort comprobantePort;
     private final ValorizacionPort valorizacionPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final IntentosPago intentos;
     private final Clock clock;
-    public ConsultaEnlacePagable(ComprobantePort comprobantePort, ValorizacionPort valorizacionPort, ObraPort obraPort, Clock clock, IntentosPago intentos){
+    public ConsultaEnlacePagable(ComprobantePort comprobantePort, ValorizacionPort valorizacionPort, ConsultaObraPort obraPort, Clock clock, IntentosPago intentos){
         this.intentos=intentos;
         this.comprobantePort=comprobantePort;this.valorizacionPort=valorizacionPort;
         this.obraPort=obraPort;this.clock=clock;

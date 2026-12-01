@@ -10,7 +10,7 @@ import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarProduccionUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AsistenciaPort;
 import com.sigoc.sigoc_web.domain.ports.out.EmpleadoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.domain.ports.out.ProduccionPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
@@ -29,12 +29,12 @@ public class GestionarProduccion implements GestionarProduccionUseCase {
     private final ProduccionPort produccionPort;
     private final EmpleadoPort empleadoPort;
     private final PartidaPort partidaPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final AsistenciaPort asistenciaPort;
     private final Clock clock;
 
     public GestionarProduccion(ProduccionPort produccionPort, EmpleadoPort empleadoPort,
-                               PartidaPort partidaPort, ObraPort obraPort,
+                               PartidaPort partidaPort, ConsultaObraPort obraPort,
                                AsistenciaPort asistenciaPort, Clock clock) {
         this.produccionPort = produccionPort;
         this.empleadoPort = empleadoPort;

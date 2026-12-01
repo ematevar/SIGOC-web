@@ -5,7 +5,7 @@ import com.sigoc.sigoc_web.domain.models.Obra;
 import java.util.List;
 import java.util.Optional;
 
-public interface ObraPort {
+public interface ObraPort extends AdministracionObraPort {
     List<Obra> findAllActivas();
 
     Optional<Obra> findById(Integer idObra);

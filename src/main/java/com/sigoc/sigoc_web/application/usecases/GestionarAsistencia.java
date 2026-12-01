@@ -8,7 +8,7 @@ import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarAsistenciaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AsistenciaPort;
 import com.sigoc.sigoc_web.domain.ports.out.EmpleadoPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 
 import java.time.Clock;
@@ -24,11 +24,11 @@ public class GestionarAsistencia implements GestionarAsistenciaUseCase {
 
     private final AsistenciaPort asistenciaPort;
     private final EmpleadoPort empleadoPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final Clock clock;
 
     public GestionarAsistencia(AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
-                               ObraPort obraPort, Clock clock) {
+                               ConsultaObraPort obraPort, Clock clock) {
         this.asistenciaPort = asistenciaPort;
         this.empleadoPort = empleadoPort;
         this.obraPort = obraPort;

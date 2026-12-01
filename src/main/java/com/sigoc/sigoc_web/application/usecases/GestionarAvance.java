@@ -8,7 +8,7 @@ import com.sigoc.sigoc_web.domain.models.Partida;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarAvanceUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AvancePartidaPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
 import com.sigoc.sigoc_web.domain.services.CalculoAvance;
@@ -31,10 +31,10 @@ public class GestionarAvance implements GestionarAvanceUseCase {
 
     private final AvancePartidaPort avancePort;
     private final PartidaPort partidaPort;
-    private final ObraPort obraPort;
+    private final ConsultaObraPort obraPort;
     private final Clock clock;
 
-    public GestionarAvance(AvancePartidaPort avancePort, PartidaPort partidaPort, ObraPort obraPort, Clock clock) {
+    public GestionarAvance(AvancePartidaPort avancePort, PartidaPort partidaPort, ConsultaObraPort obraPort, Clock clock) {
         this.avancePort = avancePort;
         this.partidaPort = partidaPort;
         this.obraPort = obraPort;
