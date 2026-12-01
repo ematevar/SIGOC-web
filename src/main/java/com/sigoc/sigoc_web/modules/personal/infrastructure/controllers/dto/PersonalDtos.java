@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.infrastructure.controllers.dto;
+package com.sigoc.sigoc_web.modules.personal.infrastructure.controllers.dto;
 
 import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
 import com.sigoc.sigoc_web.modules.personal.domain.models.Empleado;
