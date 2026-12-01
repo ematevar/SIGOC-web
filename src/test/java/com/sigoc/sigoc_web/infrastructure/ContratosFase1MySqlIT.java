@@ -1,4 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CompraPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.StockMaterialPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.BloqueoObraPort;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;

@@ -1,4 +1,7 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.GestionarCompraUseCase;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CompraPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.StockMaterialPort;
 import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.EgresoPort;
 import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;
 

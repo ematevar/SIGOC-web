@@ -1,4 +1,8 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarConsumo;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.ConsumoMaterial;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.ConsumoPort;
 import com.sigoc.sigoc_web.modules.finanzas.application.usecases.RegistrarFinanzasPorOrigen;
 import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;
 import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;

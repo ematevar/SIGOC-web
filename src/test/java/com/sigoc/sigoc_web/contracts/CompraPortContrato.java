@@ -1,6 +1,8 @@
 package com.sigoc.sigoc_web.contracts;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.CompraMaterial;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.DetalleCompra;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.CompraPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CompraPort;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
