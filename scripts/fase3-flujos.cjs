@@ -61,6 +61,35 @@ module.exports=async({browser,base,escenario,nuevaPagina,login,navegar,listo})=>
    await accion(p,`[data-delc="${empresa.idCliente}"]`,`/api/clientes/${empresa.idCliente}`,'DELETE',204);
   });
 
+  await escenario('proveedor_material_y_alerta_de_stock',async()=>{
+   const g=await pagina('GERENTE');await navegar(g,'Proveedores');await llenar(g,{prRazon:'Proveedor modular F3',prRuc:'20609998888',prTel:'952123456',prDir:'Lima'});
+   const proveedor=await accion(g,'#formProv button[type=submit]','/api/proveedores','POST');estado.proveedor=proveedor.idProveedor;
+   const p=await pagina('ALMACENERO');await navegar(p,'Materiales y Stock');await llenar(p,{matNombre:'Material modular F3',matUnidad:'kg',matMin:5,matCosto:2});
+   const material=await accion(p,'#formMat button[type=submit]','/api/materiales','POST');estado.material=material.idMaterial;
+   assert.equal(await p.locator('#stockAlertBanner').evaluate(e=>e.classList.contains('hidden')),false);
+   assert.match(await p.locator('#stockAlertBanner').innerText(),/Material modular F3/);
+  });
+  await escenario('compra_multiitem_egreso_y_rechazo_de_duplicados',async()=>{
+   const p=await pagina('ALMACENERO');await navegar(p,'Compras de Materiales');await p.locator('#coProv').selectOption(String(estado.proveedor));await p.locator('#coObra').selectOption(String(estado.obra));
+   await llenar(p,{coNum:'F3-COMPRA-01',coFecha:fecha(-1)});await p.locator('#tbCompraItems .ci-mat').first().selectOption('300');await p.locator('#tbCompraItems .ci-cant').first().fill('2');await p.locator('#tbCompraItems .ci-precio').first().fill('5');
+   await p.locator('#btnAddItemCompra').click();await p.locator('#tbCompraItems .ci-mat').nth(1).selectOption(String(estado.material));await p.locator('#tbCompraItems .ci-cant').nth(1).fill('3');await p.locator('#tbCompraItems .ci-precio').nth(1).fill('2');
+   const compra=await accion(p,'#formCompra button[type=submit]','/api/compras','POST');estado.compra=compra.idCompra;
+   let mats=(await api(p,'/api/materiales')).body;assert.equal(Number(mats.find(m=>m.idMaterial===300).stockActual),102);assert.equal(Number(mats.find(m=>m.idMaterial===estado.material).stockActual),3);
+   const contador=await pagina('CONTADOR');const egresos=(await api(contador,'/api/finanzas/egresos')).body.filter(e=>e.idCompra===estado.compra);assert.equal(egresos.length,1);assert.equal(Number(egresos[0].monto),16);assert.equal(egresos[0].idObra,estado.obra);
+   const antes=(await api(p,'/api/compras')).body.length;
+   await p.locator('#coProv').selectOption(String(estado.proveedor));await p.locator('#coObra').selectOption(String(estado.obra));await llenar(p,{coNum:'F3-DUP-01',coFecha:fecha(-1)});
+   await p.locator('#tbCompraItems .ci-mat').first().selectOption('300');await p.locator('#btnAddItemCompra').click();await p.locator('#tbCompraItems .ci-mat').nth(1).selectOption('300');
+   await accion(p,'#formCompra button[type=submit]','/api/compras','POST',400);assert.equal((await api(p,'/api/compras')).body.length,antes);
+   mats=(await api(p,'/api/materiales')).body;assert.equal(Number(mats.find(m=>m.idMaterial===300).stockActual),102);
+  });
+  await escenario('consumo_presupuestado_y_stock_insuficiente_sin_efectos',async()=>{
+   const p=await pagina('RESIDENTE');await navegar(p,'Consumo de Materiales');await p.locator('#csPartida').selectOption(String(estado.partida));await p.locator('#csMat').selectOption('300');await llenar(p,{csFecha:fecha(-1),csCant:2});
+   await accion(p,'#formConsumo button[type=submit]','/api/consumos','POST');assert.equal(Number((await api(p,'/api/materiales')).body.find(m=>m.idMaterial===300).stockActual),100);
+   const antes=(await api(p,'/api/consumos')).body.length;await p.locator('#csPartida').selectOption(String(estado.partida));await p.locator('#csMat').selectOption('300');await llenar(p,{csFecha:fecha(-1),csCant:10000});
+   await accion(p,'#formConsumo button[type=submit]','/api/consumos','POST',400);assert.match(await p.locator('#globalAlert').innerText(),/Stock insuficiente/);
+   assert.equal((await api(p,'/api/consumos')).body.length,antes);assert.equal(Number((await api(p,'/api/materiales')).body.find(m=>m.idMaterial===300).stockActual),100);
+  });
+
   // ESCENARIOS_SIGUIENTES
  }finally{for(const {context}of paginas.values())await context.close();}
 };
