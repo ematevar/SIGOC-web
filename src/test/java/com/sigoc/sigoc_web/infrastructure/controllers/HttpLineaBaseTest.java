@@ -1,4 +1,7 @@
 package com.sigoc.sigoc_web.infrastructure.controllers;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.CompraMaterial;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.GestionarCompraUseCase;
 import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
 import com.sigoc.sigoc_web.modules.finanzas.domain.ports.in.GestionarEgresoUseCase;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;

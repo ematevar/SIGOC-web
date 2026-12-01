@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
 import com.sigoc.sigoc_web.modules.finanzas.application.usecases.RegistrarFinanzasPorOrigen;
 import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
 import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;

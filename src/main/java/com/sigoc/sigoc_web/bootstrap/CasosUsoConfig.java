@@ -1,4 +1,17 @@
 package com.sigoc.sigoc_web.bootstrap;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarCompra;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarConsumo;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarMaterial;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarProveedor;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.GestionarCompraUseCase;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.GestionarConsumoUseCase;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.GestionarMaterialUseCase;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.GestionarProveedorUseCase;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CatalogoMaterialPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CompraPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.ConsumoPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.ProveedorPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.StockMaterialPort;
 import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.modules.finanzas.application.usecases.GestionarEgreso;
 import com.sigoc.sigoc_web.modules.finanzas.application.usecases.GestionarIngreso;
