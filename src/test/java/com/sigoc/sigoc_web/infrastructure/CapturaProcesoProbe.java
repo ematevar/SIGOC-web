@@ -1,4 +1,8 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.cobranza.api.RecuperarCapturaUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoExternoUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TentativaCapturaPort;
 import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.SigocWebApplication;
 import com.sigoc.sigoc_web.domain.models.*;

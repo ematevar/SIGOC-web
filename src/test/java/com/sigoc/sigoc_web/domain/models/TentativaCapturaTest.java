@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.domain.models;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.TentativaCaptura;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

@@ -1,4 +1,11 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ConsultaEnlacePagable;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.IntentosPago;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Valorizacion;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PagoPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;

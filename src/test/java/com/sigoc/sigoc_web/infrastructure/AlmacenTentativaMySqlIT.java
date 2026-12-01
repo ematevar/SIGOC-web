@@ -1,7 +1,7 @@
 package com.sigoc.sigoc_web.infrastructure;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.models.TentativaCaptura;
-import com.sigoc.sigoc_web.domain.ports.out.TentativaCapturaPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.TentativaCaptura;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TentativaCapturaPort;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

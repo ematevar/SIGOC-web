@@ -1,12 +1,12 @@
 package com.sigoc.sigoc_web.infrastructure.controllers;
 
-import com.sigoc.sigoc_web.domain.ports.in.GestionarCobranzaUseCase;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarCobranzaUseCase.DetalleEnlacePublico;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarComprobanteUseCase;
-import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoExternoUseCase;
-import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoExternoUseCase.OrdenPagoExterno;
-import com.sigoc.sigoc_web.domain.ports.in.ProcesarPagoTarjetaUseCase;
-import com.sigoc.sigoc_web.infrastructure.controllers.dto.FacturacionPagosDtos.PagoResponse;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarCobranzaUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarCobranzaUseCase.DetalleEnlacePublico;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarComprobanteUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoExternoUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoExternoUseCase.OrdenPagoExterno;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoTarjetaUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.infrastructure.controllers.dto.FacturacionPagosDtos.PagoResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpHeaders;
