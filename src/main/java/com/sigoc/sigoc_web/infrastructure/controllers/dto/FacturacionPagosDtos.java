@@ -1,7 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure.controllers.dto;
 
 import com.sigoc.sigoc_web.domain.ports.in.GestionarValorizacionUseCase.ResumenCalculoValorizacion;
-import com.sigoc.sigoc_web.domain.models.Cliente;
 import com.sigoc.sigoc_web.domain.models.Comprobante;
 import com.sigoc.sigoc_web.domain.models.Pago;
 import com.sigoc.sigoc_web.domain.models.Valorizacion;
@@ -15,31 +14,6 @@ import java.time.LocalDateTime;
 
 public final class FacturacionPagosDtos {
     private FacturacionPagosDtos() {
-    }
-
-    public record GuardarClienteRequest(
-            @NotBlank String tipoDocumento,
-            @NotBlank String numeroDocumento,
-            @NotBlank String nombreRazonSocial,
-            @NotBlank String telefono,
-            String correo,
-            String direccion
-    ) {
-    }
-
-    public record ClienteResponse(
-            Integer idCliente,
-            String tipoDocumento,
-            String numeroDocumento,
-            String nombreRazonSocial,
-            String telefono,
-            String correo,
-            String direccion
-    ) {
-        public static ClienteResponse de(Cliente c) {
-            return new ClienteResponse(c.getIdCliente(), c.getTipoDocumento(), c.getNumeroDocumento(),
-                    c.getNombreRazonSocial(), c.getTelefono(), c.getCorreo(), c.getDireccion());
-        }
     }
 
     public record RegistrarValorizacionRequest(
