@@ -1,0 +1,55 @@
+FASE-3: ejecucion de G0–G7 y reproduccion local
+
+Requisitos: JDK 21, Maven Wrapper del repositorio, Docker accesible y Node.js 24.
+Instalar las dependencias de prueba con: npm ci --prefix scripts
+En Windows el ensayo usa Edge instalado y un perfil temporal independiente.
+Puede elegirse otro canal con SIGOC_BROWSER_CHANNEL (por ejemplo chrome).
+En Linux/CI instalar Chromium: desde scripts, npx playwright install --with-deps chromium.
+No se incorpora un framework al frontend: los modulos ES se sirven directamente.
+
+PowerShell, desde la raiz del checkout de FASE-3:
+  $env:DOCKER_HOST = 'tcp://127.0.0.1:2375'
+  npm ci --prefix scripts
+  .\mvnw.cmd clean verify --batch-mode 2>&1 | Tee-Object -FilePath verify-fase3.log
+  if ($LASTEXITCODE -ne 0) { throw 'Fallo clean verify' }
+  python scripts/fase3-gates.py --verify-log verify-fase3.log --output target/fase3-gates.json
+JAVA_HOME debe apuntar al JDK 21. DOCKER_HOST anterior corresponde al daemon TCP
+local habilitado para este ensayo; con el socket/contexto Docker habitual no hace falta.
+En entornos que bloquean el auto-attach de Mockito se precarga su JAR como javaagent
+mediante argLine de Surefire/Failsafe, conservando tambien el agente JaCoCo.
+
+Linux/CI:
+  npm ci --prefix scripts
+  (cd scripts && npx playwright install --with-deps chromium)
+  set -o pipefail
+  ./mvnw clean verify --batch-mode 2>&1 | tee verify-fase3.log
+  python scripts/fase3-gates.py --verify-log verify-fase3.log --output target/fase3-gates.json
+
+El verificador ejecuta todos los contratos JavaScript y exige todos los IT MySQL,
+sin fallos, errores ni omisiones. Conserva el control de nueve JVM de caida/reinicio,
+compatibilidad de esquema expandido, benchmark y cierre de pools de FASE-2.
+Comprueba selectores no vacios, diez propietarios, inventario SQL finito y modo
+LEGACY por defecto. La suite incluye 183 pruebas unitarias, 92 de integracion y
+26 JavaScript; los 24 escenarios de navegador estan dentro de un IT y no se suman
+otra vez al total. Los 23 tests de arquitectura ya estan incluidos en los unitarios.
+
+NavegadorFase3MySqlIT levanta Spring y MySQL reales, usuarios sinteticos autenticados
+por PBKDF2 y CAPTCHA determinista de prueba, y simula solo el proveedor externo.
+Prueba los cinco perfiles con cache fria/caliente, formularios, reglas negativas,
+15 exportaciones, pagos y reserva incierta. Valida una captura por orden, tres pagos
+aprobados y sus enlaces 1:1, sin pagos para las dos capturas desconocidas. No agrega
+rutas de prueba al binario productivo. Cierra navegador/contexto/pool/contenedor incluso
+cuando falla un escenario. Los informes y descargas se generan en target/ y no se versionan.
+
+El corte final usa /js/bootstrap.js?v=fase3 y todos sus imports de la misma version.
+Plantilla y conjunto completo de assets deben distribuirse juntos. Para revertir,
+restaurar un conjunto coherente de HTML y JS; no mezclar versiones ni revertir asientos.
+La presentacion mantiene los 18 modulos y los permisos efectivos siguen en el servidor.
+
+La configuracion productiva permanece LEGACY. DURABLE se activa solo en las propiedades
+del IT aislado; el ensayo no constituye una activacion de produccion. Sigue vigente
+el runbook docs/fase-2/recuperacion-captura.md: CONTADOR con PROCESAR_PAGO, comprobacion
+previa de idempotencia/estado y relacion 1:1, evidencia del proveedor validada y resolucion
+auditable, escalando discrepancias a GERENTE. El contrato interno actual es
+com.sigoc.sigoc_web.modules.cobranza.api.RecuperarCapturaUseCase. No se publica un endpoint
+operativo nuevo ni se construyen sesiones productivas a partir de un rol proporcionado.
