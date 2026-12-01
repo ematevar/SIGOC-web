@@ -60,6 +60,13 @@
         cont.appendChild(p);
     }
 
+    function bloquearCapturaPendiente(detalle) {
+        if (String(detalle.estado || '').trim().toUpperCase() !== 'PENDIENTE_CAPTURA') return false;
+        pubMetodosCard.classList.add('hidden');
+        mostrarMensaje('Existe una captura pendiente de resolución supervisada. No realices otro pago; contacta con el área contable.', 'warning');
+        return true;
+    }
+
     async function cargarDetalle() {
         try {
             const d = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}`);
@@ -78,6 +85,7 @@
             document.getElementById('pubTotalUsd').textContent = `$ ${Number(d.montoUsdEstimado).toFixed(2)} USD (T.C. ${Number(d.tipoCambioUsdPen).toFixed(4)})`;
             document.getElementById('pubVence').textContent = d.venceEl ? d.venceEl.replace('T', ' ').slice(0, 16) : '72 horas';
 
+            if (bloquearCapturaPendiente(d)) return;
             if (d.pagado) {
                 mostrarMensaje('Este comprobante ya se encuentra PAGADO.', 'ok');
                 return;
@@ -110,10 +118,17 @@
                 mostrarMensaje('El pago en PayPal Sandbox fue cancelado por el usuario.', 'warning');
             } else if (paypalToken) {
                 mostrarMensaje('Confirmando captura en PayPal Sandbox...', 'warning');
-                const pago = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}/paypal/capturar`, {
-                    method: 'POST',
-                    body: { idOrdenExterna: paypalToken }
-                });
+                let pago;
+                try {
+                    pago = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}/paypal/capturar`, {
+                        method: 'POST', body: { idOrdenExterna: paypalToken }
+                    });
+                } catch (error) {
+                    // Ante una respuesta incierta, consultar estado antes de volver a ofrecer cobro.
+                    pubMetodosCard.classList.add('hidden');
+                    await cargarDetalleSinLoops();
+                    throw error;
+                }
                 mostrarMensaje(`Pago en PayPal aprobado (${pago.codigoOperacion}).`, 'ok');
                 mostrarRecibo(pago);
                 await cargarDetalleSinLoops();
@@ -128,6 +143,8 @@
         try {
             const d = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}`);
             document.getElementById('pubEstado').textContent = d.estado;
+            if (bloquearCapturaPendiente(d)) return;
+            if (!d.pagado && !d.expirado && !d.bloqueado) pubMetodosCard.classList.remove('hidden');
         } catch { /* ignore */ }
     }
 
