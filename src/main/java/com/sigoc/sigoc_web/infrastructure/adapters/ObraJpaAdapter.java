@@ -2,7 +2,7 @@ package com.sigoc.sigoc_web.infrastructure.adapters;
 
 import com.sigoc.sigoc_web.domain.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.domain.models.Obra;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.domain.ports.out.AdministracionObraPort;
 import com.sigoc.sigoc_web.infrastructure.entities.ObraEntity;
 import com.sigoc.sigoc_web.infrastructure.repositories.ObraJpaRepository;
 import org.springframework.stereotype.Repository;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class ObraJpaAdapter implements ObraPort {
+public class ObraJpaAdapter implements AdministracionObraPort {
 
     private final ObraJpaRepository repository;
 

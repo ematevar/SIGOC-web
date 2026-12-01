@@ -3,7 +3,7 @@ package com.sigoc.sigoc_web.application.usecases;
 import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaMaterialPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import org.junit.jupiter.api.BeforeEach;
@@ -165,7 +165,7 @@ class ObrasPartidasTest {
 
     // ---------- Fakes ----------
 
-    private static final class ObrasEnMemoria implements ObraPort {
+    private static final class ObrasEnMemoria implements ObrasPrueba {
         // Doble unitario sin garantia de bloqueo de BD.
         @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
 

@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
 
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.domain.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
@@ -69,7 +70,7 @@ class FacturacionPagosTest {
 
     @Test
     void flujoAutomaticoValorizacionCv01PdfYPagoConIntegridad() {
-        ObraPort obraPort = obraOperable(1);
+        ObrasPrueba obraPort = obraOperable(1);
         PartidasFake partidaPort = new PartidasFake(1);
         AvancesFake avancePort = new AvancesFake();
         avancePort.datos.add(new AvancePartida(1, 1, LocalDate.of(2026, 10, 15), new BigDecimal("50.00"), "Ok", 2, true, null));
@@ -152,7 +153,7 @@ class FacturacionPagosTest {
     @Test
     void cincoRechazosBloqueanElEnlaceTreintaMinutosYRenovarLoReinicia() {
         RelojMovil reloj = new RelojMovil();
-        ObraPort obraPort = obraOperable(1);
+        ObrasPrueba obraPort = obraOperable(1);
         PartidasFake partidaPort = new PartidasFake(1);
         AvancesFake avancePort = new AvancesFake();
         avancePort.datos.add(new AvancePartida(1, 1, LocalDate.of(2026, 10, 15), new BigDecimal("50.00"), "Ok", 2, true, null));
@@ -223,10 +224,10 @@ class FacturacionPagosTest {
         assertEquals(CONTADOR.idUsuario(), tc.getIdUsuarioRegistro());
     }
 
-    private static ObraPort obraOperable(int id) {
+    private static ObrasPrueba obraOperable(int id) {
         Obra obra = new Obra(id, "Hospital Norte", "MINSA", "Piura", new BigDecimal("500000"),
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), "En Ejecución", true, null);
-        return new ObraPort() {
+        return new ObrasPrueba() {
         // Doble unitario sin garantia de bloqueo de BD.
         @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
 

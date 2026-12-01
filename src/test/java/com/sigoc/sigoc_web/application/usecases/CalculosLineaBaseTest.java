@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
 
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ class CalculosLineaBaseTest {
 
     @Test
     void avanceActualYValorizacionACorteConservanResultadosDistintosYDesempatePorId() {
-        ObraPort obras = mock(ObraPort.class);
+        ObrasPrueba obras = mock(ObrasPrueba.class);
         PartidaPort partidas = mock(PartidaPort.class);
         AvancePartidaPort avances = mock(AvancePartidaPort.class);
         ValorizacionPort valorizaciones = mock(ValorizacionPort.class);
@@ -52,7 +53,7 @@ class CalculosLineaBaseTest {
 
     @Test
     void obraSinPartidasDevuelveAvanceCeroConEscalaDos() {
-        ObraPort obras = mock(ObraPort.class);
+        ObrasPrueba obras = mock(ObrasPrueba.class);
         PartidaPort partidas = mock(PartidaPort.class);
         Obra obra = new Obra(); obra.setActivo(true);
         when(obras.findById(7)).thenReturn(Optional.of(obra));

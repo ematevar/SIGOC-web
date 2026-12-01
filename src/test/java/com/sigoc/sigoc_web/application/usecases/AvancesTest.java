@@ -4,7 +4,7 @@ import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.domain.ports.out.AvancePartidaPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -83,7 +83,7 @@ class AvancesTest {
         assertEquals(new BigDecimal("35.00"), gestionarAvance.obtenerAvanceObra(gerente, 1));
     }
 
-    private static final class ObrasFake implements ObraPort {
+    private static final class ObrasFake implements ObrasPrueba {
         // Doble unitario sin garantia de bloqueo de BD.
         @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
 

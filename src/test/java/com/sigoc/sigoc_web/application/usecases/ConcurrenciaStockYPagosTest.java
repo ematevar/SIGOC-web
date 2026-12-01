@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.application.usecases;
 
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
 import com.sigoc.sigoc_web.fixtures.MaterialesPrueba;
 import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
@@ -67,7 +68,7 @@ class ConcurrenciaStockYPagosTest {
             @Override public Partida guardar(Partida p) { return p; }
             @Override public void desactivar(Integer id) {}
         };
-        ObraPort obraPort = new ObraPort() {
+        ObrasPrueba obraPort = new ObrasPrueba() {
         // Doble unitario sin garantia de bloqueo de BD.
         @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
 
@@ -204,7 +205,7 @@ class ConcurrenciaStockYPagosTest {
                 return p;
             }
         };
-        ObraPort obraPort = new ObraPort() {
+        ObrasPrueba obraPort = new ObrasPrueba() {
         // Doble unitario sin garantia de bloqueo de BD.
         @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
 
