@@ -1,4 +1,7 @@
 package com.sigoc.sigoc_web.domain.services;
+import com.sigoc.sigoc_web.modules.obras.domain.models.AvancePartida;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.domain.services.CalculoAvance;
 import com.sigoc.sigoc_web.domain.models.*;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;

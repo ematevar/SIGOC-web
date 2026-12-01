@@ -1,5 +1,5 @@
 package com.sigoc.sigoc_web.integration.read;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaMaterialPresupuestable;
+import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;

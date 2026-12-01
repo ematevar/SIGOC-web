@@ -1,5 +1,5 @@
 package com.sigoc.sigoc_web.integration.read;
-import com.sigoc.sigoc_web.domain.ports.out.ConsultaDependenciasObra;
+import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasObra;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
