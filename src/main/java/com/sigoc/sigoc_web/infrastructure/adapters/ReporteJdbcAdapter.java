@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure.adapters;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 
 import com.sigoc.sigoc_web.domain.models.Reporte;
 import com.sigoc.sigoc_web.domain.services.EstadosAsistencia;

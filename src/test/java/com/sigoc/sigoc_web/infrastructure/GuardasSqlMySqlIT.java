@@ -1,4 +1,9 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasObra;
+import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasPartida;
+import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarPartidaUseCase;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
 import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -70,7 +75,7 @@ class GuardasSqlMySqlIT {
         jdbc.update("UPDATE "+tabla+" SET activo=1");assertTrue(partidas.tieneMovimientos(200));
     }
     @Autowired ConsultaMaterialPresupuestable materiales;
-    @Autowired com.sigoc.sigoc_web.domain.ports.in.GestionarPartidaUseCase gestionarPartida;
+    @Autowired com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarPartidaUseCase gestionarPartida;
     @Test void materialActivoInactivoYAusente(){
         assertTrue(materiales.existeMaterialActivo(300));assertFalse(materiales.existeMaterialActivo(999));
         jdbc.update("UPDATE material SET activo=0 WHERE id_material=300");

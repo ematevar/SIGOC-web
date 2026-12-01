@@ -1,4 +1,6 @@
 package com.sigoc.sigoc_web.infrastructure;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 
 import com.sigoc.sigoc_web.domain.models.FormatoExportacion;

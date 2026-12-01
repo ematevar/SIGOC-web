@@ -1,4 +1,7 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasObra;
+import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarObra;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 import com.sigoc.sigoc_web.support.clientes.application.usecases.GestionarCliente;
 import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;

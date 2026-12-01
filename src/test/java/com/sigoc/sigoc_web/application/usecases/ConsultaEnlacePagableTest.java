@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;

@@ -1,11 +1,15 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarAvance;
+import com.sigoc.sigoc_web.modules.obras.domain.models.AvancePartida;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.AvancePartidaPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.AvancePartidaPort;
 import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
-import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
