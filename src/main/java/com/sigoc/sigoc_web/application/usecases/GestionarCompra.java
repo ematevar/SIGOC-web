@@ -13,7 +13,7 @@ import com.sigoc.sigoc_web.domain.ports.out.CompraPort;
 import com.sigoc.sigoc_web.domain.ports.out.StockMaterialPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaObraPort;
 import com.sigoc.sigoc_web.domain.ports.out.ProveedorPort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

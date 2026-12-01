@@ -1,4 +1,5 @@
 package com.sigoc.sigoc_web.infrastructure.security;
+import com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.models.RolSistema;
 import java.io.ObjectInputStream;

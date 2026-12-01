@@ -12,7 +12,7 @@ import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.ports.out.PasswordHasherPort;
 import com.sigoc.sigoc_web.domain.ports.out.RolPort;
 import com.sigoc.sigoc_web.domain.ports.out.AdministracionUsuariosPort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.time.Clock;
 import java.util.List;

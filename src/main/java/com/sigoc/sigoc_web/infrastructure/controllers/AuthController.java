@@ -5,7 +5,7 @@ import com.sigoc.sigoc_web.domain.ports.in.AutenticarUsuarioUseCase;
 import com.sigoc.sigoc_web.domain.ports.in.CambiarClaveUseCase;
 import com.sigoc.sigoc_web.infrastructure.controllers.dto.AuthDtos.*;
 import com.sigoc.sigoc_web.infrastructure.security.CaptchaImagenRenderer;
-import com.sigoc.sigoc_web.infrastructure.security.SesionHttp;
+import com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;

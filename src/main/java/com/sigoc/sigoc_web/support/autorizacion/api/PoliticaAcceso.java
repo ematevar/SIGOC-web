@@ -1,4 +1,4 @@
-package com.sigoc.sigoc_web.domain.services;
+package com.sigoc.sigoc_web.support.autorizacion.api;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.domain.models.RolSistema;

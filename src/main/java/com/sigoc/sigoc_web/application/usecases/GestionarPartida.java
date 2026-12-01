@@ -12,7 +12,7 @@ import com.sigoc.sigoc_web.domain.ports.out.PartidaMaterialPort;
 import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaMaterialPresupuestable;
 import com.sigoc.sigoc_web.domain.ports.out.ConsultaDependenciasPartida;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

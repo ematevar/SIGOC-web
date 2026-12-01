@@ -5,7 +5,7 @@ import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.ConsultarAuditoriaUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.util.List;
 

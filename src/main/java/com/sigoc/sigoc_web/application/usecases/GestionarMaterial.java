@@ -6,7 +6,7 @@ import com.sigoc.sigoc_web.domain.models.Material;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.domain.ports.in.GestionarMaterialUseCase;
 import com.sigoc.sigoc_web.domain.ports.out.CatalogoMaterialPort;
-import com.sigoc.sigoc_web.domain.services.PoliticaAcceso;
+import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
