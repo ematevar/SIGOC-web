@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 /** Se registra al conmutar conjuntamente los mappings de planilla. */
+@RestController
 @RequestMapping("/api/finanzas/planillas")
 public class PlanillaController {
     private final GestionarPlanillaUseCase gestionarPlanilla;
