@@ -111,7 +111,9 @@ async function navegar(page,label){await page.locator('#sidebarNav button').filt
   });
   await require('./fase3-flujos.cjs')({browser,base,escenario,nuevaPagina,login,navegar,listo});
   assert.deepEqual(informe.page_errors,[]);assert.deepEqual(informe.api_errors,[]);
-  assert.ok(informe.assets.length>0);assert.ok(informe.assets.every(a=>a.status===200 && /javascript/.test(a.mime)),JSON.stringify(informe.assets));
+  assert.ok(informe.assets.length>0);
+  const assetsJavaScript=new Set(informe.assets.filter(a=>a.status===200 && /javascript/.test(a.mime)).map(a=>a.url));
+  assert.ok(informe.assets.every(a=>a.status===304?assetsJavaScript.has(a.url):a.status===200 && /javascript/.test(a.mime)),JSON.stringify(informe.assets));
   informe.passed=true;informe.active_scenario=null;
  }catch(e){console.error(e);informe.error=String(e);process.exitCode=1;}
  finally{
