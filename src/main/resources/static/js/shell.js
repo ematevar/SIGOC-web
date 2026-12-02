@@ -111,8 +111,19 @@ async function cargarAlertasStock(actual=revision) {
     }
 }
 
+// Menú lateral como drawer en pantallas angostas (el CSS decide cuándo aplica)
+const sidebar = document.getElementById('appSidebar');
+const btnMenu = document.getElementById('btnMenu');
+const fondoMenu = document.getElementById('sidebarBackdrop');
+
+function alternarMenu(abierto) {
+    sidebar?.classList?.toggle('is-open', abierto);
+    btnMenu?.setAttribute?.('aria-expanded', String(abierto));
+}
+
 async function seleccionarModulo(id) {
     const actual=++revision;
+    alternarMenu(false);
     moduloActual = id;
     ocultarAlerta();
     renderSidebar();
@@ -407,7 +418,15 @@ function abrirModalClave(obligatorio) {
     modalClave.classList.remove('hidden');
 }
 
-document.getElementById('btnAbrirClave').onclick = () => abrirModalClave(false);
+document.getElementById('btnAbrirClave').onclick = () => { alternarMenu(false); abrirModalClave(false); };
+if (btnMenu) btnMenu.onclick = () => alternarMenu(!sidebar?.classList?.contains('is-open'));
+if (fondoMenu) fondoMenu.onclick = () => alternarMenu(false);
+document.addEventListener?.('keydown', e => {
+    if (e.key !== 'Escape' || !sidebar?.classList?.contains('is-open')) return;
+    alternarMenu(false);
+    btnMenu?.focus?.();
+});
+globalThis.window?.matchMedia?.('(max-width: 900px)').addEventListener?.('change', () => alternarMenu(false));
 btnCancelarClave.onclick = () => modalClave.classList.add('hidden');
 
 document.getElementById('formClave').onsubmit = async (e) => {

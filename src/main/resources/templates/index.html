@@ -18,7 +18,7 @@
       th:data-csrf="${csrfToken}">
 
 <div class="app-shell">
-    <aside class="sidebar">
+    <aside id="appSidebar" class="sidebar">
         <div class="sidebar-header">
             <span class="brand-mark">
                 <img th:src="@{/images/logo_sigoc.png}" src="/images/logo_sigoc.png" alt="Logo SIGOC">
@@ -38,11 +38,15 @@
             </div>
         </div>
     </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
     <div class="main-area">
         <header class="topbar">
-            <div id="viewBreadcrumb" class="breadcrumb">Inicio</div>
-            <div id="viewTitle" class="topbar-title">Panel de Control</div>
+            <button type="button" id="btnMenu" class="btn-menu" aria-label="Abrir menú" aria-controls="appSidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+            <div class="topbar-text">
+                <div id="viewBreadcrumb" class="breadcrumb">Inicio</div>
+                <div id="viewTitle" class="topbar-title">Panel de Control</div>
+            </div>
         </header>
 
         <main class="content">
