@@ -1,7 +1,8 @@
 # ms-inteligencia
 
 Microservicio de IA de SIGOC. Lee la foto o el PDF de una factura con Gemini y devuelve
-los datos como **propuesta** para que una persona los revise. No tiene base de datos y
+los datos como **propuesta** para que una persona los revise. Si la foto trae el QR de SUNAT,
+lo usa para comprobar los datos clave que leyó la IA. No tiene base de datos y
 no guarda nada: SIGOC sigue siendo el único que registra compras, con sus propias reglas.
 
 - Java 21 · Spring Boot 4.1.2 (las mismas versiones que SIGOC)
@@ -15,6 +16,7 @@ domain/          Reglas puras, sin Spring: Documento, FacturaLeida, VerificadorF
 application/     Caso de uso LeerFactura y sus puertos (entrada y salida)
 infrastructure/
   gemini/        Único lugar que conoce a Google (adaptador del puerto de salida)
+  qr/            Lee el QR de la foto con ZXing, sin internet ni IA
   web/           API HTTP, clave interna y errores
   config/        Conecta las piezas
 ```
@@ -79,12 +81,24 @@ Respuesta 200:
   "igv": 477.00,
   "total": 3127.00,
   "advertencias": [],
+  "verificacionQr": "COINCIDE",
   "requiereRevision": true
 }
 ```
 
 Cualquier campo puede venir `null` si no se leyó. `advertencias` dice qué revisar
 (RUC que no pasa el dígito verificador de SUNAT, montos que no cuadran, fecha futura…).
+
+`verificacionQr`:
+
+| Valor | Significado |
+|---|---|
+| `COINCIDE` | La foto trae el QR de SUNAT y RUC, serie, número, fecha, IGV y total coinciden con lo que leyó la IA |
+| `NO_COINCIDE` | Algo no coincide; `advertencias` dice qué (por ejemplo: "El QR dice total 4820.60, pero la IA leyó 4802.60. Revisa la foto.") |
+| `SIN_QR` | No se encontró un QR de SUNAT (comprobante de papel, PDF, WEBP o QR ilegible). La lectura con IA vale igual |
+
+El QR **no reemplaza a la IA**: solo trae los datos generales, no los materiales ni los precios.
+Tampoco corrige nada: avisa y la persona decide.
 
 Errores (siempre `{codigo, mensaje}`):
 
@@ -102,8 +116,9 @@ Errores (siempre `{codigo, mensaje}`):
 .\mvnw.cmd test
 ```
 
-29 pruebas: reglas del dominio, caso de uso, adaptador de Gemini simulado (no gasta cuota),
-API completa por HTTP y reglas de arquitectura.
+50 pruebas: reglas del dominio (incluida la comparación con el QR), caso de uso, adaptador de
+Gemini simulado (no gasta cuota), lector de QR con imágenes generadas, API completa por HTTP
+y reglas de arquitectura.
 
 ## Privacidad
 

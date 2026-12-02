@@ -50,4 +50,11 @@ class ArquitecturaHexagonalTest {
                         BASE + ".application.service..", BASE + ".application.port.out..")
                 .check(CLASES);
     }
+
+    @Test
+    void soloElAdaptadorDeQrConoceZxing() {
+        noClasses().that().resideOutsideOfPackage(BASE + ".infrastructure.qr..")
+                .should().dependOnClassesThat().resideInAPackage("com.google.zxing..")
+                .check(CLASES);
+    }
 }

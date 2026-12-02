@@ -22,6 +22,7 @@ public record LecturaFacturaResponse(
         BigDecimal igv,
         BigDecimal total,
         List<String> advertencias,
+        String verificacionQr,
         boolean requiereRevision
 ) {
     public record Item(String descripcion, String unidad, BigDecimal cantidad, BigDecimal precioUnitario,
@@ -37,6 +38,7 @@ public record LecturaFacturaResponse(
                         .toList(),
                 f.subtotal(), f.igv(), f.total(),
                 f.advertencias(),
+                f.verificacionQr().name(),
                 true);
     }
 }
