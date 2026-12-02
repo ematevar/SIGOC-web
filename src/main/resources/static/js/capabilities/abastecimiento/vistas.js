@@ -66,7 +66,7 @@ async function renderMateriales() {
 }
 async function renderProveedores() {
     const proveedores = await api('/api/proveedores');
-    const puedeEscribir = sesion.rol === 'GERENTE';
+    const puedeEscribir = ['GERENTE', 'ALMACENERO'].includes(sesion.rol);
     if(!esVistaActual())return;
     moduleContainer.innerHTML = `
         ${puedeEscribir ? `
@@ -79,7 +79,7 @@ async function renderProveedores() {
                 <div class="form-group"><label>Dirección</label><input id="prDir"></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Guardar</button></div>
             </form>
-        </div>` : '<div class="alert alert-info">Vista de consulta (solo el Gerente gestiona proveedores).</div>'}
+        </div>` : '<div class="alert alert-info">Vista de consulta (solo Gerente o Almacenero gestionan proveedores).</div>'}
         <div class="card">
             <h3>Proveedores Activos</h3>
             <div class="table-wrap"><table>
