@@ -79,6 +79,7 @@ a { color: var(--blue); }
 
 .form-group { margin-bottom: 0.875rem; min-width: 0; }
 .form-grid .form-group { margin-bottom: 0; }
+.form-grid + .alert { margin-top: 0.875rem; }
 
 /* Grupos con varios botones ocupan dos columnas para no partirse */
 @media (min-width: 861px) {
@@ -152,6 +153,7 @@ input[readonly] {
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
+    max-width: 100%;
     height: var(--control-h);
     padding: 0 0.9375rem;
     border: 1px solid transparent;
@@ -192,6 +194,8 @@ input[readonly] {
    ========================================================================== */
 
 .card {
+    min-width: 0;
+    max-width: 100%;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -203,6 +207,7 @@ input[readonly] {
     margin: 0 0 1rem;
     font-size: 0.875rem;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 /* Encabezado de tarjeta separado por una regla de 1px */
@@ -306,6 +311,7 @@ td .btn + .btn { margin-left: 0.25rem; }
     border-radius: var(--radius-sm);
     background: var(--surface);
     font-size: 0.8125rem;
+    overflow-wrap: anywhere;
 }
 
 .alert:empty { display: none; }
@@ -335,6 +341,7 @@ td .btn + .btn { margin-left: 0.25rem; }
 .tabs {
     display: inline-flex;
     flex-wrap: wrap;
+    max-width: 100%;
     gap: 0.25rem;
     padding: 0.25rem;
     margin-bottom: 1rem;
@@ -538,16 +545,19 @@ td .btn + .btn { margin-left: 0.25rem; }
     border-bottom: 1px solid var(--border);
 }
 
-.topbar-text { min-width: 0; }
+.topbar-text { min-width: 0; flex: 1; }
 
 .btn-menu, .sidebar-backdrop { display: none; }
 
 .breadcrumb {
+    overflow: hidden;
     color: var(--muted);
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.05em;
+    text-overflow: ellipsis;
     text-transform: uppercase;
+    white-space: nowrap;
     line-height: 1.4;
 }
 
@@ -677,6 +687,8 @@ td .btn + .btn { margin-left: 0.25rem; }
     align-items: center;
     justify-content: space-between;
     gap: 0.625rem;
+    width: 100%;
+    min-width: 0;
     min-height: 2.875rem;
     padding: 0.5rem 0.75rem;
     background: var(--surface);
@@ -691,7 +703,8 @@ td .btn + .btn { margin-left: 0.25rem; }
     transition: background-color 0.12s, border-color 0.12s;
 }
 
-.shortcut::after { content: "→"; color: var(--blue); font-weight: 700; }
+.shortcut > span { min-width: 0; overflow-wrap: anywhere; }
+.shortcut::after { content: "→"; flex-shrink: 0; color: var(--blue); font-weight: 700; }
 .shortcut:hover { background: var(--blue-soft); border-color: var(--blue); }
 .shortcut:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .shortcut small { display: block; color: var(--muted); font-size: 0.6875rem; font-weight: 500; }
@@ -712,7 +725,7 @@ td .btn + .btn { margin-left: 0.25rem; }
     flex-direction: column;
     justify-content: space-between;
     gap: 2rem;
-    padding: 2.5rem 3rem;
+    padding: 2.5rem clamp(2rem, 4.5vw, 5.5rem);
     color: #cbd5e1;
     background-color: var(--navy-dark);
     background-image:
@@ -721,7 +734,8 @@ td .btn + .btn { margin-left: 0.25rem; }
     background-size: 32px 32px;
 }
 
-.login-brand-id { display: flex; align-items: center; gap: 0.875rem; }
+.login-brand-id { display: flex; align-items: center; gap: 0.875rem; min-width: 0; }
+.login-brand-id > div { min-width: 0; }
 .login-brand-id .brand-mark { width: 3.625rem; height: 3.625rem; border-radius: var(--radius); }
 .login-brand-id .brand-mark img { width: 3rem; height: 3rem; }
 .login-brand-id .brand-name { font-size: 1.3125rem; }
@@ -735,7 +749,7 @@ td .btn + .btn { margin-left: 0.25rem; }
 
 .login-foot { color: #7787a6; font-size: 0.75rem; }
 
-.login-main { display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; background: var(--bg); }
+.login-main { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 2rem 1.25rem; background: var(--bg); }
 
 .login-card {
     width: 100%;
@@ -748,6 +762,7 @@ td .btn + .btn { margin-left: 0.25rem; }
 
 .brand-badge {
     display: inline-block;
+    max-width: 100%;
     margin-bottom: 0.625rem;
     padding: 3px 0.5rem;
     border: 1px solid #c7d7fe;
@@ -765,7 +780,7 @@ td .btn + .btn { margin-left: 0.25rem; }
 .login-card input { height: 2.5rem; }
 
 .captcha-row { display: flex; gap: 0.5rem; align-items: stretch; margin-bottom: 0.5rem; }
-.captcha-row .btn { width: 3rem; height: auto; min-height: 3.5rem; padding: 0; font-size: 1.125rem; }
+.captcha-row .btn { width: 3rem; flex-shrink: 0; height: auto; min-height: 3.5rem; padding: 0; font-size: 1.125rem; }
 
 .captcha-code {
     display: flex;
@@ -781,22 +796,26 @@ td .btn + .btn { margin-left: 0.25rem; }
     font-family: var(--font-mono);
     font-size: 1.3125rem;
     font-weight: 700;
-    letter-spacing: 6px;
+    letter-spacing: 0.375rem;
     user-select: none;
 }
 
-.captcha-code img { max-width: 100%; }
+.captcha-code img { max-width: 100%; height: 2.875rem; width: auto; object-fit: contain; border-radius: var(--radius-sm); display: block; }
 
 #captchaInput { font-family: var(--font-mono); letter-spacing: 0.12em; }
 #captchaInput::placeholder { font-family: var(--font-ui); letter-spacing: normal; }
 
 #btnLogin { margin-top: 0.25rem; }
 
+/* Escala de controles de auditoría acorde a rem */
+.form-group:has(> #audFiltroAccion) { min-width: min(13.75rem, 100%) !important; flex: 1 1 13.75rem; }
+.form-group:has(> #audLimite) { width: 7.5rem !important; }
+
 /* ==========================================================================
    Adaptación a pantallas pequeñas
    ========================================================================== */
 
-/* Portátiles de poca altura: menú compacto para ver todos los módulos */
+/* Portátiles de poca altura: menú compacto y login sin scroll innecesario */
 @media (min-width: 901px) and (max-height: 900px) {
     .sidebar-nav { padding-top: 2px; padding-bottom: 0.375rem; }
     .nav-btn[data-grupo] { margin-top: 1.625rem; }
@@ -804,6 +823,15 @@ td .btn + .btn { margin-left: 0.25rem; }
     .nav-btn { min-height: 1.75rem; padding-top: 3px; padding-bottom: 3px; font-size: 0.78125rem; }
     .sidebar-user { padding-top: 0.5rem; padding-bottom: 0.625rem; }
     .user-actions { margin-top: 0.4375rem; }
+}
+
+@media (min-width: 861px) and (max-height: 780px) {
+    .login-brand { padding: 1.75rem 2.5rem; gap: 1.25rem; }
+    .login-areas { margin-top: 1.125rem; }
+    .login-main { padding: 1rem 1.25rem; }
+    .login-card { padding: 1.375rem 1.625rem; }
+    .login-subtitle { margin-bottom: 0.875rem; }
+    .login-card .form-group { margin-bottom: 0.6875rem; }
 }
 
 @media (max-width: 1100px) {
@@ -852,14 +880,6 @@ td .btn + .btn { margin-left: 0.25rem; }
     .topbar { padding: 0 1rem; }
 }
 
-/* Celular: margenes ajustados y modales apilados */
-@media (max-width: 600px) {
-    .content { padding-inline: 0.75rem; }
-    .modal-card { max-height: calc(100dvh - 2rem); padding: 1.125rem; }
-    .modal-actions { flex-direction: column-reverse; }
-    .modal-actions .btn { width: 100%; }
-}
-
 @media (max-width: 860px) {
     .login-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .login-brand { padding: 1.125rem 1.25rem; }
@@ -873,15 +893,33 @@ td .btn + .btn { margin-left: 0.25rem; }
     input[type="checkbox"], input[type="radio"] { width: 1.375rem; height: 1.375rem; }
     td input, td select { height: 2.75rem; }
     td input[type="checkbox"] { height: 1.375rem; }
-    .tabs .btn, .login-card input { height: 2.75rem; }
+    .tabs .btn, .login-card input, .btn-block { height: 2.75rem; }
     .btn-sm { min-width: 2.75rem; }
     .nav-btn { min-height: 2.75rem; }
     .btn-menu { width: 2.75rem; height: 2.75rem; }
     .kpi-grid, .shortcut-list, .dash-grid, .form-grid { grid-template-columns: minmax(0, 1fr); }
     .form-grid > * { grid-column: 1 / -1 !important; }
-    .content div[style*="display:flex"] { flex-wrap: wrap; }
+    .content div[style*="display:flex"], .content div[style*="display: flex"] { flex-wrap: wrap; row-gap: 0.5rem; }
     /* El grafico se desplaza en horizontal en lugar de encogerse hasta ser ilegible */
     .chart-box > svg { min-width: 36rem; }
+}
+
+/* Celular: margenes ajustados, pestañas fluidas y modales apilados */
+@media (max-width: 600px) {
+    .content { padding-inline: 0.75rem; }
+    .card { padding: 1rem; }
+    .card > h3:first-child { margin: -1rem -1rem 0.875rem !important; padding: 0.75rem 1rem; }
+    .tabs { display: flex; width: 100%; }
+    .tabs .btn { flex: 1 1 auto; height: auto; min-height: var(--control-h); padding: 0.4375rem 0.625rem; white-space: normal; text-align: center; }
+    .content .btn { white-space: normal; height: auto; min-height: var(--control-h); padding-block: 0.4375rem; text-align: center; }
+    .form-group:has(> #audFiltroAccion) { flex-basis: 100%; }
+    .modal-card { max-height: calc(100dvh - 2rem); padding: 1.125rem; }
+    .modal-actions { flex-direction: column-reverse; }
+    .modal-actions .btn { width: 100%; }
+    .login-brand { padding: 0.875rem 1rem; }
+    .login-main { padding: 1rem 0.75rem; }
+    .login-card { padding: 1.25rem; }
+    .captcha-code { letter-spacing: 0.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
