@@ -44,6 +44,7 @@ Los scripts SQL del esquema y migraciones se encuentran en `sql/`:
 - `sql/sigoc_datos_iniciales.sql`
 - `sql/sigoc_web_modulo_pagos.sql`
 - `sql/sigoc_web_migracion_v2.sql` (rol `CONTADOR`, `tipo_cambio`, FK `obra.id_cliente`, columnas de valorización/comprobante/pago en línea y auditoría general)
+- `sql/sigoc_web_migracion_v5_biometria.sql` (tabla `plantilla_facial` y método/confianza en `asistencia`; **obligatoria** antes de ejecutar esta versión)
 
 Copia `.env.example` a `.env` y define `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, y opcionalmente `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET`.
 

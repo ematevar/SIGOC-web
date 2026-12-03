@@ -67,7 +67,10 @@ public class AsistenciaJpaAdapter implements AsistenciaPort {
     @Override
     @Transactional
     public Asistencia guardar(Asistencia asistencia) {
-        AsistenciaEntity e = new AsistenciaEntity();
+        // Con id se actualiza la fila existente (marcación de salida), conservando su auditoría.
+        AsistenciaEntity e = asistencia.getIdAsistencia() == null
+                ? new AsistenciaEntity()
+                : repository.findById(asistencia.getIdAsistencia()).orElseThrow();
         e.setIdEmpleado(asistencia.getIdEmpleado());
         e.setIdObra(asistencia.getIdObra());
         e.setFecha(asistencia.getFecha());
@@ -75,11 +78,15 @@ public class AsistenciaJpaAdapter implements AsistenciaPort {
         e.setHoraSalida(asistencia.getHoraSalida());
         e.setEstado(asistencia.getEstado());
         e.setActivo(true);
+        e.setMetodoEntrada(asistencia.getMetodoEntrada());
+        e.setMetodoSalida(asistencia.getMetodoSalida());
+        e.setConfianzaEntrada(asistencia.getConfianzaEntrada());
+        e.setConfianzaSalida(asistencia.getConfianzaSalida());
         return toModel(repository.saveAndFlush(e));
     }
 
     private Asistencia toModel(AsistenciaEntity e) {
-        return new Asistencia(
+        Asistencia modelo = new Asistencia(
                 e.getIdAsistencia(),
                 e.getIdEmpleado(),
                 e.getIdObra(),
@@ -90,5 +97,10 @@ public class AsistenciaJpaAdapter implements AsistenciaPort {
                 e.isActivo(),
                 e.getFechaBorrado()
         );
+        modelo.setMetodoEntrada(e.getMetodoEntrada());
+        modelo.setMetodoSalida(e.getMetodoSalida());
+        modelo.setConfianzaEntrada(e.getConfianzaEntrada());
+        modelo.setConfianzaSalida(e.getConfianzaSalida());
+        return modelo;
     }
 }
