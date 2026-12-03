@@ -33,6 +33,14 @@ import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TentativaCapturaPor
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TipoCambioPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TransaccionPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.EnrolarRostro;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.MarcarAsistenciaFacial;
+import com.sigoc.sigoc_web.modules.personal.domain.models.UmbralesBiometricos;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.EnrolarRostroUseCase;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.MarcarAsistenciaFacialUseCase;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.MotorReconocimientoFacialPort;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.PlantillaFacialPort;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.RetoVidaPort;
 import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarAsistencia;
 import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarEmpleado;
 import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarPlanilla;
@@ -105,6 +113,7 @@ import com.sigoc.sigoc_web.modules.finanzas.infrastructure.config.RegistroFinanc
 
 import com.sigoc.sigoc_web.support.clientes.api.ConsultaClientesApi;
 import com.sigoc.sigoc_web.support.clientes.application.ConsultaClientes;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.MarcacionFacialRechazadaException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.modules.identidad.domain.services.CaptchaService;
 import org.springframework.beans.factory.annotation.Value;
@@ -300,6 +309,33 @@ public class CasosUsoConfig {
                                                                  Clock clock, PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarAsistenciaUseCase.class,
                 new GestionarAsistencia(asistenciaPort, empleadoPort, obraPort, clock), txManager);
+    }
+
+    @Bean
+    public UmbralesBiometricos umbralesBiometricos() {
+        return UmbralesBiometricos.porDefecto();
+    }
+
+    @Bean
+    public EnrolarRostroUseCase enrolarRostroUseCase(PlantillaFacialPort plantillaPort, EmpleadoPort empleadoPort,
+                                                     MotorReconocimientoFacialPort motor,
+                                                     AuditoriaEventoPort auditoriaPort, Clock clock,
+                                                     UmbralesBiometricos umbrales,
+                                                     PlatformTransactionManager txManager) {
+        return TransaccionalProxy.envolver(EnrolarRostroUseCase.class,
+                new EnrolarRostro(plantillaPort, empleadoPort, motor, auditoriaPort, clock, umbrales), txManager);
+    }
+
+    @Bean
+    public MarcarAsistenciaFacialUseCase marcarAsistenciaFacialUseCase(PlantillaFacialPort plantillaPort,
+            EmpleadoPort empleadoPort, AsistenciaPort asistenciaPort, ConsultaObrasApi obraPort,
+            MotorReconocimientoFacialPort motor, RetoVidaPort retoPort, AuditoriaEventoPort auditoriaPort,
+            Clock clock, UmbralesBiometricos umbrales, PlatformTransactionManager txManager) {
+        // El rechazo se confirma para no perder el evento de auditoría.
+        return TransaccionalProxy.envolver(MarcarAsistenciaFacialUseCase.class,
+                new MarcarAsistenciaFacial(plantillaPort, empleadoPort, asistenciaPort, obraPort, motor, retoPort,
+                        auditoriaPort, clock, umbrales),
+                txManager, MarcacionFacialRechazadaException.class);
     }
 
     @Bean
