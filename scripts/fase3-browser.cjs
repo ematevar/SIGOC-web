@@ -110,6 +110,7 @@ async function navegar(page,label){await page.locator('#sidebarNav button').filt
    }finally{if(liberar)liberar();await context.close();}
   });
   await require('./fase3-flujos.cjs')({browser,base,escenario,nuevaPagina,login,navegar,listo});
+  await require('./fase4-flujos.cjs')({browser,base,escenario,nuevaPagina,login,navegar,listo});
   assert.deepEqual(informe.page_errors,[]);assert.deepEqual(informe.api_errors,[]);
   assert.ok(informe.assets.length>0);
   const assetsJavaScript=new Set(informe.assets.filter(a=>a.status===200 && /javascript/.test(a.mime)).map(a=>a.url));
