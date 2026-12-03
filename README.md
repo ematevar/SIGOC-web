@@ -48,6 +48,22 @@ Los scripts SQL del esquema y migraciones se encuentran en `sql/`:
 
 Copia `.env.example` a `.env` y define `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, y opcionalmente `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET`.
 
+## Reconocimiento facial
+
+| Variable | Valores | Notas |
+|---|---|---|
+| `SIGOC_BIOMETRIA_MOTOR` | `simulado` (por defecto) u `opencv` | El perfil `prod` exige `opencv`; la imagen Docker ya lo define. |
+| `SIGOC_BIOMETRIA_CLAVE` | 32 bytes en Base64 (AES-256) | Obligatoria en `prod`: sin ella la biometría responde 503. Si se cambia o pierde, hay que volver a enrolar. |
+| `SIGOC_BIOMETRIA_MODELOS_DIR` | `models/face` (por defecto) | Solo para `opencv`. |
+
+Los modelos YuNet y SFace no se versionan. Se descargan y verifican por SHA-256 con:
+
+```powershell
+.\scripts\descargar-modelos-faciales.ps1
+```
+
+En Linux: `sh scripts/descargar-modelos-faciales.sh models/face`. La cámara requiere HTTPS o `localhost`. Pruebas, permisos y rutas: `docs/fase4/reconocimiento-facial.md`.
+
 ## Ejecución y Pruebas
 
 ```powershell
