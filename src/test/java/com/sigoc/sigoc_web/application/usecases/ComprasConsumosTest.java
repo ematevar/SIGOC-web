@@ -1,10 +1,28 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarCompra;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarConsumo;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.CompraMaterial;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.ConsumoMaterial;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.DetalleCompra;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Proveedor;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CompraPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.ConsumoPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.ProveedorPort;
+import com.sigoc.sigoc_web.modules.finanzas.application.usecases.RegistrarFinanzasPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Egreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.EgresoPort;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
+import com.sigoc.sigoc_web.fixtures.MaterialesPrueba;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarCompraUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.*;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.GestionarCompraUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,8 +61,8 @@ class ComprasConsumosTest {
         partidaPort = new PartidasFake();
         materialPort = new MaterialesFake();
 
-        gestionarCompra = new GestionarCompra(compraPort, proveedorPort, obraPort, materialPort, egresoPort, clock);
-        gestionarConsumo = new GestionarConsumo(consumoPort, materialPort, partidaPort, obraPort, clock);
+        gestionarCompra = new GestionarCompra(compraPort, proveedorPort,PuentesObrasPrueba.lectura(obraPort), materialPort, new RegistrarFinanzasPorOrigen(null, egresoPort), clock);
+        gestionarConsumo = new GestionarConsumo(consumoPort, materialPort,PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.lectura(obraPort), clock);
 
         proveedorPort.datos.put(1, new Proveedor(1, "Proveedora SAC", "20123456789", null, null, true));
         obraPort.datos.put(1, new Obra(1, "Colegio", "MINEDU", "Lima",
@@ -144,7 +162,7 @@ class ComprasConsumosTest {
 
     // ---------- Fakes ----------
 
-    private static final class ComprasFake implements CompraPort {
+    static final class ComprasFake implements CompraPort {
         final List<CompraMaterial> compras = new ArrayList<>();
         int seq = 1;
         int ultimosDetalles = 0;
@@ -158,6 +176,9 @@ class ComprasConsumosTest {
             return guardarCompraConDetalles(compra, List.of(detalle));
         }
         @Override public CompraMaterial guardarCompraConDetalles(CompraMaterial compra, List<DetalleCompra> detalles) {
+            if (detalles == null || detalles.isEmpty()) {
+                throw new IllegalArgumentException("Se requiere al menos un detalle de compra.");
+            }
             compra.setIdCompra(seq++);
             ultimosDetalles = detalles.size();
             compras.add(compra);
@@ -206,12 +227,14 @@ class ComprasConsumosTest {
         @Override public void desactivar(Integer id) {}
     }
 
-    private static final class ObrasFake implements ObraPort {
+    private static final class ObrasFake implements ObrasPrueba {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Obra> datos = new LinkedHashMap<>();
         @Override public List<Obra> findAllActivas() { return List.of(); }
         @Override public Optional<Obra> findById(Integer id) { return Optional.ofNullable(datos.get(id)); }
         @Override public Obra guardar(Obra o) { return o; }
-        @Override public boolean tieneMovimientos(Integer id) { return false; }
         @Override public void desactivar(Integer id) {}
         @Override public void cerrar(Integer id) {}
     }
@@ -222,12 +245,14 @@ class ComprasConsumosTest {
         @Override public List<Partida> findActivasByObra(Integer id) { return List.of(); }
         @Override public Optional<Partida> findById(Integer id) { return Optional.ofNullable(datos.get(id)); }
         @Override public BigDecimal sumaPesosActivos(Integer idObra, Integer idEx) { return BigDecimal.ZERO; }
-        @Override public boolean tieneMovimientos(Integer id) { return false; }
         @Override public Partida guardar(Partida p) { return p; }
         @Override public void desactivar(Integer id) {}
     }
 
-    private static final class MaterialesFake implements MaterialPort {
+    private static final class MaterialesFake implements MaterialesPrueba {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Material> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Material> datos = new LinkedHashMap<>();
         @Override public List<Material> findAllActivos() { return List.of(); }
         @Override public List<Material> findAlertasStockMinimo() { return List.of(); }

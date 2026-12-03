@@ -1,10 +1,14 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarMaterial;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarProveedor;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Proveedor;
 
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.MaterialPort;
-import com.sigoc.sigoc_web.domain.ports.out.ProveedorPort;
+import com.sigoc.sigoc_web.fixtures.MaterialesPrueba;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.ProveedorPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -98,7 +102,10 @@ class MaterialesProveedoresTest {
         assertFalse(proveedorPort.findById(p.getIdProveedor()).orElseThrow().isActivo());
     }
 
-    private static final class MaterialesFake implements MaterialPort {
+    private static final class MaterialesFake implements MaterialesPrueba {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Material> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Material> datos = new LinkedHashMap<>();
         int seq = 1;
 

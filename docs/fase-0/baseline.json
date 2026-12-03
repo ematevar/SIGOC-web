@@ -1,0 +1,1466 @@
+{
+  "head": "2157b97c142ae60cb3fcc0848828a54041487a79",
+  "working_tree": [
+    "M src/main/java/com/sigoc/sigoc_web/infrastructure/config/TransaccionalProxy.java",
+    " M src/main/java/com/sigoc/sigoc_web/infrastructure/security/AutenticacionInterceptor.java"
+  ],
+  "files": [
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/AutenticarUsuario.java",
+      "sha256": "6ff84236fe50173fd503428c10fd4bf22d9f2a98fc03698c58094c3823ea329b"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/CambiarClave.java",
+      "sha256": "0f164137cb3649f503df63fa15894b95e276b35f1d0f18540da7c9ab7c6ff75f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/ConsultarAuditoria.java",
+      "sha256": "9c7edd5d12080871fffe7fbe4466671bd2481e0e9ceb8405bf140d097ff7ec0d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarAsistencia.java",
+      "sha256": "3e94d242ee1e1338ebd00f574c432163723f603cbc26a26be9e010c0530333b0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarAvance.java",
+      "sha256": "601e8352daf960e1493512d76486040179e998ea118d1ca0570ec76b188dd36c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarCliente.java",
+      "sha256": "b76fe392e42900e31b94975281cb2435625720d17a099fa705fa45556dc3757b"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarCobranza.java",
+      "sha256": "93b8be387327c9a65a9d76caf52fb5a87e27c4fffd5076ca308f9d47bcbc1bb2"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarCompra.java",
+      "sha256": "93f508e0d06f2dd8d640c673434876f021e5369cc4ae6b5d221a3d1f50930d63"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarComprobante.java",
+      "sha256": "0440b024b9957e0686e2c58e819c6d0bf887f236d850391377127340e37924c3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarConsumo.java",
+      "sha256": "c463a24a1cd7f162d6d06dc18e28908e634868de1cc2362182101ff6bccac3d0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarEgreso.java",
+      "sha256": "6da25dcd33471f1e14575f020ca6af2dd0c628af4231e87b4fc40df13482a317"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarEmpleado.java",
+      "sha256": "891f2882ce9aed1445b735a17a2f4b6761810539eef519efc7ad14a908940780"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarIngreso.java",
+      "sha256": "28f772c7b61548a51c005a11ee4e730959dfe7ac002e579753733bd81c05c361"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarMaterial.java",
+      "sha256": "dfe0b84a24d0b6300cb1f3c3cc7979daa94a9f9005596a75c41cfc13c4789fd3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarObra.java",
+      "sha256": "a20a74363f343f1a2dc61a9861466f4d9424c784e04844d2a3efc67b672495c3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarPartida.java",
+      "sha256": "48155050cb3ba40b7d8d799e3cd8a6aed3c8700d0864d36485b5f0e0ec873ae4"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarPlanilla.java",
+      "sha256": "807fe2763d7a99572c5acb891f38e75ff313108d01030532e95ec539a105c6d9"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarProduccion.java",
+      "sha256": "86b8df5a7026e878ec74b13eb2d9617eff622e829d5eb2307e9b8628f9c07ead"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarProveedor.java",
+      "sha256": "2a35139704c0a8f4eb814714b92b633220c1521827539cbb8d0381353987aaa7"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarReporte.java",
+      "sha256": "fb956921f3f63f0a41db3b106651380da1ebf1c7e66d98c4d6a18738d2635ffd"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarTipoCambio.java",
+      "sha256": "2e7c6f488a3e09b8062c101e5675705f9a81a86eb04136b10a1a83c60cc286dc"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarUsuario.java",
+      "sha256": "0f430d21392e239fee284fd224766fd98057035e4437706a88ecb8749312c31d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/GestionarValorizacion.java",
+      "sha256": "3bd12174d5f96b3bcfea42f9b89427db6fa7a423320bd4fb7aa3d3e629d238e9"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/ProcesarPagoExterno.java",
+      "sha256": "a43fac1c16f4d5dcaa3adab7018cf03863589b1989a602ccf28db32d9f1ca5fb"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/application/usecases/ProcesarPagoTarjeta.java",
+      "sha256": "584e20bbecd0918a33800b69446053f6d9a6f4e98cac500771da579e91b01cf0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/annotations/OperacionSoloLectura.java",
+      "sha256": "4fcd38083ebb4f2ee37a21f569eff6370052a43c92014f2fbe313d3f5bd12b46"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/exceptions/AccesoDenegadoException.java",
+      "sha256": "db255d89b027e91d9288a2793c4a856abdf0b265aa3a5b0a29e5eb70b3e11370"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/exceptions/PagoRechazadoException.java",
+      "sha256": "6e3222d02882f01732b1935885145dd12609da4d9f5df9baf8e182619dedce12"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/exceptions/RecursoNoEncontradoException.java",
+      "sha256": "1c6a884ba3ab0807e1fc59e0af841ea1f2eaaefb33495010abf9fcdbf2892a84"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/exceptions/ReglaNegocioException.java",
+      "sha256": "bb90b15000ffb1fe52c99d219bf4fee8e87e646b885a371dff33ac7f84bcc0e1"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Asistencia.java",
+      "sha256": "db57c5a2c6eafcff4a8c9cdc19b8b90d0b251e37f6d18dd6462157b68961c48e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/AuditoriaEvento.java",
+      "sha256": "089eb8af38b354317af068bde760a3db479543ef92ebb629fbf8a81870e67c0f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/AvancePartida.java",
+      "sha256": "04ca9506b1af48267d53da22dbf70f86268f9502f3c30e2f8fd9f957e0960968"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/CierrePlanilla.java",
+      "sha256": "aad49e90d864cdc30961ab82c2689f7ff1044c622ca19353b4e28db1d1e6a016"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Cliente.java",
+      "sha256": "4e0af7e1925f3bd717ac4f618fa025d2d8ecab165b9c4d05827e41bd4d7dea49"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/CompraMaterial.java",
+      "sha256": "c9f64d0a47665e369268e95be871c9ee5e4e859b0b4526c420958b427fb3fcf3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Comprobante.java",
+      "sha256": "22b716aef0fe1331f3e90949e3ac0639871e1491797ba2d4aa9522c493999dc0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/ConsumoMaterial.java",
+      "sha256": "3b7a3881ef8f95b72dd3ab50b98d6f615154cd3d052877026a907b28a2ca7e85"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/DetalleCompra.java",
+      "sha256": "d29b0d440b7dc1305e43c9ddaff2a24266694ca1e9fcdb492ca3f9e4cc346c70"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Egreso.java",
+      "sha256": "965612b839cbd5b65e9154a99bda955b7c2318449110e924be08e3d5333324e9"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Empleado.java",
+      "sha256": "f9e8992896a4b1da9f9c02800b47efa5d638a6bcd681793135a14ace2af3bb65"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/FormatoExportacion.java",
+      "sha256": "cfa611340650968579e1dcf737e14def57690b7dd2af4a3fd63b8f53bbae7b34"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Ingreso.java",
+      "sha256": "84e18ad57e8d14fd2ebed4d241266ce32f670eadee61ff3652fb5a596bd5699f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Material.java",
+      "sha256": "0428c327712f19e4860be37f8515d543e8139ee205efbb204882d0771f228af2"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Obra.java",
+      "sha256": "da23c991991b418cacd42e2629317be10c5cdf3ec309d968607dd61c64cd9bb8"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Pago.java",
+      "sha256": "8f9a8033abf57bd31f6f3ea940c35025940adf74ad715217cfb7749b6045b1f1"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Partida.java",
+      "sha256": "84fbbbd72d51b18afd75abf5fa8f896761e2e973dd06dd5e6b88ec7113373002"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/PartidaMaterial.java",
+      "sha256": "9779038f0de96bb2c4a61159884234098eddb1ca346bda0bdda11d9dde281df7"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/ProduccionEmpleado.java",
+      "sha256": "b6fdf72265c066ab850f84c7aa899df69c81841708cfd907dab6d1b640efc4d0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Proveedor.java",
+      "sha256": "e3020828d8ab23c1a8f18c9aeef15e40e7b30218f37c919a8a534600c0ccc5ee"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Reporte.java",
+      "sha256": "1efdc046700ca4eea1b4564b7321facda9a0f284461fe4b3812af91c900c3c7d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Rol.java",
+      "sha256": "a083f26f360e1c2f478d619409801de7c507481f7dff159918561ad0a38820fd"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/RolSistema.java",
+      "sha256": "047dacbb6c7bf117e6d2094d476d7518f936ec4dd77f0b4442b868654d9f2293"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/TipoCambio.java",
+      "sha256": "b99efaba24c0019a50fba15ed540775c67de930812b07b4d79336e5fd70bf10c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/TipoReporte.java",
+      "sha256": "6adb4763fb822772eb2a59d3bee7ba5105544443a5890b3586cd0db2068acac1"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Usuario.java",
+      "sha256": "2d7dff8ed8729a99daace6cd914f1324f84dd8312986cbb6ee93a2297212493f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/UsuarioSesion.java",
+      "sha256": "c83ea88d5bd350821dd20ef1cd4ad297ebbc54921aa8f59fbab7afcc7d4bd397"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/models/Valorizacion.java",
+      "sha256": "615cbec569e8e9fa98e2e1b9a5e8df37ff4785769aaf4503fdf757ce3193b9c7"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/AutenticarUsuarioUseCase.java",
+      "sha256": "ac7f751dc4a9e3cca16edf0f8783a71138319029a6c54db1419f19d87ba1bc0b"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/CambiarClaveUseCase.java",
+      "sha256": "e9e21cdb46ddf6ee48b8495120acd0791c5b964c6a45f1cbcee008dcc9d9ea2c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/ConsultarAuditoriaUseCase.java",
+      "sha256": "f6c8126db4c4bc937f2bb11ab310a144f29ddf138b9697d8f7382111db7c671e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GenerarReporteUseCase.java",
+      "sha256": "e97f10770961d6050c1c132c7017da783a82b84049193e15ad308dfb36b5f6ee"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarAsistenciaUseCase.java",
+      "sha256": "89b635a9a4e01ba74e04b9cb93c41808df162534ed04e5ca008119455da6421c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarAvanceUseCase.java",
+      "sha256": "7375392de548038a5de985e85db462ce113b2376e29c519306834784ef45651f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarClienteUseCase.java",
+      "sha256": "cdaec4f44404247fbd992a413f9c3b53ad2b64b422de81bf1c991da6e4ec4569"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarCobranzaUseCase.java",
+      "sha256": "41557ed8b04591acfde54598c6b4910eba40637d5cfb3cbcd1f5e37bfbc5b8e5"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarCompraUseCase.java",
+      "sha256": "be9099ac60219f0163a3eaac2d393f51cf81bad47623d0b1a2745ea00c63deff"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarComprobanteUseCase.java",
+      "sha256": "0dd5e821eb1657f207a7cef510f898c11c932c1cbd1006abe1e169d3871f09d1"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarConsumoUseCase.java",
+      "sha256": "52ff06e9efa586eefed01965b404400ec9a8f50d3a3a467acf39facc5a30d0a5"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarEgresoUseCase.java",
+      "sha256": "11a3101cd4d911c22cc1de792cb81d9088a49757b7431ec934667d46f262dfd0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarEmpleadoUseCase.java",
+      "sha256": "7bb8ba6f4b5b42f65244f37affa2a6f7078f4a75e20964382bbce71695726949"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarIngresoUseCase.java",
+      "sha256": "1c3906ba5d726fe333395232fabb3299dbf6f1d4527c986807b8f76f83465c3b"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarMaterialUseCase.java",
+      "sha256": "3349650253193ce1e6b88150d7a449868ff75661fe18b9cb3b07b73f664d88f5"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarObraUseCase.java",
+      "sha256": "a8734b2e71972b2200ab23cbd0af57410985d8a070fdf8278204cc4abc39a31c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarPartidaUseCase.java",
+      "sha256": "4a9ed04b71b3869c94920c5c98798293b89ceffa30b12b9dbca478486d62e4be"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarPlanillaUseCase.java",
+      "sha256": "b89fea5eb007674e25e8e2f3476f5c92e11a685939ba4b3e437a1977ee0cdcf3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarProduccionUseCase.java",
+      "sha256": "a70e41e2b1dc2b2e6e9e3eb5f6463347d4843467cb299cc8512d8d7915571a1c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarProveedorUseCase.java",
+      "sha256": "cf649ed4bb872c707a93154226c848620da809694bb58ef3ddc11db66509402f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarTipoCambioUseCase.java",
+      "sha256": "725d56db40775b0a1037852a4bdc76a95f25421670f56e3dccb2079bfea52ef3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarUsuarioUseCase.java",
+      "sha256": "ab4d4510442511e281f1f3b1550ee9082e57560394a8ada28600230e62becd7f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/GestionarValorizacionUseCase.java",
+      "sha256": "214078ea4131d35968a1320ce360676a95ae679b1583da68479f48a364b97337"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/ProcesarPagoExternoUseCase.java",
+      "sha256": "0df031915197f5e4bc445cfada60e311441cdba06caa852e11984211f39a525d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/in/ProcesarPagoTarjetaUseCase.java",
+      "sha256": "7e9f99e67cb3c4644acaa0dfcd575a19eab01c921e817dd74d2020db6e8447ef"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/AsistenciaPort.java",
+      "sha256": "94857875177321501050e744a3383a64c690f28c141c946ee42df50efb216df0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/AuditoriaEventoPort.java",
+      "sha256": "b9925db1c2e08946a684d1bf8034f799c2102f036f8ff2ef953f97759ba38d1e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/AvancePartidaPort.java",
+      "sha256": "6cbc9a5ff8bdd26e4fce55645720bd3f5869eb031695455337a18b147791eb8f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/CierrePlanillaPort.java",
+      "sha256": "90526e68254075cd1dbcd00d4bf908f874f7e751e809b391df2c44e492a8c426"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ClientePort.java",
+      "sha256": "ad5ab97b4cb4a428e7159f26a27f8f4d33796bf8bea8b8649bc33ee07e1692f3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/CompraPort.java",
+      "sha256": "464b6bef4360e02520892caa4cae098b58bb492efc25fdbf2c8df3dc09095af4"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ComprobantePort.java",
+      "sha256": "70f431e6ad756da4fcfbdfe3086bc7fcd458b6623ab02160ff5a585a61fd34ea"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ConsumoPort.java",
+      "sha256": "767c41a117b662812304db636785ac3413c8975ff4d556c208a5d9d35de33efd"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/EgresoPort.java",
+      "sha256": "ef1bb9c391b76925f41110f9e3ef9098c3ce5941d50b29acbb121de5af4133bf"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/EmpleadoPort.java",
+      "sha256": "16d87043b55c77454c02817729746cfc836ebe331b0c23a44698afbf03f594b5"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ExportadorComprobantePdfPort.java",
+      "sha256": "c0790f1a8a863946194ee70e2fb6151c399234646e0d6f41f22dc2f12c61320c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ExportadorReportePort.java",
+      "sha256": "7fdb6987feaa1cb15b5d1a85d7c13ef03ff7d78c22272c344137807f74e2d6c0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/IngresoPort.java",
+      "sha256": "171c5ead73d4f078668d2dbb4d89748f2b6e79322224cca7fb5b98786a739fb8"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/IntentosLoginPort.java",
+      "sha256": "2241371f76f1b4bfde882695d309ed4a5e46aba408f35dd4de3b6b1ae5a739df"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/MaterialPort.java",
+      "sha256": "6da46aee9549c58eeca2e241191fe885da9898505cccd271f42a8da8ef7598e3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ObraPort.java",
+      "sha256": "ed5d6f3d4548502edf874d33e3e1965d8ad7a9445dd282890dfaa700a5fa01c7"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/PagoPort.java",
+      "sha256": "d45bae044c1e9f3511f06093d97217542c0dd3f1fee51638d54473f06ee0477d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/PartidaMaterialPort.java",
+      "sha256": "0877667fcf8d45f38f23e4febc17d78323a5699eaae3a66665ad6343609e49d8"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/PartidaPort.java",
+      "sha256": "e42bf3e5f2efe161d3aa967bb77950e7ce043e8d1c1d32e691e5a7df557259ac"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/PasarelaPagoExternaPort.java",
+      "sha256": "32cbe6208c2ee9deb937dabd761a32999a2a5ad08070cc101685e81ffd4a07ed"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/PasarelaTarjetaPort.java",
+      "sha256": "a5b6ed00e4f4694b2e9bd4369f7981f031d0e9156655aaeb3dfea7aae2ccbcad"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/PasswordHasherPort.java",
+      "sha256": "22f53df4d39df1aeb9f6b921a994c17b7cb62663b5150b0466ef9ca1b65b0182"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ProduccionPort.java",
+      "sha256": "3f452607fad79b17e47919a8e52d64a62a40aa860896faea72621d6262039358"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ProveedorPort.java",
+      "sha256": "1c5a104a63b8c48e2649ec02f462dc3de28e2880c16bac197add739929fa1eed"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ReporteQueryPort.java",
+      "sha256": "bba3fb6319238768a1fea2babd6aa1fee7a4659f5a8472a089b285fd74b6f81e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/RolPort.java",
+      "sha256": "36a7d336a94ba98b6f5ba86bda92c7b43bd8d278a99c06708ccad2280320ab88"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/TipoCambioPort.java",
+      "sha256": "3f5923b306f08631b4fdec8d4b3d4dfb3d36105bde47d818790634ce1692b07c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/TransaccionPort.java",
+      "sha256": "0fe09a11f7cd6528632ab8378f0bc0dc49a027bfac258e2c5805e9348983fcbf"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/UsuarioPort.java",
+      "sha256": "9cee931f16500f3486bc956ae45fd81e78effc3f09b41d5f4348dffec270d701"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/ports/out/ValorizacionPort.java",
+      "sha256": "f62257cd46a96b093fea13f58ff0af387629d1c61056067c08b0b7841d8f9d67"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/services/CaptchaService.java",
+      "sha256": "e7b00febcfec2b950f7430278981b6e5cac15d90d7b526f10715d534ac8f23ef"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/services/ControlIntentosPago.java",
+      "sha256": "087ea29266b54ddcc848a3f13ca5f6cfdf9fa714bae32aaa04ab5958ea668e8c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/services/PoliticaAcceso.java",
+      "sha256": "b1054eb84f88ce1d25816b5eb54aa008fb68741382dafec4f4169aed3540f488"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/domain/validators/ValidadorSigoc.java",
+      "sha256": "f34126ba735963b1baea5ec4402146b4ed26dadf267ad0407b7f20e6d06b9b87"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/AsistenciaJpaAdapter.java",
+      "sha256": "d017d247c493bd74be69ef9c744f6f7e4db7bfb7db11a14b69c9ff570be4d80b"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/AuditoriaEventoJpaAdapter.java",
+      "sha256": "f4acaaada1003da5cd6c95256251722fcad267e14a89b5ced814197202ddd27b"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/AvancePartidaJpaAdapter.java",
+      "sha256": "d16f602976dab7d5aee96b8330b9663e5ed413a5a7306de6b16df8b23a4f147f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/CierrePlanillaJpaAdapter.java",
+      "sha256": "41952af3d371cf9426666bd6b6dad565aad833388822b2de8482029877f42113"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ClienteJpaAdapter.java",
+      "sha256": "1b2b7f2ac69c4ec777e9f55ba0ac912e499e22df5403d567df183975cd39145f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/CompraJpaAdapter.java",
+      "sha256": "c6200a264fb7c0e1606ec00ddd00a9f3382a13dba8864e537576f5092306f4ac"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ComprobanteJpaAdapter.java",
+      "sha256": "9ad8b12d86e5ac3c2eb08d58060b3521a18aa9382ccf97ae39627ac3c3e51dd9"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ComprobantePdfAdapter.java",
+      "sha256": "24bf737099b95d95a0c9e5f8f0f3aa0315b48f8777af0dc316ad1c798afc1931"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ConsumoJpaAdapter.java",
+      "sha256": "6365a10ecd616f571fd9b6107e8a8240f8640277a131da08171ac6903d4e7730"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/EgresoJpaAdapter.java",
+      "sha256": "2df5382a87dd363fec15c98e52e714be6699ff11a2d5c96733f64a69d36006c8"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/EmpleadoJpaAdapter.java",
+      "sha256": "4083b50d81859502c73665431326c34b18d3d1601b864f2acdbab89a0cb58b29"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ExportadorReporteAdapter.java",
+      "sha256": "19ff969f95f0cf807bdcac60799298f61e6204b413bb74c0c0d6afabc45ccf3c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/IngresoJpaAdapter.java",
+      "sha256": "c9d13bbee53a3af7d36a3190db9ff8f092edc849a98f69531ec467dbd034a132"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/IntentosLoginJpaAdapter.java",
+      "sha256": "f01d2a31bde1818f019614d14e7ceb7614e35da984f4728253c30380a5da90c1"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/MaterialJpaAdapter.java",
+      "sha256": "33d612cdda8dfd36f9d2668859f97dd700e6b85612979dfa3fc2b6bf0d47f5be"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ObraJpaAdapter.java",
+      "sha256": "2dfd680176b9f20b0fa783ea981eef574adddabbc8a0faaaf6bf4cb439557b8e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/PagoJpaAdapter.java",
+      "sha256": "0aa1b61acec395c33292e24efbda6d4ec3848bbdf597c7a6049e89fa1b8a115b"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/PartidaJpaAdapter.java",
+      "sha256": "d5c398fcdf196775eecb9546332067e48fa18c5ec55232186312f25345a02602"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/PartidaMaterialJpaAdapter.java",
+      "sha256": "3ee55e334bfaaacef210a50b0cddc942ece451f84b36673b111d90e1a7ffcdae"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/PasarelaSimuladaAdapter.java",
+      "sha256": "4a3bec29a78c442e0d073bc52a32679d59a9fd074834cc63a358182fce9185f0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/PayPalSandboxAdapter.java",
+      "sha256": "51e3ab5c8e029e9540b9884adc0a92d6ffb7d4c78acfe8fef104473e5fd3c417"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/Pbkdf2PasswordHasherAdapter.java",
+      "sha256": "0c6d08c6034cae9eed215d96f1a051cccc7433d7f0c04888f2cb96fd6b3ea4ad"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ProduccionJpaAdapter.java",
+      "sha256": "ac634e7508b3b66cfa8cedd5bf7f839c5551037fe8024151fd52d6d2466707d0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ProveedorJpaAdapter.java",
+      "sha256": "a602aa9b430bfbe9fd5a353c8be57511e3fd56a96bffc07ffc221a029bdec8e6"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ReporteJdbcAdapter.java",
+      "sha256": "141efd758df965505d3ee06f177df83d4f59799454663a59f481dbc096b4a5ef"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/RolJpaAdapter.java",
+      "sha256": "8ed407874b09f2f6710fe6e655f4d7c8396106e71c7a94b896ed0046e206fe32"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/SpringTransaccionAdapter.java",
+      "sha256": "5d825471e191d1f26275735d3f5a0fd181cd0302ec28e47bba0c922dcde24d49"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/TipoCambioManualAdapter.java",
+      "sha256": "8f784293197ec4f7c7958c592a7bf49f33a00086547e3dc8bedfa65db4d7a262"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/UsuarioJpaAdapter.java",
+      "sha256": "2cee0a27caa4bea39c07e41807f41cddc3b17837b18b691387d03c4099e804e5"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/adapters/ValorizacionJpaAdapter.java",
+      "sha256": "40d6acabdc347523591dabc13a6cb3bd1a63c57fac071c2af304ae0d185a0d94"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/config/CasosUsoConfig.java",
+      "sha256": "7439d0addca9960b1df755b91ee90fa3b7a1cdc54d951eee5b57648bebfc682e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/config/OpenApiConfig.java",
+      "sha256": "f06ed6ce9ec81b5ebc4aa0f5c24cd767c313551d96ac3dfed50e1ca1a54e339d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/config/TransaccionalProxy.java",
+      "sha256": "7f24fd7e3fa871778d54fd218da10a6956695c29c26477f5c69aebba202e87b6"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/config/WebConfig.java",
+      "sha256": "cc379cba7f28a3ae9dc1250858bc2444baf4252e2f52462a4d456ee285a2d1f4"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/AsistenciaController.java",
+      "sha256": "bc6078fe11a235442c6ffcaeab7d5fe8d11f99ec9466215a9a827a754f599121"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/AuditoriaController.java",
+      "sha256": "75e0a7514375675dec48d1102ba922f6c6bc6966068ae8dfe740162febd9f70d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/AuthController.java",
+      "sha256": "4e8a5f543a7394743cd41d024f52d936b5fc28f1e262d7bd9b4eedc9d259c857"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/AvanceController.java",
+      "sha256": "b6c7cc4435b12d41c50afa33c11cb06f085c3b3cd66e3985005633b8bb9f2343"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/ClienteController.java",
+      "sha256": "e24346eead46cddedeeb97e011241c87a9155a528cf87ba52c67948471068d54"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/CompraController.java",
+      "sha256": "82d0159fb31f586aefae14cfc7c4ccbf12dfe77836f7e446eb81a6d4441aeb1a"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/ConsumoController.java",
+      "sha256": "0c9f3df9c05ca9cadd4e4af078e6e32b4135087280948e926da3acc2ee5c1042"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/AuthDtos.java",
+      "sha256": "1d81d0f4ae88b5001a0b42d5482da335ce3e1e1e66fa52ab313c19879cec2695"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/AvanceDtos.java",
+      "sha256": "8e71679a41e0fc44b488d81f12fe2a2d706ffe24ee3813b15fc53b65b24c132f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/CompraDtos.java",
+      "sha256": "077aff8af5abcb5e690da74013e1fbdcbc73782aebaeff795f1a7744e3ab3460"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/ConsumoDtos.java",
+      "sha256": "c2b766054979da0d790214476339478e6974bd3378c2a1e375dc8975f413afc0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/ErrorResponse.java",
+      "sha256": "497b95dff53ee8d28889afc54c3e3fe4f9874b0cd7e21ecc72acb9b70e2c2d0f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/FacturacionPagosDtos.java",
+      "sha256": "4fae1c7ceee325d83947b43cce68ccb8fde29e68f134760cefa177cf4d00673f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/FinanzasDtos.java",
+      "sha256": "ddbdfb5a7316d671f8a8765863a0993afbfc7fe6c609f8c4fbd5cedbe17c814f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/MaterialDtos.java",
+      "sha256": "cd44ff85c107aaf0473b58ee1631e3f9d1d06064cc0dd9587c5529bded0f2089"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/ObraDtos.java",
+      "sha256": "0aae929506a17d06ef91f3e184b50538ccafceabe35f2bd79e2387f4a93a93b0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/PartidaDtos.java",
+      "sha256": "8d2436e8c2d1e929b635042de8258f28d0d0618534913d38e8b0a9ed4a0ccfd6"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/PersonalDtos.java",
+      "sha256": "8fac85d1d278645b9edd481a6ce386db578fccdfade514e458b9ab5a66c10a1e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/ProveedorDtos.java",
+      "sha256": "1e01c510a524fc4450436f980d1b6aa445737bb1d2aa474e74eecb996907aa24"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/dto/UsuarioDtos.java",
+      "sha256": "423e3cc80c30dcc447fccab051b12ff756b741a957e3bd0fc4f43276ed407da9"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/EmpleadoController.java",
+      "sha256": "29a9cf42e1ac71f9a54ff5157a377efa829b0cfca2161acc0571c8a1bcf1cf9c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/FinanzasController.java",
+      "sha256": "acaec051d0518a6b5937f369e83ecfa2cd7955820aee9ff6aba64fef7eb101d5"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/GlobalExceptionHandler.java",
+      "sha256": "0eebdbf68d560c21bac457508e92cd39857dcf4a9e9dd992a03ca30504c2fb5a"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/MaterialController.java",
+      "sha256": "d37f741ceb4eceaee0355cd02dd1b51d176ae6b70e20be0f4d64762ab4a48297"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/ObraController.java",
+      "sha256": "d2877970b9efc881237ed2205d2b55697eff4a70b078ee8b54bebf678c433d09"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/PagoController.java",
+      "sha256": "07f3ef238f47fc5150870498e762c3814e0ec996beedd05f443607f6f0634f2e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/PartidaController.java",
+      "sha256": "2204cafed5bdd3be0cbee178a426aadc28818b054c1dc608fbf37b764afbb8c9"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/ProduccionController.java",
+      "sha256": "cf142e586ffb8b599ead1f00adc0fd7b5aa2765992040d6e72354b8c08c82884"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/ProveedorController.java",
+      "sha256": "886f9d7a9954d518655aa0cd9096edd1a175af80b7d4ab12b387760b1f016782"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/PublicPagoController.java",
+      "sha256": "b0d9f6130c0d6a9627465d23bb5b45d31fa5a3d62022335bac05e8ff7a282c88"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/ReporteController.java",
+      "sha256": "dcb65e856f98a650ddab119fca689f4e2bf5164ec7ba5a0497000448062edffc"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/RolController.java",
+      "sha256": "1457ac357f6e61b2a18af34e903b4c742d6d5f1bec6423819fea7142a5353e72"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/TipoCambioController.java",
+      "sha256": "3a41d0eae42774d30b0463d427f5a08f42b4a957787eb9b77d0e24ddc7a06eb0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/UsuarioController.java",
+      "sha256": "21548cbb25b6d8ca95d3846a31519fb8e235118d6dabba705a4677c628e63738"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/ValorizacionController.java",
+      "sha256": "97be19360bc8c728ee315e2ad087d569ca8d1eda72b41e136fa8cdcaed295efb"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/controllers/WebViewController.java",
+      "sha256": "84329e6ec6de007b4803d54fc469306684a332f8fd31b9433e3973d9e006c425"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/AsistenciaEntity.java",
+      "sha256": "063ba6da683efdfe2a3525b95aed5843155ba8c2c898f475c715a730a3ec5f84"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/Auditable.java",
+      "sha256": "96d4fd463cb49275589b525a3126af2a3e283abc5533958542efc75506cf8b2f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/AuditoriaEntityListener.java",
+      "sha256": "67e96c746fb74958e4f041432c71220d6c5886412897581ab068c50172481e02"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/AuditoriaEventoEntity.java",
+      "sha256": "88c040852b1b7866d8bfdd074aeacf54d2c49cb3babd9378fcbb33fbd12fe7c1"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/AvancePartidaEntity.java",
+      "sha256": "5d97ac5f2b8150bf0986ea2ee959b55588488b996a447701b77a31d7d7298341"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/CierrePlanillaEntity.java",
+      "sha256": "8e69655f5528113bfaf0a44f9f4b32c26f87edde912b11ce137912825c6bf9e2"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/ClienteEntity.java",
+      "sha256": "5141df219b3863b57d3c99670540b93b1cf6e0d8ccc383b2b8dd50b50cd5afd4"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/CompraMaterialEntity.java",
+      "sha256": "b8b892cd61cdc8dc6713678ecd3810ed6120136b4a35362897132560bd87ca42"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/ComprobanteEntity.java",
+      "sha256": "e14fdfb7a915516cbdec56ac9c52011b5fccf29a2e645f42849215c850a4ac45"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/ConsumoMaterialEntity.java",
+      "sha256": "17b99a0c8991983ceb2f67db8cf2cc6dc965334c4291cd2b51200384426d5f40"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/DetalleCompraEntity.java",
+      "sha256": "2e61281b2d48815159f3b58b6fae8a42c41ab20144fc591363da1f88831a6ab7"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/EgresoEntity.java",
+      "sha256": "4fc51a2f3cfaf63770e39e15e38afba6e57ab9922f819e063887a21b8ffae19f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/EmpleadoEntity.java",
+      "sha256": "ae49771b6df9ebbb86637d8014a5954008f661b0d84cda1777edfbd6a9ffb50c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/EntidadAuditable.java",
+      "sha256": "8022f45e901cf3efbc3ec6a5108ef2a5063575fde2a15b73250e988fcb57180c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/IngresoEntity.java",
+      "sha256": "4b61ca5f3d84fcbaf1d2b1c88132a8cba9fcc66c0aabcf37a18e6ed78ef723cd"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/IntentoLoginEntity.java",
+      "sha256": "2824249d0b4f1a4b32b0df6f8d696204dba31dcdd75321755d2deeaccbe205f8"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/MaterialEntity.java",
+      "sha256": "43d01146a3e7205eb30290fee2f6d7f8ad57b22a096bdef6760b42e9d3a726af"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/ObraEntity.java",
+      "sha256": "2b385122a3b00b9a4aa88d9eb2a1e6cf00e96d33cbe20b865b404eb6662bff6f"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/PagoEntity.java",
+      "sha256": "620b060a5142ad3bf876f47d1091955d07f6aa105366d0927cf38d67b981edb4"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/PartidaEntity.java",
+      "sha256": "430cc233a3a0ec50b3edd6fc2d018c27301d70be9352e07fbc39d3ba61319435"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/PartidaMaterialEntity.java",
+      "sha256": "aedebe07b6d0d48e3d35253eae81d5245d07fbbff32bf82105c49b1b720c072e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/ProduccionEmpleadoEntity.java",
+      "sha256": "68363c0acb8d5a05f825fdd6e010dae443bbca1dee20e3c6c1e9e8cffb0b38e4"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/ProveedorEntity.java",
+      "sha256": "d115339d65b8e691185f295636946761bae558c16667bf2200058d7cf3025595"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/RolEntity.java",
+      "sha256": "ee074067c7b9611240d40c4266eed8b8fb4ab3242cd4e22cf7e89e5b9d31f5c3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/TipoCambioEntity.java",
+      "sha256": "928f7d5f5d9c8444fb209dee626a3cc5529ff38ad5267cb9c4c608ebf4eedca9"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/UsuarioEntity.java",
+      "sha256": "569351b58e7511ae78e637b9926a15a7a22a7ffe006ffdf153d61f8d4cb51fd9"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/entities/ValorizacionEntity.java",
+      "sha256": "28f2331adaac7c9251ce4c854260983b992524bd7f772e79d2312240b3d5bdf8"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/AsistenciaJpaRepository.java",
+      "sha256": "237f96f53a47521b8027abe28f34f1867ad6c539b4eb2aa31ebf4915c910b46b"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/AuditoriaEventoJpaRepository.java",
+      "sha256": "1d31a297f65af7925f927ed6f3c446a99830dc4e0580eb3eadf95ffb0149a48e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/AvancePartidaJpaRepository.java",
+      "sha256": "06c59edb75b52b622b7dfac60d7f6833fafd785f988618091b61b4c50f11e93d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/CierrePlanillaJpaRepository.java",
+      "sha256": "528a79de0315ad4f9ba5faa88121af7ae38420884344a6dbe785bd40dadab88c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/ClienteJpaRepository.java",
+      "sha256": "479e921b0b47ff7a951acddc81f41cdf46cfa9cba7cc2d5266bb77c7525fa1c3"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/CompraMaterialJpaRepository.java",
+      "sha256": "eca41fa2de3070f944eae344fe1ddeb1eae5b537b0f0beda63f92f060bca9d33"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/ComprobanteJpaRepository.java",
+      "sha256": "4c444b1846036625a097d345fa43f2284ac64036ee997526362103474b7f0d8a"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/ConsumoMaterialJpaRepository.java",
+      "sha256": "c8e75fcf2e2b22339016a70bbf23a68b08f78b10b010d45d9c7af300fd5ba3e1"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/DetalleCompraJpaRepository.java",
+      "sha256": "49b77ea1ae88a2702234a862edbbf11af29374ddb28159433e59d262c83f629d"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/EgresoJpaRepository.java",
+      "sha256": "2e0ecb7ae22bbc5501aba1ede1f0be0a5dd50c6af9ddda34424a3a35e9f0a9e0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/EmpleadoJpaRepository.java",
+      "sha256": "9e189ddde3db34b3a4a822254405c3cc6380e53729f868d0263d6bf6c04fc021"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/IngresoJpaRepository.java",
+      "sha256": "c3929f42c7161e979742cf3e026375af13f15469419c1e5c136ffeefead01346"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/IntentoLoginJpaRepository.java",
+      "sha256": "70962d09e4cab3f12d0c83898eb1428160568793a1b0ad1315a4893d14b485c0"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/MaterialJpaRepository.java",
+      "sha256": "aa0302ee9e165443460d88188781f433b7a278cc585e88e98b01847434ce934c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/ObraJpaRepository.java",
+      "sha256": "70e22ae9f622f554cf2aaa07f4373575874fa1ccebfa1780734f0d12c42044c2"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/PagoJpaRepository.java",
+      "sha256": "d0d4261fdf563a20f9d0af745f308245879b940788b82c831e4211d6fd4903e8"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/PartidaJpaRepository.java",
+      "sha256": "a692be9c6dbe7914247daaf7366d05bd1b4fd3c1529abe4eddcfea7fe63a35aa"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/PartidaMaterialJpaRepository.java",
+      "sha256": "bdce1195719b4ac08e92ad184e6340101bac0d71479007658b019dd298cdde75"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/ProduccionEmpleadoJpaRepository.java",
+      "sha256": "24027e20acdf4760ab64aa14761c1d69456a264906962c954840a8bd0b2536ce"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/ProveedorJpaRepository.java",
+      "sha256": "84141e50df42329937c0a888f52c98af59e3faccf9bfe9146f2b0e6a2cf7d72c"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/RolJpaRepository.java",
+      "sha256": "3942a4f5d2d59b36ae8b559de80ffb90b26822801f955ac871fac3611fd94a80"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/TipoCambioJpaRepository.java",
+      "sha256": "0aca8124c8a3c87e583dfad694da0e3fe58f85d340701bbf54911c9045414edd"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/UsuarioJpaRepository.java",
+      "sha256": "f61a48a55aa2db83334acb1ca661a78c6a1b7982b4b32f96f03a41ed2d7cfe7e"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/repositories/ValorizacionJpaRepository.java",
+      "sha256": "143b22d43c7c3d57e044a27e0ef75beea22b35a5f60463aa4261f4c5177138a9"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/security/AutenticacionInterceptor.java",
+      "sha256": "d92a9150e36404dc56c9bea250a45810f6368636c0d14a64804ec05b8922b777"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/security/CaptchaImagenRenderer.java",
+      "sha256": "51b005078ffa90b64818d1baaa3307262811ad878c48bb68a9e030998c84aa5b"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/security/ContextoAuditoria.java",
+      "sha256": "2306eafcfa34ad7784c7a9bc6189e6a521978387cb0a405041ce96b8fd052455"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/security/SesionHttp.java",
+      "sha256": "484a73ee5317cb6a5dad8bc1f4569f64fb9d81bfdcf715adb8093d2257cf7718"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/infrastructure/security/UsuarioSesionArgumentResolver.java",
+      "sha256": "984489069c26667f182f2a60248108a9a1dd629d9ce07326ab58e23d852b9859"
+    },
+    {
+      "path": "src/main/java/com/sigoc/sigoc_web/SigocWebApplication.java",
+      "sha256": "c305299b4da5098d6257f4f5a53245f2b4ea4f23f6ff4fe0da5ee40989701337"
+    },
+    {
+      "path": "src/main/resources/application-prod.properties",
+      "sha256": "30ccbb295907115b9c9a9a92707b8764f9ccb8f2768c3d74d8244f66ea432548"
+    },
+    {
+      "path": "src/main/resources/application.properties",
+      "sha256": "444a16ee534d55599b7b944d99aed43beb6ce366db4c2887a6e293af2792b2bd"
+    },
+    {
+      "path": "src/main/resources/static/css/sigoc.css",
+      "sha256": "11f206f4bff505e43535bf33829780b701e208afb927a35fb5210246971fb304"
+    },
+    {
+      "path": "src/main/resources/static/js/app.js",
+      "sha256": "6b2496762d703bb71c9f5c837f2ea01b56bf23b0e47641da535fc49f4e1e686b"
+    },
+    {
+      "path": "src/main/resources/static/js/core/api-client.js",
+      "sha256": "d1679a44b70d7e677aea836cda3cbd0e46b7c7ab70ca653ea280af43b862b75f"
+    },
+    {
+      "path": "src/main/resources/static/js/login.js",
+      "sha256": "9b0258d517fdb086a5c8df3ba6c59f59c63287f70f1361fdd1906cba16df8ddc"
+    },
+    {
+      "path": "src/main/resources/static/js/pago-publico.js",
+      "sha256": "fc6b92ce5cca423ce38ef206b04e1c92f83371f1e9e39a85b69289324b5fa48c"
+    },
+    {
+      "path": "src/main/resources/static/js/views/almacen-personal-view.js",
+      "sha256": "6a9e0223057fb716e4a2ecc67837f7a0c1052b678a9b3cd112d5067ae77ca74c"
+    },
+    {
+      "path": "src/main/resources/static/js/views/auditoria-view.js",
+      "sha256": "ec87bebc93f8321c5081adff7dd4ef49d483ff4e50c5c505338d111d416f7c4c"
+    },
+    {
+      "path": "src/main/resources/static/js/views/finanzas-pagos-view.js",
+      "sha256": "f6197b73869684b906110c2f0be6cad05e2f2597fb2a806dd03ca460fddb7258"
+    },
+    {
+      "path": "src/main/resources/static/js/views/obras-view.js",
+      "sha256": "7865efcda866f3a7f53ba638d4d1f0cc92367ee8a6943ff204585627e1f60721"
+    },
+    {
+      "path": "src/main/resources/templates/index.html",
+      "sha256": "d58f50d0ce54a0e31ac17dae0620f627b1098da913c1d8325f91f4d6b8c5204b"
+    },
+    {
+      "path": "src/main/resources/templates/login.html",
+      "sha256": "3b8471aa54cf0aa5bb927e41e2747daad07a56bc1f7a5d2427f6d8635ac568b3"
+    },
+    {
+      "path": "src/main/resources/templates/pago-publico.html",
+      "sha256": "4a771599a9550294077401f3c99d3e85f0d2b2dd12e91fe3e788777b2c2558b7"
+    },
+    {
+      "path": "pom.xml",
+      "sha256": "f2fac12336644e18ad6285bccee8427356124d9717dcfb950783603198d69029"
+    },
+    {
+      "path": "mvnw",
+      "sha256": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02"
+    },
+    {
+      "path": "mvnw.cmd",
+      "sha256": "4a361e1374a3e5ad6d03e18e9adc0cf181ac5058ac6203b76f0ba3b456b56481"
+    },
+    {
+      "path": ".mvn/wrapper/maven-wrapper.properties",
+      "sha256": "e475c49e0cb54793fef372f979672f56bfe7d272b981ad6f5ebd5e50e08ee1dd"
+    }
+  ],
+  "mapping_annotations_source_inventory": {
+    "AsistenciaController.java": [
+      "@RequestMapping(\"/api/asistencias\")",
+      "@GetMapping",
+      "@PostMapping",
+      "@PostMapping(\"/lote\")"
+    ],
+    "AuditoriaController.java": [
+      "@RequestMapping(\"/api/auditoria\")",
+      "@GetMapping"
+    ],
+    "AuthController.java": [
+      "@RequestMapping(\"/api/auth\")",
+      "@GetMapping(\"/captcha\")",
+      "@PostMapping(\"/login\")",
+      "@GetMapping(\"/sesion\")",
+      "@PostMapping(\"/cambiar-clave\")",
+      "@PostMapping(\"/logout\")"
+    ],
+    "AvanceController.java": [
+      "@RequestMapping(\"/api/avances\")",
+      "@GetMapping",
+      "@PostMapping",
+      "@GetMapping(\"/obra/{idObra}\")"
+    ],
+    "ClienteController.java": [
+      "@RequestMapping(\"/api/clientes\")",
+      "@GetMapping",
+      "@PostMapping",
+      "@PutMapping(\"/{id}\")",
+      "@DeleteMapping(\"/{id}\")"
+    ],
+    "CompraController.java": [
+      "@RequestMapping(\"/api/compras\")",
+      "@GetMapping",
+      "@PostMapping"
+    ],
+    "ConsumoController.java": [
+      "@RequestMapping(\"/api/consumos\")",
+      "@GetMapping",
+      "@PostMapping",
+      "@GetMapping(\"/acumulado\")"
+    ],
+    "EmpleadoController.java": [
+      "@RequestMapping(\"/api/empleados\")",
+      "@GetMapping",
+      "@PostMapping",
+      "@PutMapping(\"/{id}\")",
+      "@DeleteMapping(\"/{id}\")"
+    ],
+    "FinanzasController.java": [
+      "@RequestMapping(\"/api/finanzas\")",
+      "@GetMapping(\"/ingresos\")",
+      "@PostMapping(\"/ingresos\")",
+      "@GetMapping(\"/egresos\")",
+      "@PostMapping(\"/egresos\")",
+      "@GetMapping(\"/planillas\")",
+      "@GetMapping(\"/planillas/preview\")",
+      "@PostMapping(\"/planillas/cerrar\")"
+    ],
+    "GlobalExceptionHandler.java": [],
+    "MaterialController.java": [
+      "@RequestMapping(\"/api/materiales\")",
+      "@GetMapping",
+      "@GetMapping(\"/alertas\")",
+      "@PostMapping",
+      "@PutMapping(\"/{id}\")",
+      "@DeleteMapping(\"/{id}\")"
+    ],
+    "ObraController.java": [
+      "@RequestMapping(\"/api/obras\")",
+      "@GetMapping",
+      "@PostMapping",
+      "@PutMapping(\"/{id}\")",
+      "@DeleteMapping(\"/{id}\")",
+      "@PostMapping(\"/{id}/cerrar\")"
+    ],
+    "PagoController.java": [
+      "@RequestMapping(\"/api/pagos\")",
+      "@GetMapping",
+      "@PostMapping"
+    ],
+    "PartidaController.java": [
+      "@RequestMapping(\"/api/partidas\")",
+      "@GetMapping",
+      "@PostMapping",
+      "@PutMapping(\"/{id}\")",
+      "@DeleteMapping(\"/{id}\")",
+      "@GetMapping(\"/{id}/materiales\")",
+      "@PostMapping(\"/{id}/materiales\")",
+      "@DeleteMapping(\"/materiales/{idPartidaMaterial}\")"
+    ],
+    "ProduccionController.java": [
+      "@RequestMapping(\"/api/produccion\")",
+      "@GetMapping",
+      "@PostMapping"
+    ],
+    "ProveedorController.java": [
+      "@RequestMapping(\"/api/proveedores\")",
+      "@GetMapping",
+      "@PostMapping",
+      "@PutMapping(\"/{id}\")",
+      "@DeleteMapping(\"/{id}\")"
+    ],
+    "PublicPagoController.java": [
+      "@RequestMapping(\"/api/public/pagos/{codigoPago}\")",
+      "@GetMapping",
+      "@GetMapping(\"/pdf\")",
+      "@PostMapping(\"/simulada\")",
+      "@PostMapping(\"/paypal/orden\")",
+      "@PostMapping(\"/paypal/capturar\")"
+    ],
+    "ReporteController.java": [
+      "@RequestMapping(\"/api/reportes\")",
+      "@GetMapping",
+      "@GetMapping(\"/exportar\")"
+    ],
+    "RolController.java": [
+      "@RequestMapping(\"/api/roles\")",
+      "@GetMapping"
+    ],
+    "TipoCambioController.java": [
+      "@RequestMapping(\"/api/tipo-cambio\")",
+      "@GetMapping",
+      "@PutMapping"
+    ],
+    "UsuarioController.java": [
+      "@RequestMapping(\"/api/usuarios\")",
+      "@GetMapping",
+      "@PostMapping",
+      "@PutMapping(\"/{id}\")",
+      "@PatchMapping(\"/{id}/estado\")"
+    ],
+    "ValorizacionController.java": [
+      "@RequestMapping(\"/api/valorizaciones\")",
+      "@GetMapping",
+      "@GetMapping(\"/preview\")",
+      "@PostMapping",
+      "@GetMapping(\"/comprobantes\")",
+      "@PostMapping(\"/{idValorizacion}/comprobante\")",
+      "@PostMapping(\"/comprobantes/{idComprobante}/renovar-enlace\")",
+      "@GetMapping(\"/comprobantes/{idComprobante}/pdf\")"
+    ],
+    "WebViewController.java": [
+      "@GetMapping(\"/login\")",
+      "@GetMapping({\"/\", \"/index\"})",
+      "@GetMapping(\"/pago/{codigoPago}\")"
+    ]
+  },
+  "readonly_contract_declarations": {
+    "AutenticarUsuarioUseCase": [
+      "String generarCaptcha()"
+    ],
+    "CambiarClaveUseCase": [],
+    "ConsultarAuditoriaUseCase": [
+      "List<AuditoriaEvento> ejecutar(UsuarioSesion actor, String accion, Integer limite)"
+    ],
+    "GenerarReporteUseCase": [
+      "Reporte generar(UsuarioSesion actor, TipoReporte tipo, Integer idObra, LocalDate desde, LocalDate hasta)",
+      "byte[] exportar(UsuarioSesion actor, TipoReporte tipo, FormatoExportacion formato,\n                    Integer idObra, LocalDate desde, LocalDate hasta)"
+    ],
+    "GestionarAsistenciaUseCase": [
+      "List<Asistencia> listar(UsuarioSesion actor, Integer idObra)"
+    ],
+    "GestionarAvanceUseCase": [
+      "List<AvancePartida> listar(UsuarioSesion actor, Integer idPartida, Integer idObra)",
+      "BigDecimal obtenerAvanceObra(UsuarioSesion actor, Integer idObra)"
+    ],
+    "GestionarClienteUseCase": [
+      "List<Cliente> listar(UsuarioSesion actor)"
+    ],
+    "GestionarCobranzaUseCase": [
+      "List<Pago> listarPagos(UsuarioSesion actor, Integer idObra)",
+      "DetalleEnlacePublico consultarEnlacePublico(String codigoPago)"
+    ],
+    "GestionarCompraUseCase": [
+      "List<CompraMaterial> listar(UsuarioSesion actor)"
+    ],
+    "GestionarComprobanteUseCase": [
+      "List<Comprobante> listar(UsuarioSesion actor)",
+      "ResultadoPdf generarPdf(UsuarioSesion actor, Integer idComprobante)",
+      "ResultadoPdf generarPdfPublico(String codigoPago)"
+    ],
+    "GestionarConsumoUseCase": [
+      "List<ConsumoMaterial> listar(UsuarioSesion actor, Integer idPartida)",
+      "BigDecimal obtenerAcumulado(UsuarioSesion actor, Integer idPartida, Integer idMaterial)"
+    ],
+    "GestionarEgresoUseCase": [
+      "List<Egreso> listar(UsuarioSesion actor, Integer idObra)"
+    ],
+    "GestionarEmpleadoUseCase": [
+      "List<Empleado> listar(UsuarioSesion actor)"
+    ],
+    "GestionarIngresoUseCase": [
+      "List<Ingreso> listar(UsuarioSesion actor, Integer idObra)"
+    ],
+    "GestionarMaterialUseCase": [
+      "List<Material> listar(UsuarioSesion actor)",
+      "List<Material> listarAlertasStock(UsuarioSesion actor)"
+    ],
+    "GestionarObraUseCase": [
+      "List<Obra> listar(UsuarioSesion actor)"
+    ],
+    "GestionarPartidaUseCase": [
+      "List<Partida> listar(UsuarioSesion actor, Integer idObra)",
+      "List<PartidaMaterial> listarMateriales(UsuarioSesion actor, Integer idPartida)"
+    ],
+    "GestionarPlanillaUseCase": [
+      "List<CierrePlanilla> listarCierres(UsuarioSesion actor, Integer idObra)",
+      "ResumenPlanilla previsualizar(UsuarioSesion actor, Integer idObra, LocalDate desde, LocalDate hasta)"
+    ],
+    "GestionarProduccionUseCase": [
+      "List<ProduccionEmpleado> listar(UsuarioSesion actor, Integer idPartida)"
+    ],
+    "GestionarProveedorUseCase": [
+      "List<Proveedor> listar(UsuarioSesion actor)"
+    ],
+    "GestionarTipoCambioUseCase": [
+      "TipoCambio obtenerActual(UsuarioSesion actor)"
+    ],
+    "GestionarUsuarioUseCase": [
+      "List<Rol> listarRoles()",
+      "List<Usuario> listar(UsuarioSesion actor)"
+    ],
+    "GestionarValorizacionUseCase": [
+      "List<Valorizacion> listar(UsuarioSesion actor, Integer idObra)",
+      "ResumenCalculoValorizacion previsualizar(UsuarioSesion actor, Integer idObra,\n                                             LocalDate periodoInicio, LocalDate periodoFin)"
+    ],
+    "ProcesarPagoExternoUseCase": [],
+    "ProcesarPagoTarjetaUseCase": []
+  },
+  "permissions": [
+    [
+      "GESTIONAR_USUARIOS",
+      "RolSistema.ADMIN"
+    ],
+    [
+      "CONSULTAR_AUDITORIA",
+      "RolSistema.GERENTE"
+    ],
+    [
+      "GESTIONAR_CLIENTES",
+      "RolSistema.GERENTE"
+    ],
+    [
+      "VER_CLIENTES",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "GESTIONAR_OBRAS",
+      "RolSistema.GERENTE"
+    ],
+    [
+      "VER_OBRAS",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.ALMACENERO, RolSistema.CONTADOR"
+    ],
+    [
+      "GESTIONAR_PARTIDAS",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE"
+    ],
+    [
+      "VER_PARTIDAS",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.ALMACENERO, RolSistema.CONTADOR"
+    ],
+    [
+      "REGISTRAR_AVANCES",
+      "RolSistema.RESIDENTE"
+    ],
+    [
+      "VER_AVANCES",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "REGISTRAR_CONSUMOS",
+      "RolSistema.RESIDENTE"
+    ],
+    [
+      "VER_CONSUMOS",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.ALMACENERO, RolSistema.CONTADOR"
+    ],
+    [
+      "GESTIONAR_EMPLEADOS",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE"
+    ],
+    [
+      "VER_EMPLEADOS",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "REGISTRAR_ASISTENCIA",
+      "RolSistema.RESIDENTE"
+    ],
+    [
+      "VER_ASISTENCIA",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "REGISTRAR_PRODUCCION",
+      "RolSistema.RESIDENTE"
+    ],
+    [
+      "VER_PRODUCCION",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "GESTIONAR_MATERIALES",
+      "RolSistema.ALMACENERO"
+    ],
+    [
+      "VER_MATERIALES",
+      "RolSistema.GERENTE, RolSistema.ALMACENERO, RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "VER_ALERTAS_STOCK",
+      "RolSistema.GERENTE, RolSistema.ALMACENERO, RolSistema.RESIDENTE"
+    ],
+    [
+      "REGISTRAR_COMPRAS",
+      "RolSistema.ALMACENERO"
+    ],
+    [
+      "VER_COMPRAS",
+      "RolSistema.GERENTE, RolSistema.ALMACENERO, RolSistema.CONTADOR"
+    ],
+    [
+      "GESTIONAR_PROVEEDORES",
+      "RolSistema.GERENTE, RolSistema.ALMACENERO"
+    ],
+    [
+      "VER_PROVEEDORES",
+      "RolSistema.GERENTE, RolSistema.ALMACENERO, RolSistema.CONTADOR"
+    ],
+    [
+      "GESTIONAR_INGRESOS",
+      "RolSistema.CONTADOR"
+    ],
+    [
+      "VER_INGRESOS",
+      "RolSistema.GERENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "GESTIONAR_PLANILLAS",
+      "RolSistema.CONTADOR"
+    ],
+    [
+      "VER_PLANILLAS",
+      "RolSistema.GERENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "GESTIONAR_EGRESOS",
+      "RolSistema.CONTADOR"
+    ],
+    [
+      "VER_EGRESOS",
+      "RolSistema.GERENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "GENERAR_REPORTES",
+      "RolSistema.GERENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "REGISTRAR_VALORIZACION",
+      "RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "VER_VALORIZACIONES",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "EMITIR_COMPROBANTE",
+      "RolSistema.CONTADOR"
+    ],
+    [
+      "VER_COMPROBANTES",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ],
+    [
+      "GESTIONAR_TIPO_CAMBIO",
+      "RolSistema.CONTADOR"
+    ],
+    [
+      "PROCESAR_PAGO",
+      "RolSistema.CONTADOR"
+    ],
+    [
+      "VER_PAGOS",
+      "RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR"
+    ]
+  ],
+  "dto_source_hashes": {
+    "AuthDtos.java": "1d81d0f4ae88b5001a0b42d5482da335ce3e1e1e66fa52ab313c19879cec2695",
+    "AvanceDtos.java": "8e71679a41e0fc44b488d81f12fe2a2d706ffe24ee3813b15fc53b65b24c132f",
+    "CompraDtos.java": "077aff8af5abcb5e690da74013e1fbdcbc73782aebaeff795f1a7744e3ab3460",
+    "ConsumoDtos.java": "c2b766054979da0d790214476339478e6974bd3378c2a1e375dc8975f413afc0",
+    "ErrorResponse.java": "497b95dff53ee8d28889afc54c3e3fe4f9874b0cd7e21ecc72acb9b70e2c2d0f",
+    "FacturacionPagosDtos.java": "4fae1c7ceee325d83947b43cce68ccb8fde29e68f134760cefa177cf4d00673f",
+    "FinanzasDtos.java": "ddbdfb5a7316d671f8a8765863a0993afbfc7fe6c609f8c4fbd5cedbe17c814f",
+    "MaterialDtos.java": "cd44ff85c107aaf0473b58ee1631e3f9d1d06064cc0dd9587c5529bded0f2089",
+    "ObraDtos.java": "0aae929506a17d06ef91f3e184b50538ccafceabe35f2bd79e2387f4a93a93b0",
+    "PartidaDtos.java": "8d2436e8c2d1e929b635042de8258f28d0d0618534913d38e8b0a9ed4a0ccfd6",
+    "PersonalDtos.java": "8fac85d1d278645b9edd481a6ce386db578fccdfade514e458b9ab5a66c10a1e",
+    "ProveedorDtos.java": "1e01c510a524fc4450436f980d1b6aa445737bb1d2aa474e74eecb996907aa24",
+    "UsuarioDtos.java": "423e3cc80c30dcc447fccab051b12ff756b741a957e3bd0fc4f43276ed407da9"
+  },
+  "notes": [
+    "Los mappings son un inventario de anotaciones, no sustituyen el registro MVC real.",
+    "No se exportan valores de properties ni archivos .env.",
+    "El commit y el estado del worktree permiten distinguir cambios previos no incluidos."
+  ]
+}

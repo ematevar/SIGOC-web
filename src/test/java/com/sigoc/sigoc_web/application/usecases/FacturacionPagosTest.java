@@ -1,13 +1,45 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ConsolidacionPago;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ConsultaEnlacePagable;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.GestionarCobranza;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.GestionarComprobante;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.GestionarTipoCambio;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.GestionarValorizacion;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.IntentosPago;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ProcesarPagoExterno;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ProcesarPagoTarjeta;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.TipoCambio;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Valorizacion;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PagoPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaTarjetaPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TipoCambioPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
+import com.sigoc.sigoc_web.modules.finanzas.application.usecases.RegistrarFinanzasPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;
+import com.sigoc.sigoc_web.modules.obras.domain.models.AvancePartida;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.AvancePartidaPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
+import com.sigoc.sigoc_web.support.clientes.application.usecases.GestionarCliente;
+import com.sigoc.sigoc_web.support.clientes.domain.models.Cliente;
+import com.sigoc.sigoc_web.support.clientes.domain.ports.out.ClientePort;
+import com.sigoc.sigoc_web.fixtures.PuentesClientesPrueba;
 
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
-import com.sigoc.sigoc_web.domain.exceptions.PagoRechazadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.*;
-import com.sigoc.sigoc_web.domain.validators.ValidadorSigoc;
-import com.sigoc.sigoc_web.infrastructure.adapters.ComprobantePdfAdapter;
-import com.sigoc.sigoc_web.infrastructure.adapters.PasarelaSimuladaAdapter;
+import com.sigoc.sigoc_web.shared.kernel.ValidadorSigoc;
+import com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters.ComprobantePdfAdapter;
+import com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters.PasarelaSimuladaAdapter;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -69,7 +101,7 @@ class FacturacionPagosTest {
 
     @Test
     void flujoAutomaticoValorizacionCv01PdfYPagoConIntegridad() {
-        ObraPort obraPort = obraOperable(1);
+        ObrasPrueba obraPort = obraOperable(1);
         PartidasFake partidaPort = new PartidasFake(1);
         AvancesFake avancePort = new AvancesFake();
         avancePort.datos.add(new AvancePartida(1, 1, LocalDate.of(2026, 10, 15), new BigDecimal("50.00"), "Ok", 2, true, null));
@@ -81,16 +113,13 @@ class FacturacionPagosTest {
         IngresosFake ingresoPort = new IngresosFake();
         TipoCambioFake tcPort = new TipoCambioFake();
 
-        GestionarValorizacion regVal = new GestionarValorizacion(valPort, obraPort, partidaPort, avancePort, FIJO);
-        GestionarComprobante emComp = new GestionarComprobante(compPort, valPort, obraPort, new ClientesFake(), new ComprobantePdfAdapter(), FIJO, 72);
+        GestionarValorizacion regVal = new GestionarValorizacion(valPort, PuentesObrasPrueba.bloqueo(obraPort), PuentesObrasPrueba.valorizable(avancePort,partidaPort), FIJO);
+        GestionarComprobante emComp = new GestionarComprobante(compPort, valPort,PuentesObrasPrueba.lectura(obraPort),PuentesClientesPrueba.consulta(new ClientesFake()), new ComprobantePdfAdapter(), FIJO, 72);
         PasarelaExternaFake externaPort = new PasarelaExternaFake(compPort);
         PasarelaTarjetaFake tarjetaPort = new PasarelaTarjetaFake();
-        GestionarCobranza cobranza = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, ingresoPort,
-                new ClientesFake(), tcPort, externaPort, FIJO, 72);
-        ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, ingresoPort,
-                tcPort, externaPort, TransaccionPort.directo(), FIJO, 72, null);
-        ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, ingresoPort,
-                tarjetaPort, FIJO, 72, null);
+        GestionarCobranza cobranza = new GestionarCobranza(pagoPort,PuentesObrasPrueba.lectura(obraPort), valPort, compPort,PuentesClientesPrueba.consulta(new ClientesFake()), tcPort, externaPort, FIJO, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), FIJO, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
+        ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort,PuentesObrasPrueba.lectura(obraPort), valPort, compPort, tcPort, externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), FIJO, null, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), FIJO, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
+        ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(tarjetaPort, FIJO, null, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), FIJO, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
 
         assertThrows(AccesoDenegadoException.class, () ->
                 regVal.registrar(ALMACENERO, 1, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), null));
@@ -155,7 +184,7 @@ class FacturacionPagosTest {
     @Test
     void cincoRechazosBloqueanElEnlaceTreintaMinutosYRenovarLoReinicia() {
         RelojMovil reloj = new RelojMovil();
-        ObraPort obraPort = obraOperable(1);
+        ObrasPrueba obraPort = obraOperable(1);
         PartidasFake partidaPort = new PartidasFake(1);
         AvancesFake avancePort = new AvancesFake();
         avancePort.datos.add(new AvancePartida(1, 1, LocalDate.of(2026, 10, 15), new BigDecimal("50.00"), "Ok", 2, true, null));
@@ -167,14 +196,11 @@ class FacturacionPagosTest {
         PasarelaExternaFake externaPort = new PasarelaExternaFake(compPort);
         PasarelaTarjetaFake tarjetaPort = new PasarelaTarjetaFake();
 
-        GestionarValorizacion regVal = new GestionarValorizacion(valPort, obraPort, partidaPort, avancePort, reloj);
-        GestionarComprobante emComp = new GestionarComprobante(compPort, valPort, obraPort, new ClientesFake(), new ComprobantePdfAdapter(), reloj, 72);
-        ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort, ingresoPort,
-                new TipoCambioFake(), externaPort, TransaccionPort.directo(), reloj, 72, null);
-        ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(pagoPort, obraPort, valPort, compPort, ingresoPort,
-                tarjetaPort, reloj, 72, null);
-        GestionarCobranza consulta = new GestionarCobranza(pagoPort, obraPort, valPort, compPort, ingresoPort,
-                new ClientesFake(), new TipoCambioFake(), externaPort, reloj, 72);
+        GestionarValorizacion regVal = new GestionarValorizacion(valPort, PuentesObrasPrueba.bloqueo(obraPort), PuentesObrasPrueba.valorizable(avancePort,partidaPort), reloj);
+        GestionarComprobante emComp = new GestionarComprobante(compPort, valPort,PuentesObrasPrueba.lectura(obraPort),PuentesClientesPrueba.consulta(new ClientesFake()), new ComprobantePdfAdapter(), reloj, 72);
+        ProcesarPagoExterno pagoExterno = new ProcesarPagoExterno(pagoPort,PuentesObrasPrueba.lectura(obraPort), valPort, compPort, new TipoCambioFake(), externaPort, new com.sigoc.sigoc_web.fixtures.TransaccionesSinBd(), reloj, null, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), reloj, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, reloj));
+        ProcesarPagoTarjeta pagoTarjeta = new ProcesarPagoTarjeta(tarjetaPort, reloj, null, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), reloj, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, reloj));
+        GestionarCobranza consulta = new GestionarCobranza(pagoPort,PuentesObrasPrueba.lectura(obraPort), valPort, compPort,PuentesClientesPrueba.consulta(new ClientesFake()), new TipoCambioFake(), externaPort, reloj, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), reloj, new IntentosPago(pagoPort, reloj, 72)), new IntentosPago(pagoPort, reloj, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, reloj));
 
         Valorizacion val = regVal.registrar(RESIDENTE, 1, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), null);
         Comprobante comp = emComp.emitir(CONTADOR, val.getIdValorizacion(), null, null);
@@ -229,14 +255,16 @@ class FacturacionPagosTest {
         assertEquals(CONTADOR.idUsuario(), tc.getIdUsuarioRegistro());
     }
 
-    private static ObraPort obraOperable(int id) {
+    private static ObrasPrueba obraOperable(int id) {
         Obra obra = new Obra(id, "Hospital Norte", "MINSA", "Piura", new BigDecimal("500000"),
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), "En Ejecución", true, null);
-        return new ObraPort() {
+        return new ObrasPrueba() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer i) { return Objects.equals(i, id) ? Optional.of(obra) : Optional.empty(); }
             @Override public Obra guardar(Obra o) { return o; }
-            @Override public boolean tieneMovimientos(Integer idObra) { return false; }
             @Override public void cerrar(Integer idObra) {}
             @Override public void desactivar(Integer idObra) {}
         };
@@ -254,7 +282,6 @@ class FacturacionPagosTest {
         @Override public List<Partida> findActivasByObra(Integer idObra) { return datos; }
         @Override public Optional<Partida> findById(Integer id) { return datos.stream().filter(p -> Objects.equals(p.getIdPartida(), id)).findFirst(); }
         @Override public BigDecimal sumaPesosActivos(Integer idObra, Integer idEx) { return new BigDecimal("100"); }
-        @Override public boolean tieneMovimientos(Integer id) { return false; }
         @Override public Partida guardar(Partida p) { return p; }
         @Override public void desactivar(Integer id) {}
     }
@@ -281,6 +308,9 @@ class FacturacionPagosTest {
     }
 
     private static final class ValorizacionesFake implements ValorizacionPort {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Valorizacion> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Valorizacion> datos = new LinkedHashMap<>();
         int seq = 1;
         @Override public List<Valorizacion> findAllActivas() { return List.copyOf(datos.values()); }
@@ -290,6 +320,9 @@ class FacturacionPagosTest {
     }
 
     private static final class ComprobantesFake implements ComprobantePort {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Comprobante> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Comprobante> datos = new LinkedHashMap<>();
         int seq = 1;
         @Override public List<Comprobante> findAllActivos() { return List.copyOf(datos.values()); }

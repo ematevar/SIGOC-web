@@ -1,8 +1,34 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ConsolidacionPago;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ConsultaEnlacePagable;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.IntentosPago;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ProcesarPagoExterno;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.TipoCambio;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Valorizacion;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PagoPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TipoCambioPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TransaccionPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.GestionarConsumo;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.ConsumoMaterial;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.ConsumoPort;
+import com.sigoc.sigoc_web.modules.finanzas.application.usecases.RegistrarFinanzasPorOrigen;
+import com.sigoc.sigoc_web.modules.finanzas.domain.models.Ingreso;
+import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.IngresoPort;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
+import com.sigoc.sigoc_web.fixtures.MaterialesPrueba;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.*;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -45,7 +71,10 @@ class ConcurrenciaStockYPagosTest {
                 return c;
             }
         };
-        MaterialPort materialPort = new MaterialPort() {
+        MaterialesPrueba materialPort = new MaterialesPrueba() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Material> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Material> findAllActivos() { return List.of(cemento); }
             @Override public List<Material> findAlertasStockMinimo() { return List.of(); }
             @Override public Optional<Material> findById(Integer id) { return Optional.of(cemento); }
@@ -60,20 +89,21 @@ class ConcurrenciaStockYPagosTest {
             @Override public List<Partida> findActivasByObra(Integer id) { return List.of(partida); }
             @Override public Optional<Partida> findById(Integer id) { return Optional.of(partida); }
             @Override public BigDecimal sumaPesosActivos(Integer idObra, Integer idEx) { return new BigDecimal("50"); }
-            @Override public boolean tieneMovimientos(Integer id) { return false; }
             @Override public Partida guardar(Partida p) { return p; }
             @Override public void desactivar(Integer id) {}
         };
-        ObraPort obraPort = new ObraPort() {
+        ObrasPrueba obraPort = new ObrasPrueba() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer id) { return Optional.of(obra); }
             @Override public Obra guardar(Obra o) { return o; }
-            @Override public boolean tieneMovimientos(Integer id) { return false; }
             @Override public void desactivar(Integer id) {}
             @Override public void cerrar(Integer id) {}
         };
 
-        GestionarConsumo uc = new GestionarConsumo(consumoPort, materialPort, partidaPort, obraPort, FIJO);
+        GestionarConsumo uc = new GestionarConsumo(consumoPort, materialPort,PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.lectura(obraPort), FIJO);
 
         int hilos = 10;
         ExecutorService pool = Executors.newFixedThreadPool(hilos);
@@ -143,6 +173,9 @@ class ConcurrenciaStockYPagosTest {
         AtomicInteger llamadasPasarela = new AtomicInteger();
 
         TransaccionPort txPort = new TransaccionPort() {
+    // Doble unitario; no acredita suspension de una TX de BD.
+    @Override public <T> T ejecutarSinTransaccion(java.util.function.Supplier<T> accion){return accion.get();}
+
             @Override
             public <T> T ejecutarNueva(java.util.function.Supplier<T> accion) {
                 txLock.lock();
@@ -196,21 +229,29 @@ class ConcurrenciaStockYPagosTest {
                 return p;
             }
         };
-        ObraPort obraPort = new ObraPort() {
+        ObrasPrueba obraPort = new ObrasPrueba() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Obra> findAllActivas() { return List.of(obra); }
             @Override public Optional<Obra> findById(Integer id) { return Optional.of(obra); }
             @Override public Obra guardar(Obra o) { return o; }
-            @Override public boolean tieneMovimientos(Integer id) { return false; }
             @Override public void desactivar(Integer id) {}
             @Override public void cerrar(Integer id) {}
         };
         ValorizacionPort valPort = new ValorizacionPort() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Valorizacion> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Valorizacion> findAllActivas() { return List.of(val); }
             @Override public List<Valorizacion> findActivasByObra(Integer idObra) { return List.of(val); }
             @Override public Optional<Valorizacion> findById(Integer id) { return Optional.of(val); }
             @Override public Valorizacion guardar(Valorizacion v) { return v; }
         };
         ComprobantePort compPort = new ComprobantePort() {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Comprobante> findByIdParaActualizar(Integer id) { return findById(id); }
+
             @Override public List<Comprobante> findAllActivos() { return List.of(comp); }
             @Override public Optional<Comprobante> findById(Integer id) { return Optional.of(comp); }
             @Override public Optional<Comprobante> findActivoByValorizacion(Integer idVal) { return Optional.of(comp); }
@@ -235,8 +276,7 @@ class ConcurrenciaStockYPagosTest {
             @Override public TipoCambio guardar(TipoCambio tc) { return tc; }
         };
 
-        ProcesarPagoExterno uc = new ProcesarPagoExterno(pagoPort, obraPort, valPort, compPort,
-                ingresoPort, tcPort, pasarela, txPort, FIJO, 72, null);
+        ProcesarPagoExterno uc = new ProcesarPagoExterno(pagoPort,PuentesObrasPrueba.lectura(obraPort), valPort, compPort, tcPort, pasarela, txPort, FIJO, null, new ConsultaEnlacePagable(compPort, valPort,PuentesObrasPrueba.lectura(obraPort), FIJO, new IntentosPago(pagoPort, FIJO, 72)), new IntentosPago(pagoPort, FIJO, 72), new ConsolidacionPago(pagoPort, new RegistrarFinanzasPorOrigen(ingresoPort, null), compPort, valPort, FIJO));
 
         int hilos = 8;
         ExecutorService pool = Executors.newFixedThreadPool(hilos);

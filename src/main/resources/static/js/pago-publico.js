@@ -7,6 +7,52 @@
     const pubReciboCard = document.getElementById('pubReciboCard');
     const btnPdfPublico = document.getElementById('btnPdfPublico');
 
+    const formatoImporte = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const soles = valor => `S/ ${formatoImporte.format(Number(valor || 0))}`;
+    const dolares = valor => `$ ${formatoImporte.format(Number(valor || 0))} USD`;
+
+    // venceEl llega en ISO (AAAA-MM-DDTHH:mm); se muestra sin convertir zona horaria.
+    const fechaHora = iso => iso.replace('T', ' ').slice(0, 16);
+
+    function pintarEstado(estado) {
+        const clases = { PAGADO: 'badge-ok', EMITIDO: 'badge-ok', PENDIENTE_CAPTURA: 'badge-warn' };
+        const badge = document.getElementById('pubEstado');
+        badge.className = `badge ${clases[String(estado || '').trim().toUpperCase()] || 'badge-info'}`;
+        badge.textContent = estado;
+    }
+
+    function pintarVigencia(detalle) {
+        document.getElementById('pubVigenciaTexto').textContent = detalle.expirado ? 'Enlace vencido el' : 'Enlace vigente hasta';
+        document.getElementById('pubVence').textContent = detalle.venceEl ? fechaHora(detalle.venceEl) : '-';
+        if (detalle.venceEl) document.getElementById('pubVigencia').classList.remove('hidden');
+    }
+
+    function marcarProcesando(btn, etiqueta = btn) {
+        const texto = etiqueta.textContent;
+        btn.disabled = true;
+        btn.classList.add('is-loading');
+        etiqueta.textContent = 'Procesando…';
+        return () => {
+            btn.disabled = false;
+            btn.classList.remove('is-loading');
+            etiqueta.textContent = texto;
+        };
+    }
+
+    // Vista previa de la tarjeta: solo los 4 primeros y 4 últimos dígitos; el CVV nunca se muestra.
+    function enmascararTarjeta(valor) {
+        const digitos = valor.replaceAll(/\D/g, '');
+        if (!digitos) return '4111 •••• •••• 1111';
+        return `${digitos.slice(0, 4).padEnd(4, '•')} •••• •••• ${digitos.slice(12, 16).padEnd(4, '•')}`;
+    }
+
+    function enlazarVistaTarjeta(idCampo, idVista, formatear) {
+        const campo = document.getElementById(idCampo);
+        campo.addEventListener?.('input', () => {
+            document.getElementById(idVista).textContent = formatear(campo.value);
+        });
+    }
+
     function mostrarMensaje(texto, tipo = 'ok') {
         pubAlerta.textContent = texto;
         pubAlerta.className = 'alert ' + (tipo === 'error' ? 'alert-error' : tipo === 'warning' ? 'alert-warning' : 'alert-ok');
@@ -38,7 +84,7 @@
         const items = [
             ['Código de Operación', String(pago.codigoOperacion || '')],
             ['Pasarela / Método', `${pago.pasarela || ''} (${pago.metodoPago || ''})`],
-            ['Importe Aprobado', `S/ ${Number(pago.monto || 0).toFixed(2)}`],
+            ['Importe Aprobado', soles(pago.monto)],
             ['Ingreso Contable', `#${pago.idIngresoGenerado || '-'}`]
         ];
 
@@ -60,6 +106,13 @@
         cont.appendChild(p);
     }
 
+    function bloquearCapturaPendiente(detalle) {
+        if (String(detalle.estado || '').trim().toUpperCase() !== 'PENDIENTE_CAPTURA') return false;
+        pubMetodosCard.classList.add('hidden');
+        mostrarMensaje('Existe una captura pendiente de resolución supervisada. No realices otro pago; contacta con el área contable.', 'warning');
+        return true;
+    }
+
     async function cargarDetalle() {
         try {
             const d = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}`);
@@ -69,15 +122,18 @@
             btnPdfPublico.classList.remove('hidden');
 
             document.getElementById('pubSerie').textContent = d.serieNumero;
-            document.getElementById('pubEstado').textContent = d.estado;
+            pintarEstado(d.estado);
             document.getElementById('pubObra').textContent = d.nombreObra;
             document.getElementById('pubCliente').textContent = d.clienteNombre;
             document.getElementById('pubVal').textContent = `N° ${d.numeroValorizacion} · ${d.periodoValorizacion} (${Number(d.porcentajeAvancePeriodo).toFixed(2)}%)`;
-            document.getElementById('pubDesglose').textContent = `S/ ${Number(d.subtotal).toFixed(2)} + IGV S/ ${Number(d.igv).toFixed(2)}`;
-            document.getElementById('pubTotalPen').textContent = `S/ ${Number(d.totalPen).toFixed(2)}`;
-            document.getElementById('pubTotalUsd').textContent = `$ ${Number(d.montoUsdEstimado).toFixed(2)} USD (T.C. ${Number(d.tipoCambioUsdPen).toFixed(4)})`;
-            document.getElementById('pubVence').textContent = d.venceEl ? d.venceEl.replace('T', ' ').slice(0, 16) : '72 horas';
+            document.getElementById('pubSubtotal').textContent = soles(d.subtotal);
+            document.getElementById('pubIgv').textContent = soles(d.igv);
+            document.getElementById('pubTotalPen').textContent = soles(d.totalPen);
+            document.getElementById('pubPagarTexto').textContent = `Pagar ${soles(d.totalPen)}`;
+            document.getElementById('pubTotalUsd').textContent = `${dolares(d.montoUsdEstimado)} (T.C. ${Number(d.tipoCambioUsdPen).toFixed(4)})`;
+            pintarVigencia(d);
 
+            if (bloquearCapturaPendiente(d)) return;
             if (d.pagado) {
                 mostrarMensaje('Este comprobante ya se encuentra PAGADO.', 'ok');
                 return;
@@ -110,10 +166,17 @@
                 mostrarMensaje('El pago en PayPal Sandbox fue cancelado por el usuario.', 'warning');
             } else if (paypalToken) {
                 mostrarMensaje('Confirmando captura en PayPal Sandbox...', 'warning');
-                const pago = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}/paypal/capturar`, {
-                    method: 'POST',
-                    body: { idOrdenExterna: paypalToken }
-                });
+                let pago;
+                try {
+                    pago = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}/paypal/capturar`, {
+                        method: 'POST', body: { idOrdenExterna: paypalToken }
+                    });
+                } catch (error) {
+                    // Ante una respuesta incierta, consultar estado antes de volver a ofrecer cobro.
+                    pubMetodosCard.classList.add('hidden');
+                    await cargarDetalleSinLoops();
+                    throw error;
+                }
                 mostrarMensaje(`Pago en PayPal aprobado (${pago.codigoOperacion}).`, 'ok');
                 mostrarRecibo(pago);
                 await cargarDetalleSinLoops();
@@ -127,7 +190,9 @@
     async function cargarDetalleSinLoops() {
         try {
             const d = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}`);
-            document.getElementById('pubEstado').textContent = d.estado;
+            pintarEstado(d.estado);
+            if (bloquearCapturaPendiente(d)) return;
+            if (!d.pagado && !d.expirado && !d.bloqueado) pubMetodosCard.classList.remove('hidden');
         } catch { /* ignore */ }
     }
 
@@ -136,6 +201,8 @@
         document.getElementById('tabPaypal').classList.remove('active');
         document.getElementById('panelTarjeta').classList.remove('hidden');
         document.getElementById('panelPaypal').classList.add('hidden');
+        document.getElementById('tabTarjeta').setAttribute('aria-pressed', 'true');
+        document.getElementById('tabPaypal').setAttribute('aria-pressed', 'false');
     };
 
     document.getElementById('tabPaypal').onclick = () => {
@@ -143,12 +210,13 @@
         document.getElementById('tabTarjeta').classList.remove('active');
         document.getElementById('panelPaypal').classList.remove('hidden');
         document.getElementById('panelTarjeta').classList.add('hidden');
+        document.getElementById('tabPaypal').setAttribute('aria-pressed', 'true');
+        document.getElementById('tabTarjeta').setAttribute('aria-pressed', 'false');
     };
 
     document.getElementById('formTarjetaPublica').onsubmit = async (e) => {
         e.preventDefault();
-        const btn = document.getElementById('btnPagarTarjeta');
-        btn.disabled = true;
+        const restaurar = marcarProcesando(document.getElementById('btnPagarTarjeta'), document.getElementById('pubPagarTexto'));
         try {
             const pago = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}/simulada`, {
                 method: 'POST',
@@ -168,13 +236,12 @@
                 pubMetodosCard.classList.add('hidden');
             }
         } finally {
-            btn.disabled = false;
+            restaurar();
         }
     };
 
     document.getElementById('btnPagarPaypal').onclick = async () => {
-        const btn = document.getElementById('btnPagarPaypal');
-        btn.disabled = true;
+        const restaurar = marcarProcesando(document.getElementById('btnPagarPaypal'));
         try {
             const orden = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}/paypal/orden`, {
                 method: 'POST'
@@ -186,9 +253,13 @@
             }
         } catch (err) {
             mostrarMensaje(err.message, 'error');
-            btn.disabled = false;
+            restaurar();
         }
     };
+
+    enlazarVistaTarjeta('cardNum', 'pubTarjetaNumero', enmascararTarjeta);
+    enlazarVistaTarjeta('cardHolder', 'pubTarjetaTitular', valor => valor.trim().toUpperCase() || 'JUAN PEREZ');
+    enlazarVistaTarjeta('cardExp', 'pubTarjetaVence', valor => valor.trim() || '12/28');
 
     cargarDetalle().catch(console.error);
 })();

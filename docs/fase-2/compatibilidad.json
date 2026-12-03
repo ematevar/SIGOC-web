@@ -1,0 +1,15 @@
+{
+  "legacy_class_verified": true,
+  "fase2_classes_absent": true,
+  "old_tables": 24,
+  "ddl_and_rows_unchanged": true,
+  "migration_repeated": true,
+  "old_restart_validate": true,
+  "old_purchase_confirmed": true,
+  "old_egreso_confirmed": true,
+  "new_table_empty": true,
+  "base": "dcef2fb582d297c2ee56f0e57f2b73bd36e00088",
+  "migration_sha256": "7c31db566621610b4592abbf4b950a956532dcf2b5ccf81d636f92839a7454e1",
+  "legacy_classes_sha256": "7908e19a9c7d13e80b1fa487bff9c0670deed14fbc56b17fea9280f2c11c5c55",
+  "scope": "MySQL efimero: esquema de ejecucion del binario anterior, datos sinteticos, expansion aditiva y compra del binario anterior."
+}
