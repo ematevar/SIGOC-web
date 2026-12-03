@@ -101,7 +101,7 @@ class IntegridadFlywayMySqlIT {
             }
         }
         try(var context=new org.springframework.boot.builder.SpringApplicationBuilder(com.sigoc.sigoc_web.SigocWebApplication.class)
-            .web(org.springframework.boot.WebApplicationType.NONE).run("--spring.datasource.url="+MYSQL.getJdbcUrl(),"--spring.datasource.username=sigoc_app","--spring.datasource.password="+app,
+            .web(org.springframework.boot.WebApplicationType.NONE).run("--spring.flyway.url="+MYSQL.getJdbcUrl(),"--spring.datasource.url="+MYSQL.getJdbcUrl(),"--spring.datasource.username=sigoc_app","--spring.datasource.password="+app,
                 "--spring.flyway.user=sigoc_migrator","--spring.flyway.password="+migrator,"--spring.jpa.hibernate.ddl-auto=validate")) {
             context.getBean(com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort.class).registrar(com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento.crear(clock,null,"GATE2_APP","test","1","EXITO","Append-only"));
         }

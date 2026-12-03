@@ -100,6 +100,7 @@ class CapturaInterrumpidaLineaBaseMySqlIT {
 
     private void comprobarReinicio() {
         try (var reinicio = new SpringApplicationBuilder(SigocWebApplication.class).web(WebApplicationType.NONE).run(
+                "--spring.flyway.url="+MYSQL.getJdbcUrl(), "--spring.flyway.user="+MYSQL.getUsername(), "--spring.flyway.password="+MYSQL.getPassword(),
                 "--spring.datasource.url="+MYSQL.getJdbcUrl(), "--spring.datasource.username="+MYSQL.getUsername(),
                 "--spring.datasource.password="+MYSQL.getPassword(), "--spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver",
                 "--spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect", "--spring.jpa.hibernate.ddl-auto=validate",

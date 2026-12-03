@@ -48,6 +48,9 @@ class ConcurrenciaMySqlInnoDbIT {
 
     @DynamicPropertySource
     static void configurarMySql(DynamicPropertyRegistry registry) {
+        registry.add("spring.flyway.url", MYSQL::getJdbcUrl);
+        registry.add("spring.flyway.user", MYSQL::getUsername);
+        registry.add("spring.flyway.password", MYSQL::getPassword);
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);

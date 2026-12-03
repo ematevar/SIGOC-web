@@ -128,6 +128,14 @@ de actualización. La prueba arranca realmente el contexto con usuario aplicativ
 y usuario Flyway separados, inserta un evento y comprueba que MySQL rechaza
 UPDATE, DELETE y ALTER de la bitácora con el usuario de ejecución.
 
+Separar usuarios no aísla secretos dentro de un mismo proceso: si la aplicación
+conserva también la contraseña del migrador, un compromiso completo del proceso
+podría recuperarla. Para un entorno real se recomienda ejecutar las migraciones
+en un job separado y retirar esa credencial del runtime; tras migrar, el servicio
+puede arrancar con Flyway deshabilitado y JPA validate, usando sólo sigoc_app.
+El arranque integrado con dos credenciales se conserva para desarrollo y sus
+pruebas, sin afirmar resistencia ante una aplicación/DBA comprometidos.
+
 Antes de un entorno real deben restringirse los hosts/redes del usuario MySQL,
 gestionar y rotar secretos, validar TLS y revisar el acceso administrativo. El
 migrador/DBA mantiene privilegios de mantenimiento: esto no es almacenamiento

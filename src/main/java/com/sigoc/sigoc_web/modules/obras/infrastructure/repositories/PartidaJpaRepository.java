@@ -10,6 +10,8 @@ import java.util.List;
 
 @Repository
 public interface PartidaJpaRepository extends JpaRepository<PartidaEntity, Integer> {
+    boolean existsByIdObraAndActivoTrue(Integer idObra);
+
 
     List<PartidaEntity> findByActivoTrueOrderByIdPartidaDesc();
 

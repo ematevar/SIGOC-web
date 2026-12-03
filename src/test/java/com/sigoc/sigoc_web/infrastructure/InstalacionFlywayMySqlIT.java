@@ -78,7 +78,7 @@ class InstalacionFlywayMySqlIT {
         assertEquals(0,admin.queryForObject("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='sigoc_legacy' AND TABLE_NAME='flyway_schema_history'",Integer.class));
         assertEquals("utf8mb4_general_ci",admin.queryForObject("SELECT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA='sigoc_legacy' AND TABLE_NAME='obra'",String.class));
         try(var app=new org.springframework.boot.builder.SpringApplicationBuilder(com.sigoc.sigoc_web.SigocWebApplication.class)
-            .web(org.springframework.boot.WebApplicationType.NONE).run("--spring.datasource.url="+MYSQL.getJdbcUrl().replace("/sigoc_db","/sigoc_sombra"),"--spring.datasource.username=root","--spring.datasource.password="+MYSQL.getPassword(),"--spring.jpa.hibernate.ddl-auto=validate")) {
+            .web(org.springframework.boot.WebApplicationType.NONE).run("--spring.flyway.url="+MYSQL.getJdbcUrl().replace("/sigoc_db","/sigoc_sombra"),"--spring.flyway.user=root","--spring.flyway.password="+MYSQL.getPassword(),"--spring.datasource.url="+MYSQL.getJdbcUrl().replace("/sigoc_db","/sigoc_sombra"),"--spring.datasource.username=root","--spring.datasource.password="+MYSQL.getPassword(),"--spring.jpa.hibernate.ddl-auto=validate")) {
             var destino=new JdbcTemplate(app.getBean(javax.sql.DataSource.class));
             assertEquals(1,destino.queryForObject("SELECT COUNT(*) FROM obra WHERE id_obra=777",Integer.class));
         }
