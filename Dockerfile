@@ -2,6 +2,9 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
+# Modelos faciales (verificados por SHA-256) antes del código para reutilizar la capa
+COPY scripts/descargar-modelos-faciales.sh scripts/
+RUN sh scripts/descargar-modelos-faciales.sh /app/models/face
 COPY src ./src
 RUN mvn clean package -DskipTests
 
@@ -9,6 +12,9 @@ RUN mvn clean package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
+COPY --from=build /app/models/face ./models/face
+# La imagen usa el motor real; definir además SIGOC_BIOMETRIA_CLAVE en el despliegue
+ENV SIGOC_BIOMETRIA_MOTOR=opencv
 
 # Render asigna dinámicamente la variable $PORT (por defecto 10000)
 EXPOSE 10000
