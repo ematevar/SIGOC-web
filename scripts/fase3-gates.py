@@ -23,6 +23,10 @@ esperados={*['navegacion_'+rol+'_cache_fria_y_caliente' for rol in ['ADMIN','GER
  'pago_publico_tarjeta_y_pasarela_durable','reserva_incierta_no_ofrece_ni_repite_captura',
  'incertidumbre_durante_callback_oculta_cobro_y_no_reintenta','usuarios_ADMIN_alta_y_estado_sin_doble_manejador',
  'clave_inicial_obligatoria_y_logout_204','sesion_expirada_redirige_desde_el_transporte_401'}
+fase4={'fase4_'+n for n in ['enrolamiento_facial_con_consentimiento','marcacion_facial_entrada','marcacion_facial_salida',
+ 'coincidencia_dudosa_confirmacion_1a1','rostro_desconocido_y_respaldo_manual',
+ 'responsive_movil_360x800','responsive_laptop_1366x768','responsive_monitor_2560x1440']}
+esperados|=fase4
 actual=[x['name'] for x in browser['scenarios']]
 r['browser']={'version':browser.get('browser_version'),'scenarios':browser['scenarios'],'tests':len(actual),'browser_closed':browser.get('browser_closed'),'page_errors':browser.get('page_errors'),'api_errors':browser.get('api_errors')}
 selectores=json.loads((root/'target/fase3-selectores.json').read_text(encoding='utf8'))
@@ -38,8 +42,11 @@ checks={'frontend_all_passed':js.returncode==0 and r['frontend']['tests']>=29 an
  'browser_closed_without_runtime_or_api_errors':browser.get('passed') is True and browser.get('browser_closed') is True and browser.get('page_errors')==[] and browser.get('api_errors')==[],
  'browser_mysql_it_executed':any(s['name'].endswith('.NavegadorFase3MySqlIT') and s['tests']==1 for s in r['failsafe']['suites']),
  'architecture_nonempty':r['architecture']['tests']>=23 and all(n>0 for n in selectores.values()) and len(propietarios)==10 and all(v['classes']>0 and v['api']>0 for v in propietarios.values()),
+ 'biometria_scenarios_passed':fase4<={x['name'] for x in browser['scenarios'] if x.get('passed') is True},
+ 'biometria_migration_mysql_executed':any(s['name'].endswith('.MigracionBiometriaMySqlIT') and s['tests']>=1 and all(s[k]==0 for k in ['failures','errors','skipped']) for s in r['failsafe']['suites']),
+ 'biometria_opencv_models_exercised':any(s['name'].endswith('.MotorFacialOpenCvAdapterTest') and s['tests']>=1 and all(s[k]==0 for k in ['failures','errors','skipped']) for s in r['surefire']['suites']),
  'legacy_default':'${sigoc.pago.modo-captura:LEGACY}' in config}
-r['fase3_checks']=checks;r['passed']=r['passed'] and all(checks.values());r['scope']='FASE-3 completa: G0–G7; navegador real + Spring/MySQL aislados; LEGACY por defecto.'
+r['fase3_checks']=checks;r['passed']=r['passed'] and all(checks.values());r['scope']='FASE-3 completa (G0–G7) y biometria FASE-4; navegador real + Spring/MySQL aislados; LEGACY por defecto.'
 r['head']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
 text=json.dumps(r,ensure_ascii=False,indent=2)+'\n'
 if args.output:args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(text,encoding='utf8')
