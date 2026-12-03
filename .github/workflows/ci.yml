@@ -39,6 +39,9 @@ jobs:
           cd scripts
           npx playwright install --with-deps chromium
 
+      - name: Descargar modelos faciales (verificados por SHA-256)
+        run: sh scripts/descargar-modelos-faciales.sh models/face
+
       - name: Compilar y ejecutar pruebas unitarias e integración (Surefire + Failsafe)
         run: |
           chmod +x ./mvnw
