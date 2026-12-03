@@ -93,6 +93,45 @@ class HttpLineaBaseTest {
         verifyNoInteractions(compras);
     }
 
+    @Test void rutasBiometricasExigenSesionCsrfYPermiso() throws Exception {
+        String captura = "{\"paso\":\"FRENTE\",\"imagenBase64\":\"/9j/\"}";
+        var comandos = Map.of(
+                "/api/empleados/500/rostro", "{\"consentimiento\":true,\"capturas\":[" + captura + "]}",
+                "/api/asistencias/facial/retos", "{}",
+                "/api/asistencias/facial",
+                "{\"idReto\":\"r\",\"idObra\":100,\"tipo\":\"ENTRADA\",\"capturas\":[" + captura + "]}");
+
+        mvc.perform(get("/api/empleados/rostros")).andExpect(status().isUnauthorized());
+        mvc.perform(delete("/api/empleados/500/rostro")).andExpect(status().isUnauthorized());
+        for (var comando : comandos.entrySet()) {
+            mvc.perform(post(comando.getKey()).contentType("application/json").content(comando.getValue()))
+                    .andExpect(status().isUnauthorized());
+            mvc.perform(post(comando.getKey()).session(sesion()).contentType("application/json")
+                            .content(comando.getValue()))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.mensaje").value(org.hamcrest.Matchers.containsString("CSRF")));
+            mvc.perform(post(comando.getKey()).session(sesion()).header("X-CSRF-TOKEN","csrf-fase0")
+                            .contentType("application/json").content(comando.getValue()))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.mensaje").value(org.hamcrest.Matchers.containsString("Acceso denegado")));
+        }
+        mvc.perform(delete("/api/empleados/500/rostro").session(sesion())).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/empleados/500/rostro").session(sesion()).header("X-CSRF-TOKEN","csrf-fase0"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/empleados/rostros").session(sesion())).andExpect(status().isForbidden());
+    }
+
+    @Test void capturasBiometricasRespetanFormatoYCantidadMaxima() throws Exception {
+        String png = "{\"paso\":\"FRENTE\",\"imagenBase64\":\"iVBORw0KGgo=\"}";
+        String jpeg = "{\"paso\":\"FRENTE\",\"imagenBase64\":\"/9j/\"}";
+        for (String capturas : List.of(png, String.join(",", Collections.nCopies(9, jpeg)))) {
+            mvc.perform(post("/api/empleados/500/rostro").session(sesion()).header("X-CSRF-TOKEN","csrf-fase0")
+                            .contentType("application/json")
+                            .content("{\"consentimiento\":true,\"capturas\":[" + capturas + "]}"))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
     @Test void jsonDeEgresosConservaOrigenNulosFechaYEscala() throws Exception {
         when(egresos.listar(any(),eq(100))).thenReturn(List.of(new Egreso(9,100,LocalDate.of(2026,10,10),
                 "Material","Compra F0",new BigDecimal("12.30"),8,null,true,null)));
