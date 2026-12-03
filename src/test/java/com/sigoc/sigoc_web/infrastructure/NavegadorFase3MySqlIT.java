@@ -72,7 +72,7 @@ class NavegadorFase3MySqlIT {
    }
    assertEquals(0,proceso.exitValue(),()->{try{return Files.readString(log);}catch(Exception e){return e.toString();}});
    String informe=Files.readString(Path.of("target/fase3-browser.json"));assertTrue(informe.contains("\"passed\": true"));assertTrue(informe.contains("\"browser_closed\": true"));
-   assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM pago p LEFT JOIN ingreso i ON i.id_pago=p.id_pago WHERE p.estado='APROBADO' AND (i.id_ingreso IS NULL OR p.id_ingreso_generado<>i.id_ingreso OR p.monto<>i.monto OR p.id_obra<>i.id_obra)",Integer.class));
+   assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM pago p LEFT JOIN ingreso i ON i.id_pago=p.id_pago WHERE p.estado='APROBADO' AND (i.id_ingreso IS NULL OR p.monto<>i.monto OR p.id_obra<>i.id_obra)",Integer.class));
    assertEquals("DESCONOCIDA",jdbc.queryForObject("SELECT estado FROM tentativa_captura WHERE id_orden_externa='ORD-INCIERTA'",String.class));
    verify(proveedor,times(1)).capturarOrden("ORD-INCIERTA");verify(proveedor,times(1)).capturarOrden("ORD-F3");verify(proveedor,times(1)).capturarOrden("ORD-UNKNOWN-F3");
    assertEquals("DESCONOCIDA",jdbc.queryForObject("SELECT estado FROM tentativa_captura WHERE id_orden_externa='ORD-UNKNOWN-F3'",String.class));

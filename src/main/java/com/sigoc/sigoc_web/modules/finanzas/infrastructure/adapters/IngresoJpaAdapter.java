@@ -10,12 +10,18 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Repository
-public class IngresoJpaAdapter implements IngresoPort {
+public class IngresoJpaAdapter implements IngresoPort, com.sigoc.sigoc_web.modules.finanzas.api.ConsultaIngresoPorPago {
 
     private final IngresoJpaRepository repository;
 
     public IngresoJpaAdapter(IngresoJpaRepository repository) {
         this.repository = repository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.Optional<Integer> buscarId(Integer idPago) {
+        return idPago == null ? java.util.Optional.empty() : repository.findByIdPago(idPago).map(IngresoEntity::getIdIngreso);
     }
 
     @Override

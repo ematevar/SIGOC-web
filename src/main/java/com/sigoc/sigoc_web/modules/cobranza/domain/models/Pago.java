@@ -13,6 +13,7 @@ public class Pago {
     @lombok.Getter @lombok.Setter
     private Integer idComprobante;
     @lombok.Getter @lombok.Setter
+    /** Proyeccion de respuesta; la unica referencia persistida vive en ingreso.id_pago. */
     private Integer idIngresoGenerado;
     @lombok.Getter @lombok.Setter
     private BigDecimal monto;

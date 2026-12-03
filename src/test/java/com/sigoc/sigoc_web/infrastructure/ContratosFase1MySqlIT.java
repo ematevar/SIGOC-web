@@ -119,9 +119,9 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
     @Autowired PagoPort pagos;
     private com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago rechazo(String codigo,java.time.LocalDateTime fecha,boolean activo){
         var p=new com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago();
-        p.setIdObra(100);p.setIdComprobante(800);p.setMonto(java.math.BigDecimal.TEN);
+        p.setIdObra(100);p.setIdValorizacion(700);p.setIdComprobante(800);p.setMonto(java.math.BigDecimal.TEN);
         p.setMetodoPago("TARJETA");p.setCodigoOperacion(codigo);p.setIdCapturaExterna("CAP-"+codigo);
-        p.setFechaPago(fecha);p.setEstado("RECHAZADO");p.setActivo(activo);
+        p.setFechaPago(fecha);p.setEstado("RECHAZADO");p.setActivo(activo);p.setFechaBorrado(activo?null:java.time.LocalDateTime.now(clock));
         return pagos.guardar(p);
     }
     @org.junit.jupiter.api.Test void capturaExternaExistenteYAusente(){
@@ -136,7 +136,7 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
         rechazo("LIMITE",corte,true);
         rechazo("INACTIVO",corte.plusSeconds(5),false);
         var otro=rechazo("OTRO",corte.plusSeconds(10),true);
-        jdbc.update("UPDATE pago SET id_comprobante=NULL WHERE id_pago=?",otro.getIdPago());
+        jdbc.update("UPDATE pago SET id_comprobante=NULL,id_valorizacion=NULL WHERE id_pago=?",otro.getIdPago());
         assertEquals(java.util.List.of(corte,corte.plusMinutes(1)),pagos.findFechasRechazosDesde(800,corte));
         assertTrue(pagos.findFechasRechazosDesde(null,corte).isEmpty());
         assertEquals(3,pagos.findFechasRechazosDesde(800,null).size());
@@ -144,7 +144,7 @@ class ContratosFase1MySqlIT implements CompraPortContrato {
     @org.junit.jupiter.api.Test void codigoPublicoExigeComprobanteActivo(){
         assertEquals(800,comprobantes.findByCodigoPago("fase0-codigo").orElseThrow().getIdComprobante());
         assertTrue(comprobantes.findByCodigoPago("ausente").isEmpty());
-        jdbc.update("UPDATE comprobante SET activo=0 WHERE id_comprobante=800");
+        jdbc.update("UPDATE comprobante SET activo=0,fecha_borrado=CURRENT_TIMESTAMP WHERE id_comprobante=800");
         assertTrue(comprobantes.findByCodigoPago("fase0-codigo").isEmpty());
     }
     @Autowired RegistroFinancieroPorOrigen registro;

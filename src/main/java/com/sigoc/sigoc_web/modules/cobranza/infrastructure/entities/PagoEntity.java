@@ -27,10 +27,6 @@ public class PagoEntity extends EntidadAuditable {
     @lombok.Getter @lombok.Setter
     private Integer idComprobante;
 
-    @Column(name = "id_ingreso_generado")
-    @lombok.Getter @lombok.Setter
-    private Integer idIngresoGenerado;
-
     @Column(name = "monto", nullable = false, precision = 12, scale = 2)
     @lombok.Getter @lombok.Setter
     private BigDecimal monto;

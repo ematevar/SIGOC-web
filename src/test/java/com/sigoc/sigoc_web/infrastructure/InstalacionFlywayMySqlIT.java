@@ -47,7 +47,6 @@ class InstalacionFlywayMySqlIT {
         MySqlLineaBaseDatos.comprobante(jdbc, clock);
         jdbc.update("INSERT INTO pago(id_pago,id_obra,id_valorizacion,id_comprobante,monto,metodo_pago,codigo_operacion,fecha_pago,estado) VALUES(900,100,700,800,118,'EFECTIVO','GATE1',CURRENT_TIMESTAMP,'APROBADO')");
         jdbc.update("INSERT INTO ingreso(id_ingreso,id_obra,id_pago,fecha,concepto,monto) VALUES(901,100,900,CURRENT_DATE,'GATE1',118)");
-        jdbc.update("UPDATE pago SET id_ingreso_generado=901 WHERE id_pago=900");
         jdbc.update("INSERT INTO tentativa_captura(id_tentativa,id_comprobante,id_valorizacion,id_obra,serie_numero,proveedor,id_orden_externa,total_pen,monto_usd,tipo_cambio,estado,creada,actualizada) VALUES(UUID(),800,700,100,'CV01-800','GATE1','GATE1',118,31.47,3.75,'RESERVADA',NOW(),NOW())");
         assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM tentativa_captura",Integer.class));
         cli("SET @sigoc_fixture_autorizado=1;\n" + Files.readString(Path.of("sql/fixtures/dev/sigoc_datos_prueba.sql")));

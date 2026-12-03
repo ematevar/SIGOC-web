@@ -55,7 +55,7 @@ public final class ConsolidacionPago {
                 obra.getIdObra(), pagoGuardado.getIdPago(), LocalDate.now(clock), conceptoIngreso, montoPen));
 
         pagoGuardado.setIdIngresoGenerado(idIngreso);
-        pagoGuardado = pagoPort.guardar(pagoGuardado);
+        // Identificador de respuesta derivado: solo ingreso.id_pago se persiste.
 
         if (comp != null) {
             comp.setEstado("PAGADO");

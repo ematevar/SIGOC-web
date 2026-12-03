@@ -119,6 +119,7 @@ class RendimientoReportesMySqlIT {
     }
 
     private void sembrarDatosRealistas() {
+        jdbc.update("DELETE FROM rol");
         jdbc.update("INSERT INTO rol (id_rol, nombre_rol, activo) VALUES (1, 'GERENTE', 1)");
         jdbc.update("""
                 INSERT INTO usuario (id_usuario, id_rol, nombre_completo, usuario_login, contrasena_hash, estado, activo)
