@@ -39,7 +39,7 @@ import static org.mockito.Mockito.*;
 
 /** Invoca los beans reales de CasosUsoConfig, sin una TX envolvente del test. */
 @SpringBootTest
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class TransaccionesLineaBaseMySqlIT {
     @Container static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36").withDatabaseName("fase0_tx");

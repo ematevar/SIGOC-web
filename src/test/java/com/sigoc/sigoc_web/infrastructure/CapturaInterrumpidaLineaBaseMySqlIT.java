@@ -36,7 +36,7 @@ import static org.mockito.Mockito.*;
  * La pasarela es sintetica: no se realizan cargos ni llamadas a PayPal.
  */
 @SpringBootTest
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class CapturaInterrumpidaLineaBaseMySqlIT {
     @Container static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36").withDatabaseName("fase0_caida");

@@ -37,7 +37,7 @@ import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 @SpringBootTest(properties={"sigoc.pago.modo-captura=DURABLE","spring.sql.init.mode=always",
         "spring.sql.init.schema-locations=file:sql/sigoc_web_migracion_v4_captura.sql"})
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class CapturaDurableMySqlIT {
     @Container static final MySQLContainer<?> MYSQL=new MySQLContainer<>("mysql:8.0.36").withDatabaseName("fase2_durable");

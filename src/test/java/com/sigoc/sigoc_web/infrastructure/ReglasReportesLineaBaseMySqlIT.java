@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** P4/P5: comparacion con SQL MySQL real, no SQL emulado por H2. */
 @SpringBootTest
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ReglasReportesLineaBaseMySqlIT {
     @Container static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36").withDatabaseName("fase0_reglas");

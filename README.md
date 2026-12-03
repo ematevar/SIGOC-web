@@ -39,19 +39,19 @@ com.sigoc.sigoc_web
 
 ## Base de Datos y Variables de Entorno (MySQL 8)
 
-Los scripts SQL del esquema y migraciones se encuentran en `sql/`:
-- `sql/sigoc_esquema.sql`
-- `sql/sigoc_datos_iniciales.sql`
-- `sql/sigoc_web_modulo_pagos.sql`
-- `sql/sigoc_web_migracion_v2.sql` (rol `CONTADOR`, `tipo_cambio`, FK `obra.id_cliente`, columnas de valorización/comprobante/pago en línea y auditoría general)
+El esquema vigente se instala exclusivamente con Flyway desde `src/main/resources/db/migration`.
+Hibernate usa `ddl-auto=validate`. Los SQL anteriores se conservan como historia y los
+fixtures destructivos están separados en `sql/fixtures/dev`.
 
-Copia `.env.example` a `.env` y define `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, y opcionalmente `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET`.
+Consulta [la instalación limpia y la transición por BD sombra](docs/instalacion-flyway.md).
+No ejecutes los scripts históricos como una cadena de instalación.
+Configura las credenciales de MySQL en `.env` según `.env.example`.
 
 ## Ejecución y Pruebas
 
 ```powershell
 # Ejecutar toda la suite de pruebas (unitarias + arranque completo contra MySQL)
-.\mvnw.cmd clean test
+.\mvnw.cmd clean verify
 
 # Levantar el servidor web en http://localhost:8080
 .\mvnw.cmd spring-boot:run
