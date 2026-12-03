@@ -1,27 +1,11 @@
 [
   {
-    "file": "src/main/java/com/sigoc/sigoc_web/integration/read/ConsultaDependenciasObraSqlAdapter.java",
-    "tables": [
-      "asistencia",
-      "cierre_planilla",
-      "egreso",
-      "ingreso",
-      "pago",
-      "partida",
-      "valorizacion"
-    ],
-    "sha256_literals_utf8_lf": "8e5f7db05c4b204aa8b178715fa965f29924daa9f6f06f5605b4923aff70f982",
+    "file": "src/main/java/com/sigoc/sigoc_web/integration/read/ConsultaDependenciasObraPorModulosAdapter.java",
+    "tables": [],
+    "sha256_literals_utf8_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "access": "SELECT",
-    "purpose": "Guardas y verificacion 1:1",
-    "schema_owners": {
-      "asistencia": "Personal",
-      "cierre_planilla": "Personal",
-      "egreso": "Finanzas",
-      "ingreso": "Finanzas",
-      "pago": "Cobranza",
-      "partida": "Obras",
-      "valorizacion": "Cobranza"
-    }
+    "purpose": "Composicion de APIs de propietarios, sin SQL entre modulos",
+    "schema_owners": {}
   },
   {
     "file": "src/main/java/com/sigoc/sigoc_web/integration/read/ConsultaDependenciasPartidaSqlAdapter.java",
@@ -72,7 +56,6 @@
       "detalle_compra",
       "egreso",
       "empleado",
-      "information_schema",
       "ingreso",
       "material",
       "obra",
@@ -82,7 +65,7 @@
       "produccion_empleado",
       "valorizacion"
     ],
-    "sha256_literals_utf8_lf": "a4a8e41e6f56818701e029cb39bd121f569532778af544c23eec7a79ce12769b",
+    "sha256_literals_utf8_lf": "9e7238abf84559b8551313e6e3e84fbe5df97f43eca7372f196e4bb4fa54efe6",
     "access": "SELECT",
     "purpose": "Cinco reportes; incluye JOIN compra_material-egreso por id_compra",
     "schema_owners": {
@@ -94,7 +77,6 @@
       "detalle_compra": "Abastecimiento",
       "egreso": "Finanzas",
       "empleado": "Personal",
-      "information_schema": "Subconsulta SQL",
       "ingreso": "Finanzas",
       "material": "Abastecimiento",
       "obra": "Obras",

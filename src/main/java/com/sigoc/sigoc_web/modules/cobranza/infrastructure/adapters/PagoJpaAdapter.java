@@ -26,13 +26,13 @@ public class PagoJpaAdapter implements PagoPort {
     @Override
     @Transactional(readOnly = true)
     public List<Pago> findAllActivos() {
-        return repository.findByActivoTrueOrderByIdPagoDesc().stream().map(this::toModel).toList();
+        return toModels(repository.findByActivoTrueOrderByIdPagoDesc());
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<Pago> findActivosByObra(Integer idObra) {
-        return repository.findByIdObraAndActivoTrueOrderByIdPagoDesc(idObra).stream().map(this::toModel).toList();
+        return toModels(repository.findByIdObraAndActivoTrueOrderByIdPagoDesc(idObra));
     }
 
     @Override
@@ -93,13 +93,18 @@ public class PagoJpaAdapter implements PagoPort {
         return toModel(repository.saveAndFlush(entity));
     }
 
-    private Pago toModel(PagoEntity e) {
+    private List<Pago> toModels(List<PagoEntity> filas) {
+        var referencias=ingresos.buscarIds(filas.stream().map(PagoEntity::getIdPago).toList());
+        return filas.stream().map(e->toModel(e,referencias.get(e.getIdPago()))).toList();
+    }
+    private Pago toModel(PagoEntity e) { return toModel(e,ingresos.buscarId(e.getIdPago()).orElse(null)); }
+    private Pago toModel(PagoEntity e,Integer ingreso) {
         return new Pago(
                 e.getIdPago(),
                 e.getIdObra(),
                 e.getIdValorizacion(),
                 e.getIdComprobante(),
-                ingresos.buscarId(e.getIdPago()).orElse(null),
+                ingreso,
                 e.getMonto(),
                 e.getMetodoPago(),
                 e.getCodigoOperacion(),

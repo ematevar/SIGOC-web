@@ -6,23 +6,25 @@ Aplicación web en **Spring Boot 4.1.2 (Java 21)** implementada bajo **Arquitect
 
 ```text
 com.sigoc.sigoc_web
-├── domain
-│   ├── models          # Entidades de dominio puras (Obra, Partida, Material, Valorizacion, Comprobante, Pago, TipoCambio...)
-│   ├── exceptions      # ReglaNegocioException, AccesoDenegadoException, RecursoNoEncontradoException, PagoRechazadoException
-│   ├── services        # Reglas puras (PoliticaAcceso, CaptchaService)
-│   ├── validators      # Validadores estrictos (ValidadorSigoc)
-│   └── ports
-│       ├── in          # Puertos de entrada (*UseCase)
-│       └── out         # Puertos de salida (repositorios, PBKDF2, pasarelas de pago, PDF, reportes)
-├── application.usecases # Casos de uso puros desacoplados del framework
-└── infrastructure
-    ├── entities        # Entidades JPA (@Entity) con EntidadAuditable (id_usuario_registro, fecha_registro)
-    ├── repositories    # Repositorios Spring Data JPA (con @Lock pesimista en stock/obra/cierre/valorización)
-    ├── adapters        # JPA, JDBC Reportes, PBKDF2, OpenPDF CV01/Reportes, XLSX/CSV, PayPalSandbox y PasarelaSimulada
-    ├── controllers     # REST API (/api/**), portal público (/pago/{codigoPago}, /api/public/pagos/**) y vistas Thymeleaf
-    ├── security        # Sesiones HTTP 30m, revalidación BD en AutenticacionInterceptor y CSRF (X-CSRF-TOKEN)
-    └── config          # CasosUsoConfig (Clock America/Lima), WebConfig y GlobalExceptionHandler
+├── bootstrap                    # Arranque, cableado y transacciones locales
+├── modules
+│   ├── identidad
+│   ├── obras
+│   ├── abastecimiento
+│   ├── personal
+│   ├── finanzas
+│   └── cobranza                 # Cada modulo: api / domain / application / infrastructure
+├── support                      # Clientes, auditoria y autorizacion
+├── integration/read             # Composicion de contratos entre propietarios
+├── read/reportes                # Modelo de lectura del monolito
+└── shared/kernel                # Tipos y contratos compartidos minimos
 ```
+
+SIGOC es un **monolito modular**. Las fronteras de datos y la extraccion futura
+estan documentadas en [ADR-001](docs/adr/ADR-001-fronteras-datos-y-extraccion.md).
+Las decisiones de snapshots y normalizacion estan en
+[arquitectura de datos](docs/arquitectura-datos-normalizacion.md).
+
 
 ## Módulos y Requisitos (SRS / SAD)
 

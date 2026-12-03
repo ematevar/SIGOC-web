@@ -10,6 +10,8 @@ import java.util.Optional;
 
 @Repository
 public interface AsistenciaJpaRepository extends JpaRepository<AsistenciaEntity, Integer> {
+    boolean existsByIdObraAndActivoTrue(Integer idObra);
+
 
     List<AsistenciaEntity> findByActivoTrueOrderByFechaDescIdAsistenciaDesc();
 

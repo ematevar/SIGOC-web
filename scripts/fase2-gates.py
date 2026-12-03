@@ -1,6 +1,5 @@
 """Cierre de FASE-2 tras clean verify: G0 + G2/G4/G5/G6, sin IT omitidos."""
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -38,17 +37,17 @@ result["crash_restart_verified"] = (len(processes) == 9
                                     and len({x["pid"] for x in processes}) == 9
                                     and sorted(x["exit"] for x in processes) == [0, 0, 0, 0, 0, 71, 72, 73, 74]
                                     and all(x["log_exists"] for x in processes))
-compat = json.loads((root / "docs/fase-2/compatibilidad.json").read_text(encoding="utf-8"))
-required = ["legacy_class_verified", "fase2_classes_absent", "ddl_and_rows_unchanged", "migration_repeated",
-            "old_restart_validate", "old_purchase_confirmed", "old_egreso_confirmed", "new_table_empty"]
-# Los manifiestos anteriores guardaban bytes CRLF; los nuevos canonizan a LF.
-migration_lf = (root / "sql/sigoc_web_migracion_v4_captura.sql").read_bytes().replace(b"\r\n", b"\n")
-compat["migration_matches"] = compat["migration_sha256"] in {
-    hashlib.sha256(migration_lf).hexdigest(),
-    hashlib.sha256(migration_lf.replace(b"\n", b"\r\n")).hexdigest(),
-}
+# La compatibilidad actual se acredita con pruebas ejecutadas, no con un manifiesto pre-Flyway.
+# V3 retira una columna: no se promete compatibilidad binaria con el esquema anterior.
+current = {s["name"].rsplit(".", 1)[-1]: s for s in result["failsafe"]["suites"]}
+compat = {"scope": "Instalacion Flyway + transicion por BD sombra + integridad/privilegios MySQL reales",
+          "clean_and_shadow_executed": current.get("InstalacionFlywayMySqlIT", {}).get("tests", 0) >= 4,
+          "sql_and_privileges_executed": current.get("IntegridadFlywayMySqlIT", {}).get("tests", 0) >= 10,
+          "hibernate_validate": "spring.jpa.hibernate.ddl-auto=validate" in (root/"src/main/resources/application.properties").read_text(encoding="utf-8"),
+          "flyway_versions": sorted(p.name for p in (root/"src/main/resources/db/migration").glob("V*__*.sql"))}
 result["expanded_schema_compatibility"] = compat
-result["compatibility_verified"] = compat["migration_matches"] and all(compat.get(k) is True for k in required)
+result["compatibility_verified"] = (compat["clean_and_shadow_executed"] and compat["sql_and_privileges_executed"]
+    and compat["hibernate_validate"] and len(compat["flyway_versions"]) >= 3)
 log = args.verify_log.read_text(encoding="utf-8", errors="replace")
 result["shutdown"] = {"hikari_started": log.count("Shutdown initiated..."),
                       "hikari_completed": log.count("Shutdown completed."),

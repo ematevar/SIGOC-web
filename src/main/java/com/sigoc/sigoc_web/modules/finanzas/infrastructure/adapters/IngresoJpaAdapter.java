@@ -26,6 +26,19 @@ public class IngresoJpaAdapter implements IngresoPort, com.sigoc.sigoc_web.modul
 
     @Override
     @Transactional(readOnly = true)
+    public java.util.Map<Integer,Integer> buscarIds(java.util.Collection<Integer> pagos) {
+        if(pagos.isEmpty()) return java.util.Map.of();
+        var ids=pagos.stream().filter(java.util.Objects::nonNull).distinct().toList();
+        var resultado=new java.util.HashMap<Integer,Integer>();
+        for(int i=0;i<ids.size();i+=1000) {
+            for(var fila:repository.findByIdPagoIn(ids.subList(i,Math.min(i+1000,ids.size()))))
+                resultado.put(fila.getIdPago(),fila.getIdIngreso());
+        }
+        return java.util.Map.copyOf(resultado);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Ingreso> findAllActivos() {
         return repository.findByActivoTrueOrderByFechaDescIdIngresoDesc().stream().map(this::toModel).toList();
     }

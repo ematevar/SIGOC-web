@@ -10,6 +10,8 @@ import java.util.Optional;
 
 @Repository
 public interface PagoJpaRepository extends JpaRepository<PagoEntity, Integer> {
+    boolean existsByIdObraAndActivoTrue(Integer idObra);
+
 
     List<PagoEntity> findByActivoTrueOrderByIdPagoDesc();
 

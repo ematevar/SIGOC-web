@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS tentativa_captura
     huella_sha256 CHAR
 (
     64
-) CHARACTER SET ascii NULL,
+) CHARACTER SET ascii COLLATE ascii_bin NULL,
     id_operador INT NULL,
     creada DATETIME
 (

@@ -8,6 +8,9 @@ public final class MySqlPropiedadesPrueba {
     private MySqlPropiedadesPrueba() {}
 
     public static void registrar(DynamicPropertyRegistry r, MySQLContainer<?> mysql) {
+        r.add("spring.flyway.url", mysql::getJdbcUrl);
+        r.add("spring.flyway.user", mysql::getUsername);
+        r.add("spring.flyway.password", mysql::getPassword);
         r.add("spring.datasource.url", mysql::getJdbcUrl);
         r.add("spring.datasource.username", mysql::getUsername);
         r.add("spring.datasource.password", mysql::getPassword);

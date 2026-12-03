@@ -13,6 +13,8 @@ import java.util.Optional;
 
 @Repository
 public interface ValorizacionJpaRepository extends JpaRepository<ValorizacionEntity, Integer> {
+    boolean existsByIdObraAndActivoTrue(Integer idObra);
+
 
     List<ValorizacionEntity> findByActivoTrueOrderByIdValorizacionDesc();
 

@@ -24,7 +24,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class ReporteJdbcAdapter implements ReporteQueryPort {
 
-    private static final String SQL_CONSUMO_MATERIALES_CON_PARTIDA = """
+    private static final String SQL_CONSUMO_MATERIALES = """
             SELECT m.nombre AS material, m.unidad_medida,
             COALESCE((
               SELECT SUM(dc.cantidad) FROM detalle_compra dc
@@ -51,32 +51,8 @@ public class ReporteJdbcAdapter implements ReporteQueryPort {
             FROM material m WHERE m.activo=1 ORDER BY m.nombre
             """;
 
-    private static final String SQL_CONSUMO_MATERIALES_SIN_PARTIDA = """
-            SELECT m.nombre AS material, m.unidad_medida,
-            COALESCE((
-              SELECT SUM(dc.cantidad) FROM detalle_compra dc
-              JOIN compra_material cm ON cm.id_compra=dc.id_compra
-              LEFT JOIN egreso eg ON eg.id_compra=cm.id_compra AND eg.activo=1
-              WHERE dc.id_material=m.id_material AND dc.activo=1 AND cm.activo=1
-              AND (? = 0 OR eg.id_obra = ?)
-              AND (? IS NULL OR cm.fecha_compra >= ?)
-              AND (? IS NULL OR cm.fecha_compra <= ?)
-            ), 0) AS cant_comprada,
-            0 AS cant_tabla_presup,
-            COALESCE((
-              SELECT SUM(c.cantidad) FROM consumo_material c
-              JOIN partida p ON p.id_partida=c.id_partida
-              WHERE c.id_material=m.id_material AND c.activo=1 AND p.activo=1
-              AND (? = 0 OR p.id_obra = ?)
-              AND (? IS NULL OR c.fecha_consumo >= ?)
-              AND (? IS NULL OR c.fecha_consumo <= ?)
-            ), 0) AS consumo_real,
-            m.stock_actual, m.stock_minimo
-            FROM material m WHERE m.activo=1 ORDER BY m.nombre
-            """;
 
     private final JdbcTemplate jdbcTemplate;
-    private volatile Boolean cacheTablaPartidaMaterial;
 
     public ReporteJdbcAdapter(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -127,8 +103,7 @@ public class ReporteJdbcAdapter implements ReporteQueryPort {
 
     @Override
     public Reporte consultarConsumoMateriales(Integer idObra, LocalDate desde, LocalDate hasta) {
-        boolean tieneTabla = existeTablaPartidaMaterial();
-        String sql = tieneTabla ? SQL_CONSUMO_MATERIALES_CON_PARTIDA : SQL_CONSUMO_MATERIALES_SIN_PARTIDA;
+        String sql = SQL_CONSUMO_MATERIALES;
 
         List<String> cols = List.of(
                 "Material", "Unidad", "Presupuestado", "Consumo Real",
@@ -139,9 +114,7 @@ public class ReporteJdbcAdapter implements ReporteQueryPort {
             int i = 1;
             i = setObraFiltro(ps, i, idObra);
             i = setRangoFechas(ps, i, desde, hasta);
-            if (tieneTabla) {
-                i = setObraFiltro(ps, i, idObra);
-            }
+            i = setObraFiltro(ps, i, idObra);
             i = setObraFiltro(ps, i, idObra);
             setRangoFechas(ps, i, desde, hasta);
         }, rs -> {
@@ -339,16 +312,5 @@ public class ReporteJdbcAdapter implements ReporteQueryPort {
         return Math.round(val * 100.0) / 100.0;
     }
 
-    private boolean existeTablaPartidaMaterial() {
-        Boolean cached = cacheTablaPartidaMaterial;
-        if (cached != null) {
-            return cached;
-        }
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'partida_material'",
-                Integer.class);
-        boolean exists = count != null && count > 0;
-        cacheTablaPartidaMaterial = exists;
-        return exists;
-    }
+
 }
