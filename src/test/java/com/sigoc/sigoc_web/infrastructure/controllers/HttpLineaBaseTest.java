@@ -18,6 +18,13 @@ import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 import com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import com.sigoc.sigoc_web.infrastructure.MySqlPropiedadesPrueba;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,7 +53,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Router/interceptor/serializacion reales; las entradas de negocio se aislan de la BD. */
 @SpringBootTest
+@Testcontainers
 class HttpLineaBaseTest {
+    @Container static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36").withDatabaseName("httplineabasetest").withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
+    @DynamicPropertySource static void base(DynamicPropertyRegistry r) { MySqlPropiedadesPrueba.registrar(r, MYSQL); }
+
     @Autowired WebApplicationContext context;
     @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings;
     @MockitoBean(extraInterfaces={AdministracionUsuariosPort.class,CredencialesUsuarioPort.class}) ConsultaUsuarioSesionPort usuarios;

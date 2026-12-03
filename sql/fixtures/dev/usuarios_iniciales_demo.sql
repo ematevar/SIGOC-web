@@ -7,8 +7,7 @@
 --   4. ALMACENERO (Almacenero)
 --   5. CONTADOR (Contador)
 -- ============================================================
-USE
-sigoc_db;
+USE sigoc_db;
 
 INSERT INTO rol(nombre_rol)
 SELECT 'ADMIN' WHERE NOT EXISTS (SELECT 1 FROM rol WHERE nombre_rol='ADMIN');

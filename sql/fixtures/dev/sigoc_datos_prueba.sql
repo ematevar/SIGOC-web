@@ -1,31 +1,38 @@
 -- ============================================================
--- SIGOC - Datos de Prueba (Transaccional)
+-- SIGOC - Fixture destructivo de desarrollo/QA
 -- Ejecutar este archivo poblará el sistema con datos realistas
 -- y consistentes (Stock, Presupuesto de materiales, Finanzas,
 -- Avances, Asistencias, Producción, etc.)
 -- ============================================================
-USE
-sigoc_db;
+USE sigoc_db;
 
-SET
-FOREIGN_KEY_CHECKS = 0;
-TRUNCATE TABLE egreso;
-TRUNCATE TABLE ingreso;
-TRUNCATE TABLE cierre_planilla;
-TRUNCATE TABLE produccion_empleado;
-TRUNCATE TABLE asistencia;
-TRUNCATE TABLE consumo_material;
-TRUNCATE TABLE detalle_compra;
-TRUNCATE TABLE compra_material;
-TRUNCATE TABLE avance_partida;
-TRUNCATE TABLE partida_material;
-TRUNCATE TABLE partida;
-TRUNCATE TABLE empleado;
-TRUNCATE TABLE obra;
-TRUNCATE TABLE material;
-TRUNCATE TABLE proveedor;
-SET
-FOREIGN_KEY_CHECKS = 1;
+-- Fixture DESTRUCTIVO para una BD de desarrollo/QA desechable.
+-- Requiere variable de sesion @sigoc_fixture_autorizado = 1.
+DROP TEMPORARY TABLE IF EXISTS sigoc_fixture_guard;
+CREATE TEMPORARY TABLE sigoc_fixture_guard (autorizado INT NOT NULL CHECK(autorizado=1));
+INSERT INTO sigoc_fixture_guard VALUES(COALESCE(@sigoc_fixture_autorizado,0));
+DROP TEMPORARY TABLE sigoc_fixture_guard;
+START TRANSACTION;
+UPDATE pago SET id_ingreso_generado=NULL;
+DELETE FROM tentativa_captura;
+DELETE FROM ingreso;
+DELETE FROM pago;
+DELETE FROM comprobante;
+DELETE FROM valorizacion;
+DELETE FROM egreso;
+DELETE FROM cierre_planilla;
+DELETE FROM produccion_empleado;
+DELETE FROM asistencia;
+DELETE FROM consumo_material;
+DELETE FROM detalle_compra;
+DELETE FROM compra_material;
+DELETE FROM avance_partida;
+DELETE FROM partida_material;
+DELETE FROM partida;
+DELETE FROM empleado;
+DELETE FROM obra;
+DELETE FROM material;
+DELETE FROM proveedor;
 
 -- 1. Proveedores
 INSERT INTO proveedor (id_proveedor, razon_social, ruc, telefono, direccion)
@@ -135,3 +142,5 @@ VALUES (1, 1, '2026-09-15', '07:55:00', '17:05:00', 'PRESENTE'),
 INSERT INTO produccion_empleado (id_empleado, id_partida, fecha, cantidad_producida)
 VALUES (2, 3, '2026-09-15', 15.50),
        (2, 3, '2026-09-16', 18.00);
+
+COMMIT;

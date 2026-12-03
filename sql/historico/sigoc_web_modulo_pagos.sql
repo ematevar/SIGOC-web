@@ -1,8 +1,7 @@
 -- ============================================================
 -- SIGOC Web (Unidad II) — Módulo Clientes, Valorizaciones, Comprobantes y Pagos
 -- ============================================================
-USE
-sigoc_db;
+USE sigoc_db;
 
 CREATE TABLE IF NOT EXISTS cliente
 (
@@ -43,7 +42,7 @@ CREATE TABLE IF NOT EXISTS cliente
     fecha_borrado DATETIME NULL,
     id_usuario_registro INT NULL,
     fecha_registro DATETIME NULL
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS valorizacion
 (
@@ -118,7 +117,7 @@ CREATE TABLE IF NOT EXISTS valorizacion
 (
     id_obra
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS comprobante
 (
@@ -188,7 +187,7 @@ CREATE TABLE IF NOT EXISTS comprobante
 (
     id_valorizacion
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS pago
 (
@@ -302,7 +301,7 @@ CREATE TABLE IF NOT EXISTS pago
 (
     id_ingreso
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS tipo_cambio
 (
@@ -332,7 +331,7 @@ CREATE TABLE IF NOT EXISTS tipo_cambio
     moneda_origen,
     moneda_destino
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO tipo_cambio(moneda_origen, moneda_destino, valor)
 SELECT 'USD',

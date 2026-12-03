@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.Clock;
 import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
-@Testcontainers(disabledWithoutDocker=true)
+@Testcontainers
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 class GuardasSqlMySqlIT {
     @Container static final MySQLContainer<?> MYSQL=new MySQLContainer<>("mysql:8.0.36").withDatabaseName("fase1_guardas");
