@@ -1,12 +1,12 @@
 """Cierre de FASE-2 tras clean verify: G0 + G2/G4/G5/G6, sin IT omitidos."""
 import argparse
-import os
 import hashlib
 import json
-from pathlib import Path
+import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 os.environ["PYTHONIOENCODING"] = "utf-8"
@@ -35,9 +35,9 @@ if process_file.exists():
         processes.append({"pid": int(pid), "exit": int(code), "log": log, "log_exists": Path(log).is_file()})
 result["crash_processes"] = processes
 result["crash_restart_verified"] = (len(processes) == 9
-    and len({x["pid"] for x in processes}) == 9
-    and sorted(x["exit"] for x in processes) == [0, 0, 0, 0, 0, 71, 72, 73, 74]
-    and all(x["log_exists"] for x in processes))
+                                    and len({x["pid"] for x in processes}) == 9
+                                    and sorted(x["exit"] for x in processes) == [0, 0, 0, 0, 0, 71, 72, 73, 74]
+                                    and all(x["log_exists"] for x in processes))
 compat = json.loads((root / "docs/fase-2/compatibilidad.json").read_text(encoding="utf-8"))
 required = ["legacy_class_verified", "fase2_classes_absent", "ddl_and_rows_unchanged", "migration_repeated",
             "old_restart_validate", "old_purchase_confirmed", "old_egreso_confirmed", "new_table_empty"]
@@ -52,17 +52,21 @@ result["compatibility_verified"] = compat["migration_matches"] and all(compat.ge
 log = args.verify_log.read_text(encoding="utf-8", errors="replace")
 result["shutdown"] = {"hikari_started": log.count("Shutdown initiated..."),
                       "hikari_completed": log.count("Shutdown completed."),
-                      "surefire_exit_timeout": bool(re.search(r"(?i)timeout.{0,100}(?:kill|exit|fork)|kill.{0,100}self|forked VM.{0,100}properly", log))}
+                      "surefire_exit_timeout": bool(
+                          re.search(r"(?i)timeout.{0,100}(?:kill|exit|fork)|kill.{0,100}self|forked VM.{0,100}properly",
+                                    log))}
 result["verify_success"] = "BUILD SUCCESS" in log and "BUILD FAILURE" not in log
 result["benchmark"] = re.findall(r"(?m)^.*\[RNF-04 MySQL 8 REAL\].*$", log)
 result["scope"] = "G0 + G2/G4/G5/G6 de FASE-2; captura y recuperacion ensayadas en MySQL efimero."
 result["production_mode"] = "LEGACY por defecto; DURABLE probado, sin activacion de produccion."
-result["known_delta"] = "Carrera previa asistencia/cierre: docs/fase-1/deltas.md. SQL de Curva S conservado bajo contraste por proposito."
+result[
+    "known_delta"] = "Carrera previa asistencia/cierre: docs/fase-1/deltas.md. SQL de Curva S conservado bajo contraste por proposito."
 result["passed"] = (result["passed"] and not result["fase2_missing_or_incomplete"]
-    and result["crash_restart_verified"] and result["compatibility_verified"] and result["verify_success"]
-    and not result["shutdown"]["surefire_exit_timeout"] and result["shutdown"]["hikari_started"] > 0
-    and result["shutdown"]["hikari_started"] == result["shutdown"]["hikari_completed"]
-    and len(result["benchmark"]) == 2)
+                    and result["crash_restart_verified"] and result["compatibility_verified"] and result[
+                        "verify_success"]
+                    and not result["shutdown"]["surefire_exit_timeout"] and result["shutdown"]["hikari_started"] > 0
+                    and result["shutdown"]["hikari_started"] == result["shutdown"]["hikari_completed"]
+                    and len(result["benchmark"]) == 2)
 text = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
 if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

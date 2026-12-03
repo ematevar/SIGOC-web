@@ -3,11 +3,11 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
@@ -52,18 +52,22 @@ if args.docker_host:
 maven = ["cmd.exe", "/d", "/c", "mvnw.cmd"] if os.name == "nt" else ["./mvnw"]
 compile_log = work / "legacy-compile.log"
 with compile_log.open("w", encoding="utf8") as out:
-    result = subprocess.run([*maven, "-B", "-DskipTests", "compile"], cwd=legacy, env=env, stdout=out, stderr=subprocess.STDOUT)
+    result = subprocess.run([*maven, "-B", "-DskipTests", "compile"], cwd=legacy, env=env, stdout=out,
+                            stderr=subprocess.STDOUT)
 if result.returncode:
     raise SystemExit("No compilo el binario anterior; consulta " + str(compile_log))
 classpath = os.pathsep.join([str(legacy / "target/classes"), *dependencies, str(helpers)])
 source = work / "CompatibilidadAnteriorProbe.java"
-source.write_text((ROOT / "src/test/resources/fase3/CompatibilidadAnteriorProbe.java.txt").read_text(encoding="utf8"), encoding="utf8")
-subprocess.run([str(javac), "-encoding", "UTF-8", "-cp", classpath, "-d", str(helpers), str(source)], env=env, check=True)
+source.write_text((ROOT / "src/test/resources/fase3/CompatibilidadAnteriorProbe.java.txt").read_text(encoding="utf8"),
+                  encoding="utf8")
+subprocess.run([str(javac), "-encoding", "UTF-8", "-cp", classpath, "-d", str(helpers), str(source)], env=env,
+               check=True)
 migration = ROOT / "sql/sigoc_web_migracion_v4_captura.sql"
 run_log = work / "legacy-expanded-schema.log"
 with run_log.open("w", encoding="utf8") as out:
-    run = subprocess.run([str(java), "-cp", classpath, "com.sigoc.sigoc_web.infrastructure.CompatibilidadAnteriorProbe", str(migration)],
-                         cwd=work, env=env, stdout=out, stderr=subprocess.STDOUT)
+    run = subprocess.run(
+        [str(java), "-cp", classpath, "com.sigoc.sigoc_web.infrastructure.CompatibilidadAnteriorProbe", str(migration)],
+        cwd=work, env=env, stdout=out, stderr=subprocess.STDOUT)
 text = run_log.read_text(encoding="utf8", errors="replace")
 if run.returncode:
     raise SystemExit("Fallo de compatibilidad; consulta " + str(run_log))
@@ -79,7 +83,8 @@ for p in sorted((legacy / "target/classes").rglob("*.class")):
     digest.update(p.read_bytes())
 result["legacy_classes_sha256"] = digest.hexdigest()
 result["migration_hash_format"] = "SHA-256 SQL UTF-8 LF"
-result["scope"] = "MySQL efimero: esquema de ejecucion del binario anterior, datos sinteticos, expansion aditiva y compra del binario anterior."
+result[
+    "scope"] = "MySQL efimero: esquema de ejecucion del binario anterior, datos sinteticos, expansion aditiva y compra del binario anterior."
 args.output.parent.mkdir(parents=True, exist_ok=True)
 args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 print(json.dumps(result, ensure_ascii=False, indent=2))

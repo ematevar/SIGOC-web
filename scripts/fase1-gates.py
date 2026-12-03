@@ -1,9 +1,10 @@
 """Extiende G0/F0 con los IT obligatorios de FASE-1; ejecutar despues de clean verify."""
 import argparse
 import json
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
+
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--output", type=Path)
@@ -22,7 +23,8 @@ result["fase1_missing_or_incomplete"] = {name: {"minimum": count, "actual": actu
                                          for name, count in minimum.items() if actual.get(name, 0) < count}
 result["passed"] = result["passed"] and not result["fase1_missing_or_incomplete"]
 result["scope"] = "G0 y regresion G1/G2/G3 de FASE-1; P14 conserva su caracterizacion de FASE-0."
-result["known_delta"] = "Carrera previa asistencia/cierre documentada en docs/fase-1/deltas.md; no se corrige en esta migracion."
+result[
+    "known_delta"] = "Carrera previa asistencia/cierre documentada en docs/fase-1/deltas.md; no se corrige en esta migracion."
 text = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
 if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)
