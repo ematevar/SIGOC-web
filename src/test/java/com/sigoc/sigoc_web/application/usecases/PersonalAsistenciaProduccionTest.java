@@ -1,10 +1,23 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarAsistencia;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarEmpleado;
+import com.sigoc.sigoc_web.modules.personal.application.usecases.GestionarProduccion;
+import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
+import com.sigoc.sigoc_web.modules.personal.domain.models.Empleado;
+import com.sigoc.sigoc_web.modules.personal.domain.models.ProduccionEmpleado;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.AsistenciaPort;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.EmpleadoPort;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.ProduccionPort;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.fixtures.PuentesObrasPrueba;
 
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.in.GestionarAsistenciaUseCase;
-import com.sigoc.sigoc_web.domain.ports.out.*;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarAsistenciaUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,8 +54,8 @@ class PersonalAsistenciaProduccionTest {
         partidaPort = new PartidasFake();
 
         gestionarEmpleado = new GestionarEmpleado(empleadoPort);
-        gestionarAsistencia = new GestionarAsistencia(asistenciaPort, empleadoPort, obraPort, clock);
-        gestionarProduccion = new GestionarProduccion(produccionPort, empleadoPort, partidaPort, obraPort, asistenciaPort, clock);
+        gestionarAsistencia = new GestionarAsistencia(asistenciaPort, empleadoPort,PuentesObrasPrueba.lectura(obraPort), clock);
+        gestionarProduccion = new GestionarProduccion(produccionPort, empleadoPort,PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.lectura(obraPort), asistenciaPort, clock);
 
         obraPort.datos.put(1, new Obra(1, "Colegio", "MINEDU", "Lima",
                 new BigDecimal("100000"), LocalDate.of(2026, 9, 1), LocalDate.of(2027, 5, 31),
@@ -205,12 +218,14 @@ class PersonalAsistenciaProduccionTest {
         }
     }
 
-    private static final class ObrasFake implements ObraPort {
+    private static final class ObrasFake implements ObrasPrueba {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Obra> datos = new LinkedHashMap<>();
         @Override public List<Obra> findAllActivas() { return List.of(); }
         @Override public Optional<Obra> findById(Integer id) { return Optional.ofNullable(datos.get(id)); }
         @Override public Obra guardar(Obra o) { return o; }
-        @Override public boolean tieneMovimientos(Integer id) { return false; }
         @Override public void desactivar(Integer id) {}
         @Override public void cerrar(Integer id) {}
     }
@@ -221,7 +236,6 @@ class PersonalAsistenciaProduccionTest {
         @Override public List<Partida> findActivasByObra(Integer id) { return List.of(); }
         @Override public Optional<Partida> findById(Integer id) { return Optional.ofNullable(datos.get(id)); }
         @Override public BigDecimal sumaPesosActivos(Integer idObra, Integer idEx) { return BigDecimal.ZERO; }
-        @Override public boolean tieneMovimientos(Integer id) { return false; }
         @Override public Partida guardar(Partida p) { return p; }
         @Override public void desactivar(Integer id) {}
     }

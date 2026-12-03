@@ -1,9 +1,9 @@
 package com.sigoc.sigoc_web.infrastructure;
 
-import com.sigoc.sigoc_web.domain.models.FormatoExportacion;
-import com.sigoc.sigoc_web.domain.models.Reporte;
-import com.sigoc.sigoc_web.domain.ports.out.ExportadorReportePort;
-import com.sigoc.sigoc_web.domain.ports.out.ReporteQueryPort;
+import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ExportadorReportePort;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ReporteQueryPort;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * de las 5 consultas SQL de {@link ReporteQueryPort} ({@code ReporteJdbcAdapter})
  * y la exportación PDF/XLSX de {@link ExportadorReportePort}.
  */
+@org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest
 @Testcontainers(disabledWithoutDocker = true)
 class RendimientoReportesMySqlIT {

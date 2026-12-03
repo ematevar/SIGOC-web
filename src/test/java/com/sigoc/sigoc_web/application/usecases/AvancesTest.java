@@ -1,11 +1,15 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarAvance;
+import com.sigoc.sigoc_web.modules.obras.domain.models.AvancePartida;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.AvancePartidaPort;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
-import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.AvancePartidaPort;
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -83,12 +87,14 @@ class AvancesTest {
         assertEquals(new BigDecimal("35.00"), gestionarAvance.obtenerAvanceObra(gerente, 1));
     }
 
-    private static final class ObrasFake implements ObraPort {
+    private static final class ObrasFake implements ObrasPrueba {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Obra> datos = new LinkedHashMap<>();
         @Override public List<Obra> findAllActivas() { return List.of(); }
         @Override public Optional<Obra> findById(Integer idObra) { return Optional.ofNullable(datos.get(idObra)); }
         @Override public Obra guardar(Obra obra) { return obra; }
-        @Override public boolean tieneMovimientos(Integer idObra) { return false; }
         @Override public void desactivar(Integer idObra) {}
         @Override public void cerrar(Integer idObra) {}
     }
@@ -101,7 +107,6 @@ class AvancesTest {
         }
         @Override public Optional<Partida> findById(Integer idPartida) { return Optional.ofNullable(datos.get(idPartida)); }
         @Override public BigDecimal sumaPesosActivos(Integer idObra, Integer idPartidaExcluir) { return BigDecimal.ZERO; }
-        @Override public boolean tieneMovimientos(Integer idPartida) { return false; }
         @Override public Partida guardar(Partida partida) { return partida; }
         @Override public void desactivar(Integer idPartida) {}
     }

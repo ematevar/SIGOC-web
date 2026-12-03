@@ -1,11 +1,17 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarObra;
+import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarPartida;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
+import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.domain.models.PartidaMaterial;
+import com.sigoc.sigoc_web.fixtures.PuentesClientesPrueba;
 
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.ObraPort;
-import com.sigoc.sigoc_web.domain.ports.out.PartidaMaterialPort;
-import com.sigoc.sigoc_web.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.fixtures.ObrasPrueba;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaMaterialPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,8 +39,8 @@ class ObrasPartidasTest {
         obraPort = new ObrasEnMemoria();
         partidaPort = new PartidasEnMemoria();
         pmPort = new PartidaMaterialEnMemoria();
-        gestionarObra = new GestionarObra(obraPort, null);
-        gestionarPartida = new GestionarPartida(partidaPort, obraPort, pmPort);
+        gestionarObra = new GestionarObra(obraPort,PuentesClientesPrueba.consulta(null), obraPort::tieneMovimientos);
+        gestionarPartida = new GestionarPartida(partidaPort, obraPort, pmPort, partidaPort::tieneMovimientos, pmPort::existeMaterialActivo);
     }
 
     // ---------- CU-03 Obras ----------
@@ -153,9 +159,22 @@ class ObrasPartidasTest {
         assertEquals(new BigDecimal("220.00"), reactivado.getCantidadPresupuestada());
     }
 
+    @Test void partidaConMovimientosNoPuedeCambiarDeObra(){
+        LocalDate inicio=LocalDate.of(2026,1,1);LocalDate fin=LocalDate.of(2026,6,1);
+        Obra una=gestionarObra.guardar(gerente,null,null,"Una","Cliente",null,new BigDecimal("1000"),inicio,fin,null);
+        Obra otra=gestionarObra.guardar(gerente,null,null,"Otra","Cliente",null,new BigDecimal("1000"),inicio,fin,null);
+        Partida p=gestionarPartida.guardar(residente,null,una.getIdObra(),"Zapatas","m3",BigDecimal.TEN,new BigDecimal("20"));
+        partidaPort.conMovimientos.add(p.getIdPartida());
+        assertThrows(ReglaNegocioException.class,()->gestionarPartida.guardar(gerente,p.getIdPartida(),otra.getIdObra(),"Zapatas","m3",BigDecimal.TEN,new BigDecimal("20")));
+        assertEquals(una.getIdObra(),partidaPort.findById(p.getIdPartida()).orElseThrow().getIdObra());
+    }
+
     // ---------- Fakes ----------
 
-    private static final class ObrasEnMemoria implements ObraPort {
+    private static final class ObrasEnMemoria implements ObrasPrueba {
+        // Doble unitario sin garantia de bloqueo de BD.
+        @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
+
         final Map<Integer, Obra> datos = new LinkedHashMap<>();
         final Set<Integer> conMovimientos = new HashSet<>();
         int seq = 1;
@@ -167,7 +186,7 @@ class ObrasPartidasTest {
             datos.put(obra.getIdObra(), obra);
             return obra;
         }
-        @Override public boolean tieneMovimientos(Integer idObra) { return conMovimientos.contains(idObra); }
+        public boolean tieneMovimientos(Integer idObra) { return conMovimientos.contains(idObra); }
         @Override public void desactivar(Integer idObra) { datos.get(idObra).setActivo(false); }
         @Override public void cerrar(Integer idObra) { datos.get(idObra).setEstado("Finalizada"); }
     }
@@ -189,7 +208,7 @@ class ObrasPartidasTest {
                     .map(Partida::getPesoPresupuestal)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
-        @Override public boolean tieneMovimientos(Integer idPartida) { return conMovimientos.contains(idPartida); }
+        public boolean tieneMovimientos(Integer idPartida) { return conMovimientos.contains(idPartida); }
         @Override public Partida guardar(Partida partida) {
             if (partida.getIdPartida() == null) partida.setIdPartida(seq++);
             datos.put(partida.getIdPartida(), partida);
@@ -211,7 +230,7 @@ class ObrasPartidasTest {
         @Override public Optional<PartidaMaterial> findById(Integer idPartidaMaterial) {
             return Optional.ofNullable(datos.get(idPartidaMaterial));
         }
-        @Override public boolean existeMaterialActivo(Integer idMaterial) { return materialesActivos.contains(idMaterial); }
+        public boolean existeMaterialActivo(Integer idMaterial) { return materialesActivos.contains(idMaterial); }
         @Override public PartidaMaterial guardarOActualizar(Integer idPartida, Integer idMaterial, BigDecimal cantidad) {
             PartidaMaterial pm = datos.values().stream()
                     .filter(x -> Objects.equals(x.getIdPartida(), idPartida) && Objects.equals(x.getIdMaterial(), idMaterial))

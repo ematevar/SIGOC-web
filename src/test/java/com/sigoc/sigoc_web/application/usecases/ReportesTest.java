@@ -1,10 +1,14 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.read.reportes.api.FormatoExportacion;
+import com.sigoc.sigoc_web.read.reportes.api.Reporte;
+import com.sigoc.sigoc_web.read.reportes.api.TipoReporte;
+import com.sigoc.sigoc_web.read.reportes.application.usecases.GestionarReporte;
 
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
-import com.sigoc.sigoc_web.domain.ports.out.ReporteQueryPort;
-import com.sigoc.sigoc_web.infrastructure.adapters.ExportadorReporteAdapter;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ReporteQueryPort;
+import com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.ExportadorReporteAdapter;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;

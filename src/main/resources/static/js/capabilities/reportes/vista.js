@@ -1,0 +1,81 @@
+import {crearGraficos} from './graficos.js?v=fase3';
+/** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
+export function crearVistaReportes({api,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta}){
+const {renderReporteSvg}=crearGraficos({esc});
+async function renderReportes() {
+    const obras = await api('/api/obras');
+    if(!esVistaActual())return;
+    moduleContainer.innerHTML = `
+        <div class="card">
+            <h3>Reportes Gerenciales (RF-16 / RF-22)</h3>
+            <form id="formRep" class="form-grid">
+                <div class="form-group"><label>Tipo de Reporte</label>
+                    <select id="rpTipo">
+                        <option value="CURVA_S">Curva S — Avance Planificado vs Ejecutado</option>
+                        <option value="CONSUMO_MATERIALES">Consumo de Materiales Real vs Presupuestado</option>
+                        <option value="PERSONAL_PRODUCTIVIDAD">Personal — Asistencia y Productividad</option>
+                        <option value="FINANCIERO">Estado Financiero y Rentabilidad</option>
+                        <option value="VALORIZACIONES_COBRANZAS">Valorizaciones, Comprobantes y Cobranzas (RF-22)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Obra (opcional)</label>
+                    <select id="rpObra"><option value="">Todas las obras</option>${obras.map(o => `<option value="${o.idObra}">${esc(o.nombre)}</option>`).join('')}</select>
+                </div>
+                <div class="form-group"><label>Desde</label><input id="rpDesde" type="date"></div>
+                <div class="form-group"><label>Hasta</label><input id="rpHasta" type="date"></div>
+                <div class="form-group" style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-primary">Generar</button>
+                    <button type="button" class="btn btn-secondary" data-exp="PDF">PDF</button>
+                    <button type="button" class="btn btn-success" data-exp="XLSX">Excel</button>
+                    <button type="button" class="btn btn-secondary" data-exp="CSV">CSV</button>
+                </div>
+            </form>
+        </div>
+        <div id="rpChartCard" class="card">
+            <h3 id="rpChartTitulo">Gráfico del Reporte</h3>
+            <div id="rpChart"></div>
+        </div>
+        <div class="card">
+            <h3 id="rpTitulo">Resultado del Reporte</h3>
+            <div class="table-wrap"><table id="rpTabla"></table></div>
+        </div>`;
+
+    function queryParams() {
+        const p = new URLSearchParams({ tipo: document.getElementById('rpTipo').value });
+        const ob = document.getElementById('rpObra').value;
+        const d = document.getElementById('rpDesde').value;
+        const h = document.getElementById('rpHasta').value;
+        if (ob) p.set('idObra', ob);
+        if (d) p.set('desde', d);
+        if (h) p.set('hasta', h);
+        return p;
+    }
+
+    async function cargarReporte() {
+        const p = queryParams();
+        const tipo = document.getElementById('rpTipo').value;
+        const rep = await api(`/api/reportes?${p.toString()}`);
+        document.getElementById('rpTitulo').textContent = rep.titulo;
+        document.getElementById('rpChartTitulo').textContent = `Visualización — ${rep.titulo}`;
+        document.getElementById('rpChart').innerHTML = renderReporteSvg(tipo, rep);
+        const thead = `<thead><tr>${rep.columnas.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>`;
+        const tbody = `<tbody>${rep.filas.map(f => `<tr>${f.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        document.getElementById('rpTabla').innerHTML = thead + tbody;
+    }
+
+    document.getElementById('formRep').onsubmit = async (e) => {
+        e.preventDefault();
+        try { await cargarReporte(); } catch (err) { mostrarAlerta(err.message, 'error'); }
+    };
+    document.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => {
+        const p = queryParams();
+        p.set('formato', b.dataset.exp);
+        window.location.href = `/api/reportes/exportar?${p.toString()}`;
+    });
+    await cargarReporte();
+}
+
+
+
+return {REPORTES:renderReportes};
+}

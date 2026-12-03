@@ -13,7 +13,7 @@ async function cargarCaptcha() {
         }
         const data = await res.json();
         if (data.imagenDataUri) {
-            captchaDisplay.innerHTML = `<img src="${data.imagenDataUri}" alt="Código CAPTCHA" style="height:46px;width:auto;border-radius:6px;display:block;">`;
+            captchaDisplay.innerHTML = `<img src="${data.imagenDataUri}" alt="Código CAPTCHA" style="height:2.875rem;max-width:100%;width:auto;object-fit:contain;border-radius:6px;display:block;">`;
         } else {
             captchaDisplay.textContent = 'ERR';
         }

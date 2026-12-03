@@ -1,0 +1,30 @@
+FASE-3: decisiones de propiedad y compatibilidad
+
+Un JAR, una base y las mismas tablas. Bootstrap ensambla proxies y adaptadores.
+Cada propietario conserva modelos, casos de uso, controladores y persistencia internos.
+Los contratos cruzados viven en api/api.spi; devuelven IDs o proyecciones inmutables.
+
+Propietarios: Identidad, Obras, Abastecimiento, Personal (incluye Planilla), Finanzas,
+Cobranza, Clientes, Auditoria, Autorizacion y Reportes de lectura.
+Finanzas es el unico escritor de Ingreso/Egreso. RegistroFinancieroPorOrigen exige
+la TX del comando de compra/planilla/pago y no abre una transaccion independiente.
+ConsultasObras conserva el bloqueo de la TX del llamador; el calculo a corte sigue
+siendo CalculoAvance del propietario, con sus mismas escalas y seleccion temporal.
+HTTP del proveedor permanece fuera de la TX global. Modo de captura: LEGACY por defecto.
+
+Kernel tecnico: OperacionSoloLectura conserva la semantica del proxy; ValidadorSigoc
+conserva validaciones existentes usadas por varias capacidades. Las cuatro excepciones
+comunes conservan el contrato HTTP y de rollback. No se comparten entidades JPA.
+Auditable/MetadatosAuditoria son contratos puros para autoria y fecha; cada propietario
+mantiene su base/listener JPA y las mismas dos columnas. SesionHttp es una API tecnica
+Servlet de Autorizacion, sin modelos persistentes. No se trasladan los dos FQCN serializados:
+com.sigoc.sigoc_web.domain.models.UsuarioSesion
+com.sigoc.sigoc_web.domain.models.RolSistema
+La fixture binaria de la version publicada prueba su lectura y continuidad HTTP/CSRF.
+
+La integracion solo implementa SPI/consume APIs, sin importar implementaciones de negocio.
+La guarda de material delega a Abastecimiento sin partir la consulta ni agregar locks.
+El inventario SQL finito en sql-inventory.json declara tablas, propietario y motivo.
+Sus literales tienen huellas probadas en sql-inventory.properties. Reportes conserva
+el JOIN compra_material-egreso: la obra se obtiene del egreso; no se agrega idObra a compra.
+No existe un freeze global ni excepciones de paquete para modelos/JPA compartidos.

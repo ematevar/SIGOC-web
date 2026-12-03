@@ -1,12 +1,16 @@
 package com.sigoc.sigoc_web.application.usecases;
+import com.sigoc.sigoc_web.modules.identidad.application.usecases.AutenticarUsuario;
+import com.sigoc.sigoc_web.modules.identidad.application.usecases.CambiarClave;
+import com.sigoc.sigoc_web.modules.identidad.application.usecases.GestionarUsuario;
+import com.sigoc.sigoc_web.support.auditoria.application.usecases.ConsultarAuditoria;
 
-import com.sigoc.sigoc_web.domain.exceptions.AccesoDenegadoException;
-import com.sigoc.sigoc_web.domain.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.domain.models.AuditoriaEvento;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
 import com.sigoc.sigoc_web.domain.models.RolSistema;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
-import com.sigoc.sigoc_web.domain.ports.out.AuditoriaEventoPort;
-import com.sigoc.sigoc_web.domain.services.CaptchaService;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
+import com.sigoc.sigoc_web.modules.identidad.domain.services.CaptchaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

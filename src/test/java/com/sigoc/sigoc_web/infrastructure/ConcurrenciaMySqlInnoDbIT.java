@@ -1,10 +1,11 @@
 package com.sigoc.sigoc_web.infrastructure;
 
-import com.sigoc.sigoc_web.domain.models.Comprobante;
-import com.sigoc.sigoc_web.domain.models.Material;
-import com.sigoc.sigoc_web.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.domain.ports.out.MaterialPort;
-import com.sigoc.sigoc_web.domain.ports.out.TransaccionPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.Material;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.StockMaterialPort;
+import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CatalogoMaterialPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TransaccionPort;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,11 +30,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Prueba de integración real contra MySQL 8 InnoDB (Testcontainers) ejecutando los
- * adaptadores JPA reales ({@link MaterialPort}, {@link ComprobantePort} y {@link TransaccionPort})
+ * adaptadores JPA reales ({@link StockMaterialPort}, {@link ComprobantePort} y {@link TransaccionPort})
  * con bloqueos pesimistas {@code @Lock(LockModeType.PESSIMISTIC_WRITE)} (QA-04 y QA-06).
  * Se ejecuta automáticamente en {@code ./mvnw verify} (Failsafe / CI GitHub Actions) y se
  * omite de forma segura si Docker no está disponible en la estación local.
  */
+@org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest
 @Testcontainers(disabledWithoutDocker = true)
 class ConcurrenciaMySqlInnoDbIT {
@@ -55,7 +57,9 @@ class ConcurrenciaMySqlInnoDbIT {
     }
 
     @Autowired
-    private MaterialPort materialPort;
+    private StockMaterialPort materialPort;
+
+    @Autowired private CatalogoMaterialPort catalogoMaterial;
 
     @Autowired
     private ComprobantePort comprobantePort;
@@ -65,7 +69,7 @@ class ConcurrenciaMySqlInnoDbIT {
 
     @Test
     void diezHilosConMaterialJpaAdapterPessimisticWriteEnInnoDbNoGeneranStockNegativoNiDeadlocks() throws Exception {
-        Material creado = materialPort.guardar(new Material(
+        Material creado = catalogoMaterial.guardar(new Material(
                 null, "Cemento Portland Tipo I IT", "Bolsa",
                 new BigDecimal("100.00"), new BigDecimal("10.00"),
                 new BigDecimal("28.50"), true, null));
@@ -108,7 +112,7 @@ class ConcurrenciaMySqlInnoDbIT {
         }
         pool.shutdown();
 
-        Material finalDb = materialPort.findById(idMaterial).orElseThrow();
+        Material finalDb = catalogoMaterial.findById(idMaterial).orElseThrow();
         assertEquals(0, erroresInesperados.get(), "No debe ocurrir ningún deadlock ni error JPA en InnoDB");
         assertEquals(6, exitos.get(), "Solo 6 consumos de 15.00 caben en stock 100.00");
         assertEquals(4, rechazos.get(), "Los 4 restantes deben ser rechazados");
