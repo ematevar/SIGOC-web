@@ -1,11 +1,11 @@
 """Comprueba los reportes de verify y JS sin aceptar IT ausentes/omitidos."""
 import argparse
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
@@ -17,9 +17,9 @@ for group, folder in [("surefire", "surefire-reports"), ("failsafe", "failsafe-r
     for file in sorted((root / "target" / folder).glob("TEST-*.xml")):
         suite = ET.parse(file).getroot()
         suites.append({"name": suite.attrib["name"], **{key: int(suite.attrib.get(key, 0))
-                       for key in ["tests", "failures", "errors", "skipped"]}})
+                                                        for key in ["tests", "failures", "errors", "skipped"]}})
     result[group] = {"suites": suites, **{key: sum(s[key] for s in suites)
-                     for key in ["tests", "failures", "errors", "skipped"]}}
+                                          for key in ["tests", "failures", "errors", "skipped"]}}
 required = {"ConcurrenciaMySqlInnoDbIT", "RendimientoReportesMySqlIT", "TransaccionesLineaBaseMySqlIT",
             "CapturaInterrumpidaLineaBaseMySqlIT", "ReglasReportesLineaBaseMySqlIT"}
 actual = {s["name"].rsplit(".", 1)[-1] for s in result["failsafe"]["suites"] if s["tests"] > 0}
@@ -33,11 +33,13 @@ if summary_path.exists():
                for key in ["tests", "failures", "errors", "skipped"]}
 result["failsafe_summary"] = summary
 result["failsafe_aggregate_matches"] = bool(summary) and all(summary[key] == result["failsafe"][key]
-                                                            for key in summary)
-node = subprocess.run(["node", "--experimental-vm-modules", "--test", "--test-reporter=tap", "scripts/fase0-frontend.test.cjs"],
-                      cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
+                                                             for key in summary)
+node = subprocess.run(
+    ["node", "--experimental-vm-modules", "--test", "--test-reporter=tap", "scripts/fase0-frontend.test.cjs"],
+    cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
 result["frontend"] = {"exit_code": node.returncode, "output": node.stdout + node.stderr}
-result["frontend"]["tests"] = int(re.search(r"# tests (\d+)", node.stdout).group(1)) if re.search(r"# tests (\d+)", node.stdout) else 0
+result["frontend"]["tests"] = int(re.search(r"# tests (\d+)", node.stdout).group(1)) if re.search(r"# tests (\d+)",
+                                                                                                  node.stdout) else 0
 result["passed"] = (not result["missing_mysql_suites"] and result["failsafe_aggregate_matches"]
                     and node.returncode == 0 and result["frontend"]["tests"] > 0
                     and all(result[g]["tests"] > 0 and all(result[g][k] == 0 for k in ["failures", "errors", "skipped"])

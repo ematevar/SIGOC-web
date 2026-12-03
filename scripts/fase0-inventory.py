@@ -2,17 +2,19 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
 
+
 def git(*arguments):
     return subprocess.check_output(["git", *arguments], cwd=root, text=True, encoding="utf-8").strip()
+
 
 files = sorted(p for p in (root / "src/main").rglob("*") if p.is_file())
 files += [root / p for p in ["pom.xml", "mvnw", "mvnw.cmd", ".mvn/wrapper/maven-wrapper.properties"]]
@@ -30,10 +32,12 @@ for file in sorted((java / "domain/ports/in").glob("*.java")):
 permissions = (java / "domain/services/PoliticaAcceso.java").read_text(encoding="utf-8")
 routes = {}
 for file in sorted((java / "infrastructure/controllers").glob("*.java")):
-    routes[file.name] = re.findall(r"@(?:Request|Get|Post|Put|Delete|Patch)Mapping(?:\([^\n]*\))?", file.read_text(encoding="utf-8"))
+    routes[file.name] = re.findall(r"@(?:Request|Get|Post|Put|Delete|Patch)Mapping(?:\([^\n]*\))?",
+                                   file.read_text(encoding="utf-8"))
 dtos = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
         for p in sorted((java / "infrastructure/controllers/dto").glob("*.java"))}
-result = {"head": git("rev-parse", "HEAD"), "working_tree": git("status", "--short", "--untracked-files=no").splitlines(),
+result = {"head": git("rev-parse", "HEAD"),
+          "working_tree": git("status", "--short", "--untracked-files=no").splitlines(),
           "files": inventory, "mapping_annotations_source_inventory": routes,
           "readonly_contract_declarations": contracts,
           "permissions": re.findall(r"^\s+([A-Z_]+)\((RolSistema\.[^;]+?)\)[,;]", permissions, re.M),
