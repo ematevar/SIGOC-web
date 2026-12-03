@@ -67,7 +67,7 @@ class ReglasReportesLineaBaseMySqlIT {
 
     @Test void productividadSqlYPlanillaCuentanLosMismosEstadosHeredados() {
         jdbc.update("DELETE FROM asistencia");
-        jdbc.update("UPDATE empleado SET activo=0 WHERE id_empleado=501");
+        jdbc.update("UPDATE empleado SET activo=0,fecha_borrado=CURRENT_TIMESTAMP WHERE id_empleado=501");
         LocalDate hasta = LocalDate.now(clock).minusDays(2);
         String[] estados = {"PRESENTE","TARDANZA","ASISTIO","ASISTIÓ","FALTA","PERMISO","OTRO"};
         for (int i=0;i<estados.length;i++) {
@@ -93,7 +93,7 @@ class ReglasReportesLineaBaseMySqlIT {
     }
 
     private void avance(int id,int partida,LocalDate fecha,String porcentaje,boolean activo) {
-        jdbc.update("INSERT INTO avance_partida(id_avance,id_partida,fecha_reporte,porcentaje_avance,activo,id_usuario) VALUES(?,?,?,?,?,4)",
-                id,partida,fecha,new BigDecimal(porcentaje),activo);
+        jdbc.update("INSERT INTO avance_partida(id_avance,id_partida,fecha_reporte,porcentaje_avance,activo,id_usuario,fecha_borrado) VALUES(?,?,?,?,?,4,?)",
+                id,partida,fecha,new BigDecimal(porcentaje),activo,activo?null:java.time.LocalDateTime.now(clock));
     }
 }

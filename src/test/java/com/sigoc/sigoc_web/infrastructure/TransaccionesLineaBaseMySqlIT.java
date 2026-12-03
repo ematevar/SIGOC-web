@@ -128,12 +128,9 @@ class TransaccionesLineaBaseMySqlIT {
     }
     @ParameterizedTest @ValueSource(strings={"pago","enlace","comprobante","valorizacion"})
     void falloTrasCadaEscrituraDePagoRevierteLaConsolidacion(String etapa){
-        AtomicInteger escrituras=new AtomicInteger();
-        if(etapa.equals("pago") || etapa.equals("enlace")) doAnswer(i->{
-            Object resultado=i.callRealMethod();
-            if(escrituras.incrementAndGet()==(etapa.equals("pago")?1:2)) throw new IllegalStateException("frontera "+etapa);
-            return resultado;
-        }).when(pagos).guardar(any());
+        if(etapa.equals("pago")) doAnswer(i->{i.callRealMethod();throw new IllegalStateException("frontera "+etapa);}).when(pagos).guardar(any());
+        // El enlace canonico se escribe en ingreso, no en una segunda actualizacion de pago.
+        if(etapa.equals("enlace")) doAnswer(i->{i.callRealMethod();throw new IllegalStateException("frontera "+etapa);}).when(ingresos).guardar(any());
         if(etapa.equals("comprobante")) doAnswer(i->{i.callRealMethod();throw new IllegalStateException("frontera "+etapa);}).when(comprobantes).guardar(any());
         if(etapa.equals("valorizacion")) doAnswer(i->{i.callRealMethod();throw new IllegalStateException("frontera "+etapa);}).when(valorizaciones).guardar(any());
         var error=assertThrows(RuntimeException.class,this::cobrar);

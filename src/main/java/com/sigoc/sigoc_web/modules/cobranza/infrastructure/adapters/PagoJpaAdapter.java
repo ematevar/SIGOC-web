@@ -16,7 +16,10 @@ public class PagoJpaAdapter implements PagoPort {
 
     private final PagoJpaRepository repository;
 
-    public PagoJpaAdapter(PagoJpaRepository repository) {
+    private final com.sigoc.sigoc_web.modules.finanzas.api.ConsultaIngresoPorPago ingresos;
+
+    public PagoJpaAdapter(PagoJpaRepository repository, com.sigoc.sigoc_web.modules.finanzas.api.ConsultaIngresoPorPago ingresos) {
+        this.ingresos = ingresos;
         this.repository = repository;
     }
 
@@ -71,7 +74,6 @@ public class PagoJpaAdapter implements PagoPort {
         entity.setIdObra(pago.getIdObra());
         entity.setIdValorizacion(pago.getIdValorizacion());
         entity.setIdComprobante(pago.getIdComprobante());
-        entity.setIdIngresoGenerado(pago.getIdIngresoGenerado());
         entity.setMonto(pago.getMonto());
         entity.setMetodoPago(pago.getMetodoPago());
         entity.setCodigoOperacion(pago.getCodigoOperacion());
@@ -97,7 +99,7 @@ public class PagoJpaAdapter implements PagoPort {
                 e.getIdObra(),
                 e.getIdValorizacion(),
                 e.getIdComprobante(),
-                e.getIdIngresoGenerado(),
+                ingresos.buscarId(e.getIdPago()).orElse(null),
                 e.getMonto(),
                 e.getMetodoPago(),
                 e.getCodigoOperacion(),

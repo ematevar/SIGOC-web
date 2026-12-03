@@ -56,6 +56,8 @@ class ConcurrenciaMySqlInnoDbIT {
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
     }
 
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     @Autowired
     private StockMaterialPort materialPort;
 
@@ -121,6 +123,8 @@ class ConcurrenciaMySqlInnoDbIT {
 
     @Test
     void ochoHilosConComprobanteJpaAdapterPessimisticWriteSoloReservanPendienteCapturaUnaVez() throws Exception {
+        jdbc.update("INSERT INTO obra(id_obra,nombre,cliente,presupuesto_total,fecha_inicio_plan,fecha_fin_plan) VALUES(990,'Concurrente','Manual',2000,CURRENT_DATE,CURRENT_DATE)");
+        jdbc.update("INSERT INTO valorizacion(id_valorizacion,id_obra,periodo,fecha_emision,porcentaje_avance_periodo,monto_valorizado) VALUES(999,990,'Concurrente',CURRENT_DATE,50,1180)");
         Comprobante creado = comprobantePort.guardar(new Comprobante(
                 null, 999, "COMPROBANTE_INTERNO", "CV01", 9001, "CV01-009001",
                 LocalDate.now(), new BigDecimal("1000.00"), new BigDecimal("180.00"), new BigDecimal("1180.00"),

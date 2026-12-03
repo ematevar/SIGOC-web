@@ -13,7 +13,6 @@ CREATE TEMPORARY TABLE sigoc_fixture_guard (autorizado INT NOT NULL CHECK(autori
 INSERT INTO sigoc_fixture_guard VALUES(COALESCE(@sigoc_fixture_autorizado,0));
 DROP TEMPORARY TABLE sigoc_fixture_guard;
 START TRANSACTION;
-UPDATE pago SET id_ingreso_generado=NULL;
 DELETE FROM tentativa_captura;
 DELETE FROM ingreso;
 DELETE FROM pago;

@@ -167,7 +167,7 @@ class CapturaDurableMySqlIT {
         assertThrows(AccesoDenegadoException.class,()->recuperacion.pendientes(gerente));assertEquals(0,contar("pago"));
     }
     @Test void integridadUnoAUnoAlteradaSeEscalaSinCrearOtroIngreso(){
-        var pago=capturar();var t=tentativa();jdbc.update("UPDATE pago SET id_ingreso_generado=NULL WHERE id_pago=?",pago.getIdPago());
+        var pago=capturar();var t=tentativa();jdbc.update("UPDATE ingreso SET id_pago=NULL WHERE id_pago=?",pago.getIdPago());
         assertThrows(DiscrepanciaCapturaException.class,()->recuperacion.resolver(CONT,t.id(),t.version(),evidenciaAprobada()));
         assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));assertEquals("PAGADO",estado());
         assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_ESCALADA_GERENTE' AND id_usuario=4",Integer.class));

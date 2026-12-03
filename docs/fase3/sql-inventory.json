@@ -45,9 +45,9 @@
       "ingreso",
       "pago"
     ],
-    "sha256_literals_utf8_lf": "b47a37fb5108f07b4867f7221f7d3dbcc90de3aa5ff2e367a64d08294bdf8f37",
+    "sha256_literals_utf8_lf": "ea8205093556bbb49073cdff0415bb0b6c2794db9469f8dff47275b5b127d209",
     "access": "SELECT",
-    "purpose": "Guardas y verificacion 1:1",
+    "purpose": "Verificacion 1:1 mediante el vinculo canonico ingreso.id_pago",
     "schema_owners": {
       "ingreso": "Finanzas",
       "pago": "Cobranza"
