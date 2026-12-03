@@ -1,5 +1,6 @@
 DELETE /api/clientes/{id}
 DELETE /api/empleados/{id}
+DELETE /api/empleados/{id}/rostro
 DELETE /api/materiales/{id}
 DELETE /api/obras/{id}
 DELETE /api/partidas/materiales/{idPartidaMaterial}
@@ -17,6 +18,7 @@ GET /api/compras
 GET /api/consumos
 GET /api/consumos/acumulado
 GET /api/empleados
+GET /api/empleados/rostros
 GET /api/finanzas/egresos
 GET /api/finanzas/ingresos
 GET /api/finanzas/planillas
@@ -45,6 +47,8 @@ GET /login
 GET /pago/{codigoPago}
 PATCH /api/usuarios/{id}/estado
 POST /api/asistencias
+POST /api/asistencias/facial
+POST /api/asistencias/facial/retos
 POST /api/asistencias/lote
 POST /api/auth/cambiar-clave
 POST /api/auth/login
@@ -54,6 +58,7 @@ POST /api/clientes
 POST /api/compras
 POST /api/consumos
 POST /api/empleados
+POST /api/empleados/{id}/rostro
 POST /api/finanzas/egresos
 POST /api/finanzas/ingresos
 POST /api/finanzas/planillas/cerrar
