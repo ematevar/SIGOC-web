@@ -18,6 +18,7 @@ import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferByte;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Semaphore;
@@ -77,10 +78,7 @@ public class MotorFacialOpenCvAdapter implements MotorReconocimientoFacialPort {
         }
         Instancia instancia = null;
         try {
-            instancia = libres.poll();
-            if (instancia == null) {
-                instancia = crearInstancia();
-            }
+            instancia = Objects.requireNonNullElseGet(libres.poll(), this::crearInstancia);
             return detectar(instancia, imagen);
         } finally {
             if (instancia != null) {
