@@ -18,6 +18,7 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * CU-11: Registro individual y en lote de asistencia diaria en obra.
@@ -123,8 +124,10 @@ public class GestionarAsistencia implements GestionarAsistenciaUseCase {
 
     /** El formulario manual trabaja con minutos; la marca facial guarda segundos. */
     private static boolean mismaHora(LocalTime a, LocalTime b) {
-        return a == null || b == null ? a == b
-                : a.truncatedTo(ChronoUnit.MINUTES).equals(b.truncatedTo(ChronoUnit.MINUTES));
+        if (a == null || b == null) {
+            return Objects.equals(a, b);
+        }
+        return a.truncatedTo(ChronoUnit.MINUTES).equals(b.truncatedTo(ChronoUnit.MINUTES));
     }
 
     @Override
