@@ -3,7 +3,6 @@ import com.sigoc.sigoc_web.modules.cobranza.domain.models.TentativaCaptura;
 import java.util.List;
 import java.util.Optional;
 public interface TentativaCapturaPort {
-    boolean disponible();
     void verificarEsquema();
     Optional<TentativaCaptura> findById(String id);
     /** Requiere la TX del llamador y el lock previo de Comprobante. */

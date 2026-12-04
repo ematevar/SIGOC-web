@@ -25,6 +25,7 @@ GET /api/materiales
 GET /api/materiales/alertas
 GET /api/obras
 GET /api/pagos
+GET /api/pagos/capturas/pendientes
 GET /api/partidas
 GET /api/partidas/{id}/materiales
 GET /api/produccion
@@ -61,6 +62,7 @@ POST /api/materiales
 POST /api/obras
 POST /api/obras/{id}/cerrar
 POST /api/pagos
+POST /api/pagos/capturas/{idTentativa}/resolver
 POST /api/partidas
 POST /api/partidas/{id}/materiales
 POST /api/produccion

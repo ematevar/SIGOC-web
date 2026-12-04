@@ -1,204 +1,109 @@
 package com.sigoc.sigoc_web.modules.cobranza.application.usecases;
-
-import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
-import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException;
-import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
-import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
-import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
-import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
-import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
-import com.sigoc.sigoc_web.modules.cobranza.domain.models.Valorizacion;
-import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoExternoUseCase;
-import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
-import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
-import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
-import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PagoPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.exceptions.DiscrepanciaCapturaException;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
+import com.sigoc.sigoc_web.modules.cobranza.domain.models.TentativaCaptura;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TentativaCapturaPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TipoCambioPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TransaccionPort;
-import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ValorizacionPort;
-
+import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.domain.models.*;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoExternoUseCase;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort.ResultadoCaptura;
 import com.sigoc.sigoc_web.modules.cobranza.domain.services.CotizacionCobro;
+import java.time.*;
 import java.math.BigDecimal;
-import java.time.Clock;
-
-/**
- * CU-20: Procesamiento de pagos en línea mediante pasarela externa agnóstica al proveedor (QA-08).
- * Utiliza dos transacciones cortas con estado intermedio PENDIENTE_CAPTURA para ejecutar
- * la llamada HTTP externa fuera de cualquier bloqueo pesimista de base de datos.
- */
-public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
-
-    private static final BigDecimal TOLERANCIA_USD = new BigDecimal("0.02");
-    public static final String ESTADO_PENDIENTE_CAPTURA = "PENDIENTE_CAPTURA";
-
+import java.util.Objects;
+/** Reserva durable -> HTTP con TX suspendida -> observacion durable -> consolidacion atomica. */
+public final class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
+    private record Reserva(TentativaCaptura tentativa,boolean nueva) {}
     private final ConsultaEnlacePagable enlaces;
+    private final ComprobantePort comprobantes;
+    private final TipoCambioPort cotizaciones;
+    private final PasarelaPagoExternaPort pasarela;
+    private final TentativaCapturaPort tentativas;
+    private final TransaccionPort transacciones;
+    private final AplicarResultadoCaptura aplicador;
     private final IntentosPago intentos;
-    private final ConsolidacionPago consolidacion;
-    private final PagoPort pagoPort;
-    private final ConsultaObrasApi obraPort;
-    private final ValorizacionPort valorizacionPort;
-    private final ComprobantePort comprobantePort;
-    private final TipoCambioPort tipoCambioPort;
-    private final PasarelaPagoExternaPort pasarelaExternaPort;
-    private final TransaccionPort transaccionPort;
     private final Clock clock;
-    private final AuditoriaEventoPort auditoriaPort;
-
-    public ProcesarPagoExterno(PagoPort pagoPort, ConsultaObrasApi obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion) {
-        this.consolidacion = consolidacion;
-        this.intentos = intentos;
-        this.enlaces = enlaces;
-        this.pagoPort = pagoPort;
-        this.obraPort = obraPort;
-        this.valorizacionPort = valorizacionPort;
-        this.comprobantePort = comprobantePort;
-
-        this.tipoCambioPort = tipoCambioPort;
-        this.pasarelaExternaPort = pasarelaExternaPort;
-        this.transaccionPort = java.util.Objects.requireNonNull(transaccionPort, "TransaccionPort es obligatorio");
-        this.clock = clock;
-
-        this.auditoriaPort = auditoriaPort;
+    private final boolean capturasHabilitadas;
+    public ProcesarPagoExterno(ConsultaEnlacePagable enlaces,ComprobantePort comprobantes,TipoCambioPort cotizaciones,
+            PasarelaPagoExternaPort pasarela,TentativaCapturaPort tentativas,TransaccionPort transacciones,
+            AplicarResultadoCaptura aplicador,IntentosPago intentos,Clock clock,boolean capturasHabilitadas){
+        this.transacciones=Objects.requireNonNull(transacciones,"TransaccionPort es obligatorio");
+        this.capturasHabilitadas=capturasHabilitadas;
+        this.enlaces=Objects.requireNonNull(enlaces);this.comprobantes=comprobantes;this.cotizaciones=cotizaciones;this.pasarela=pasarela;
+        this.tentativas=Objects.requireNonNull(tentativas);this.aplicador=aplicador;this.intentos=intentos;this.clock=clock;
     }
-
-    private record ReservaCaptura(
-            Integer idComprobante,
-            Integer idValorizacion,
-            Integer idObra,
-            String serieNumero,
-            BigDecimal totalPen,
-            BigDecimal montoUsdEsperado,
-            BigDecimal tipoCambio
-    ) {
+    public OrdenPagoExterno crearOrdenPublica(String codigo,String retorno,String cancelar){
+        exigirNuevasCapturas();
+        tentativas.verificarEsquema();
+        var ctx=enlaces.validar(codigo,false);BigDecimal tc=CotizacionCobro.valor(cotizaciones);
+        BigDecimal usd=CotizacionCobro.aUsd(ctx.comprobante().getTotal(),tc);
+        var orden=transacciones.ejecutarSinTransaccion(()->pasarela.crearOrden(usd,"USD",ctx.comprobante().getSerieNumero(),
+                "SIGOC "+ctx.comprobante().getSerieNumero()+" - "+ctx.obra().getNombre(),retorno,cancelar));
+        return new OrdenPagoExterno(orden.idOrdenExterna(),orden.approvalUrl(),ctx.comprobante().getTotal(),usd,tc);
     }
-
-    @Override
-    public OrdenPagoExterno crearOrdenPublica(String codigoPago, String returnUrl, String cancelUrl) {
-        if (pasarelaExternaPort == null) {
-            throw new ReglaNegocioException("Pasarela externa de pagos no disponible.");
-        }
-        ConsultaEnlacePagable.ContextoEnlace ctx = enlaces.validar(codigoPago, false);
-        BigDecimal tc = CotizacionCobro.valor(tipoCambioPort);
-        BigDecimal montoUsd = CotizacionCobro.aUsd(ctx.comprobante().getTotal(), tc);
-        PasarelaPagoExternaPort.OrdenExterna orden = pasarelaExternaPort.crearOrden(
-                montoUsd, "USD", ctx.comprobante().getSerieNumero(),
-                "SIGOC " + ctx.comprobante().getSerieNumero() + " - " + ctx.obra().getNombre(),
-                returnUrl, cancelUrl);
-        return new OrdenPagoExterno(orden.idOrdenExterna(), orden.approvalUrl(),
-                ctx.comprobante().getTotal(), montoUsd, tc);
-    }
-
-    @Override
-    public Pago capturarPublico(String codigoPago, String idOrdenExterna) {
-        if (pasarelaExternaPort == null) {
-            throw new ReglaNegocioException("Pasarela externa de pagos no disponible.");
-        }
-        com.sigoc.sigoc_web.modules.cobranza.domain.services.IdentidadOrdenExterna.validar(idOrdenExterna);
-        var previo = enlaces.validar(codigoPago, false);
-        var usdPrevio = CotizacionCobro.aUsd(previo.comprobante().getTotal(), CotizacionCobro.valor(tipoCambioPort));
-        transaccionPort.ejecutarSinTransaccion(() -> {
-            pasarelaExternaPort.verificarVinculoOrden(idOrdenExterna, previo.comprobante().getSerieNumero(), usdPrevio);
-            return null;
-        });
-        String proveedor = pasarelaExternaPort.nombreProveedor();
-
-        // Fase 1 (TX corta): validar, reservar comprobante en PENDIENTE_CAPTURA y liberar bloqueo pesimista
-        ReservaCaptura reserva = transaccionPort.ejecutarNueva(() -> {
-            ConsultaEnlacePagable.ContextoEnlace ctx = enlaces.validar(codigoPago, true);
-            Comprobante comp = ctx.comprobante();
-            comp.setEstado(ESTADO_PENDIENTE_CAPTURA);
-            comprobantePort.guardar(comp);
-            BigDecimal tc = CotizacionCobro.valor(tipoCambioPort);
-            BigDecimal montoUsdEsperado = CotizacionCobro.aUsd(comp.getTotal(), tc);
-            if (montoUsdEsperado.compareTo(usdPrevio) != 0)
+    public Pago capturarPublico(String codigo,String orden){
+        com.sigoc.sigoc_web.modules.cobranza.domain.services.IdentidadOrdenExterna.validar(orden);
+        tentativas.verificarEsquema();String idOrden=orden.trim();String proveedor=pasarela.nombreProveedor();
+        var registrada=tentativas.findByOrden(proveedor,idOrden);
+        if(registrada.isEmpty())exigirNuevasCapturas();
+        var previo=enlaces.consultar(codigo);
+        enlaces.exigirVigenciaPublica(previo, true);
+        final BigDecimal montoAcreditado;
+        if(registrada.isEmpty()) {
+            var contexto=enlaces.validar(codigo,false);
+            var usd=CotizacionCobro.aUsd(contexto.comprobante().getTotal(),CotizacionCobro.valor(cotizaciones));
+            montoAcreditado=usd;
+            transacciones.ejecutarSinTransaccion(()->{
+                pasarela.verificarVinculoOrden(idOrden,contexto.comprobante().getSerieNumero(),usd);return null;
+            });
+        } else montoAcreditado=null;
+        var reserva=transacciones.ejecutarNueva(()->{
+            var comp=enlaces.consultar(codigo);
+            enlaces.exigirVigenciaPublica(comp, true);
+            var existente=tentativas.findByOrden(proveedor,idOrden);
+            if(existente.isPresent()){
+                if(!Objects.equals(existente.get().idComprobante(),comp.getIdComprobante()))
+                    throw new DiscrepanciaCapturaException("La orden no corresponde al comprobante; escalar a GERENTE.");
+                return new Reserva(existente.get(),false);
+            }
+            var ctx=enlaces.validar(codigo,true);var c=ctx.comprobante();
+            if(tentativas.findAbiertaByComprobante(c.getIdComprobante()).isPresent())throw revision();
+            BigDecimal tc=CotizacionCobro.valor(cotizaciones);BigDecimal usd=CotizacionCobro.aUsd(c.getTotal(),tc);
+            if(montoAcreditado!=null && usd.compareTo(montoAcreditado)!=0)
                 throw new ReglaNegocioException("La cotización cambió; genera y aprueba una nueva orden antes de cobrar.");
-            return new ReservaCaptura(
-                    comp.getIdComprobante(),
-                    ctx.valorizacion().getIdValorizacion(),
-                    ctx.obra().getIdObra(),
-                    comp.getSerieNumero(),
-                    comp.getTotal(),
-                    montoUsdEsperado,
-                    tc
-            );
+            var t=TentativaCaptura.reservar(c.getIdComprobante(),ctx.valorizacion().getIdValorizacion(),ctx.obra().getIdObra(),
+                    c.getSerieNumero(),proveedor,idOrden,c.getTotal(),usd,tc,LocalDateTime.now(clock));
+            c.setEstado("PENDIENTE_CAPTURA");comprobantes.guardar(c);tentativas.insertar(t);
+            aplicador.auditar(t,null,"CAPTURA_RESERVADA","EXITO","Reserva persistida antes del I/O externo.");
+            return new Reserva(t,true);
         });
-
-        // Fase 2 (sin TX ni lock en BD): llamada HTTP hacia la pasarela externa
-        PasarelaPagoExternaPort.ResultadoCaptura cap;
-        try {
-            cap = pasarelaExternaPort.capturarOrden(idOrdenExterna);
-        } catch (RuntimeException ex) {
-            registrarIncertidumbre(reserva, idOrdenExterna);
-            throw new ReglaNegocioException("Resultado de captura desconocido; mantener pendiente y solicitar revisión. No repetir el cobro.");
-        }
-
-        if (cap == null || cap.resultado() == PasarelaPagoExternaPort.Resultado.DESCONOCIDO) {
-            registrarIncertidumbre(reserva, idOrdenExterna);
-            throw new ReglaNegocioException("Resultado de captura desconocido; mantener pendiente y solicitar revisión. No repetir el cobro.");
-        }
-
-        // Fase 3 (TX corta): consolidar pago aprobado o revertir estado a EMITIDO registrando rechazo
-        return transaccionPort.ejecutarNuevaSinRollbackPagoRechazado(() -> {
-            Comprobante comp = comprobantePort.findByIdParaActualizar(reserva.idComprobante())
-                    .orElseThrow(() -> new RecursoNoEncontradoException("El comprobante no existe."));
-            Valorizacion val = valorizacionPort.findByIdParaActualizar(reserva.idValorizacion())
-                    .orElseThrow(() -> new RecursoNoEncontradoException("La valorización asociada no existe."));
-            ObraVista obra = obraPort.findById(reserva.idObra())
-                    .orElseThrow(() -> new RecursoNoEncontradoException("La obra asociada no existe."));
-
-            if (cap.idCapturaExterna() != null && pagoPort.findByIdCapturaExterna(cap.idCapturaExterna()).isPresent()) {
-                comp.setEstado("EMITIDO");
-                comprobantePort.guardar(comp);
-                throw new ReglaNegocioException("Esta operación de pago externo ya fue registrada anteriormente.");
+        String id=reserva.tentativa().id();
+        try{
+            if(reserva.nueva()){
+                ResultadoCaptura resultado;
+                try {resultado=transacciones.ejecutarSinTransaccion(()->pasarela.capturarOrden(idOrden));}
+                catch(RuntimeException ex){resultado=ResultadoCaptura.desconocido("Fallo tecnico sin resultado confirmado; mantener reserva.");}
+                ResultadoCaptura observado=resultado;
+                transacciones.ejecutarNueva(()->aplicador.observar(reserva.tentativa(),observado,null,null,null));
             }
-
-            boolean monedaOk = "USD".equalsIgnoreCase(cap.moneda());
-            boolean montoOk = cap.montoCapturado() != null
-                    && cap.montoCapturado().subtract(reserva.montoUsdEsperado()).abs().compareTo(TOLERANCIA_USD) <= 0;
-
-            if (cap.aprobado() && (!monedaOk || !montoOk)) {
-                auditar("CAPTURA_LEGACY_DISCREPANTE", String.valueOf(comp.getIdComprobante()), "REVISION", "No reabrir ni repetir captura; escalar a GERENTE.");
-                throw new PagoRechazadoException("Captura con discrepancia; mantener pendiente y escalar a GERENTE.");
+            var aplicacion=transacciones.ejecutarNueva(()->aplicador.aplicar(reserva.tentativa(),null));
+            if(aplicacion.tentativa().estado()==TentativaCaptura.Estado.CONSOLIDADA)return aplicacion.pago();
+            if(aplicacion.tentativa().estado()==TentativaCaptura.Estado.RECHAZADA){
+                var comp=comprobantes.findById(aplicacion.tentativa().idComprobante()).orElseThrow();
+                throw new PagoRechazadoException(intentos.mensajeTrasRechazo(comp,aplicacion.tentativa().motivo()));
             }
-            if (!cap.aprobado()) {
-                comp.setEstado("EMITIDO");
-                comprobantePort.guardar(comp);
-                String motivo = !cap.aprobado() ? cap.motivo()
-                        : "El importe capturado (" + cap.montoCapturado() + " " + cap.moneda()
-                        + ") no coincide con el esperado (" + reserva.montoUsdEsperado() + " USD).";
-                this.intentos.registrarIntentoRechazado(obra.getIdObra(), val.getIdValorizacion(),
-                        comp.getIdComprobante(), reserva.totalPen(), proveedor, proveedor, idOrdenExterna,
-                        cap.idCapturaExterna(), reserva.montoUsdEsperado(), "USD", reserva.tipoCambio(),
-                        null, null, motivo);
-                auditar("PAGO_EXTERNO_RECHAZADO", String.valueOf(comp.getIdComprobante()), "RECHAZADO", motivo);
-                throw new PagoRechazadoException(
-                        this.intentos.mensajeTrasRechazo(comp, motivo));
-            }
-
-            String codigoOp = "EXT-" + cap.idCapturaExterna();
-            Pago aprobado = consolidacion.consolidar(obra, val, comp, reserva.totalPen(), proveedor, codigoOp,
-                    proveedor, idOrdenExterna, cap.idCapturaExterna(),
-                    cap.montoCapturado(), "USD", reserva.tipoCambio(), null, null,
-                    "Cobro externo " + reserva.serieNumero() + " (" + cap.idCapturaExterna() + ")");
-            auditar("PAGO_EXTERNO_APROBADO", String.valueOf(aprobado.getIdPago()), "EXITO",
-                    "Comprobante " + reserva.serieNumero() + " captura " + cap.idCapturaExterna());
-            return aprobado;
-        });
-    }
-
-    private void registrarIncertidumbre(ReservaCaptura reserva, String orden) {
-        transaccionPort.ejecutarNueva(() -> {
-            auditar("CAPTURA_LEGACY_INCIERTA", String.valueOf(reserva.idComprobante()), "REVISION",
-                    "Orden " + orden + "; conservar PENDIENTE_CAPTURA y revisar evidencia antes de resolver.");
-            return null;
-        });
-    }
-
-    private void auditar(String accion, String idEntidad, String resultado, String detalle) {
-        if (auditoriaPort != null) {
-            auditoriaPort.registrar(AuditoriaEvento.crear(
-                    clock, null, accion, "pago", idEntidad, resultado, detalle));
+            throw revision();
+        }catch(DiscrepanciaCapturaException ex){
+            transacciones.ejecutarNueva(()->{aplicador.escalar(id,null,ex.getMessage(),null,null);return null;});throw ex;
         }
     }
+    private void exigirNuevasCapturas(){
+        if(!capturasHabilitadas)throw new ReglaNegocioException("Las nuevas capturas externas estan suspendidas para conciliacion.");
+    }
+    private ReglaNegocioException revision(){return new ReglaNegocioException("El comprobante se encuentra en proceso de cobro; resultado en revision. No repetir la captura.");}
 }

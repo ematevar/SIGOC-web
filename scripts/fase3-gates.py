@@ -70,10 +70,19 @@ checks = {'frontend_all_passed': js.returncode == 0 and r['frontend']['tests'] >
               s['name'].endswith('.NavegadorFase3MySqlIT') and s['tests'] == 1 for s in r['failsafe']['suites']),
           'architecture_nonempty': r['architecture']['tests'] >= 23 and all(n > 0 for n in selectores.values()) and len(
               propietarios) == 10 and all(v['classes'] > 0 and v['api'] > 0 for v in propietarios.values()),
-          'legacy_default': '${sigoc.pago.modo-captura:LEGACY}' in config}
+           'single_capture_pipeline': 'new ProcesarPagoExterno(' in config and
+              '${sigoc.pago.capturas-habilitadas:true}' in config and
+              not (root / 'src/main/java/com/sigoc/sigoc_web/modules/cobranza/application/usecases/CapturaExternaConmutada.java').exists() and
+              not (root / 'src/main/java/com/sigoc/sigoc_web/modules/cobranza/application/usecases/CapturaExternaDurable.java').exists(),
+          'capture_startup_guards_executed': any(
+              s['name'].endswith('.FlujoUnicoCapturaTest') and s['tests'] >= 3 and all(
+                  s[k] == 0 for k in ['failures', 'errors', 'skipped']) for s in r['surefire']['suites']),
+          'durable_capture_mysql_executed': any(
+              s['name'].endswith('.CapturaDurableMySqlIT') and s['tests'] >= 29 and all(
+                  s[k] == 0 for k in ['failures', 'errors', 'skipped']) for s in r['failsafe']['suites'])}
 r['fase3_checks'] = checks;
 r['passed'] = r['passed'] and all(checks.values());
-r['scope'] = 'FASE-3 completa: G0–G7; navegador real + Spring/MySQL aislados; LEGACY por defecto.'
+r['scope'] = 'FASE-3 completa: G0–G7; navegador real + Spring/MySQL aislados; flujo externo unico con tentativas obligatorias y recuperacion autenticada.'
 r['head'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
 text = json.dumps(r, ensure_ascii=False, indent=2) + '\n'
 if args.output: args.output.parent.mkdir(parents=True, exist_ok=True);args.output.write_text(text, encoding='utf8')

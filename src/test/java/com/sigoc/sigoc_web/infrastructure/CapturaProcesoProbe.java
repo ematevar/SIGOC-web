@@ -29,7 +29,7 @@ public class CapturaProcesoProbe {
                 "--spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver",
                 "--spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect",
                 "--spring.jpa.hibernate.ddl-auto=validate","--spring.sql.init.mode=never",
-                "--sigoc.pago.modo-captura=DURABLE","--spring.main.banner-mode=off","--logging.level.root=WARN")){
+                "--spring.main.banner-mode=off","--logging.level.root=WARN")){
             if("RECUPERAR".equals(fase())){
                 var t=contexto.getBean(TentativaCapturaPort.class).findByOrden("PROVEEDOR","ORD-1").orElseThrow();
                 byte[] doc=Files.readAllBytes(Path.of(System.getenv("PROBE_EVIDENCIA")));

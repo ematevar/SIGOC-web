@@ -26,8 +26,7 @@ import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 /** Aplicacion y MySQL reales; solo CAPTCHA determinista y proveedor externo simulado. */
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.DEFINED_PORT,properties={
- "server.address=127.0.0.1","sigoc.pago.modo-captura=DURABLE","spring.sql.init.mode=always",
- "spring.sql.init.schema-locations=file:sql/sigoc_web_migracion_v4_captura.sql"})
+ "server.address=127.0.0.1"})
 @Testcontainers
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 class NavegadorFase3MySqlIT {

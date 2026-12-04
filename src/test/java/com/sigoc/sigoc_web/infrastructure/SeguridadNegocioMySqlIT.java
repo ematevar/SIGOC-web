@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 
-@SpringBootTest(properties="sigoc.pago.modo-captura=DURABLE")
+@SpringBootTest
 @Testcontainers
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 class SeguridadNegocioMySqlIT {
@@ -173,15 +173,15 @@ class SeguridadNegocioMySqlIT {
     }
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(booleans={false,true})
-    void legacyInciertoConfirmaReservaSinRechazoFalso(boolean timeout){
-        if(timeout)when(pasarela.capturarOrden("ORD-LEGACY")).thenThrow(new IllegalStateException("Red sintética"));
-        else when(pasarela.capturarOrden("ORD-LEGACY")).thenReturn(PasarelaPagoExternaPort.ResultadoCaptura.desconocido("Sin confirmación"));
-        var legacy=new com.sigoc.sigoc_web.modules.cobranza.application.usecases.ProcesarPagoExterno(pagos,consultaObras,valores,registrosComprobantes,tipoCambio,pasarela,transacciones,clock,auditoria,enlaces,intentos,consolidacion);
-        assertThrows(ReglaNegocioException.class,()->legacy.capturarPublico("fase0-codigo","ORD-LEGACY"));
+    void resultadoInciertoConservaTentativaSinRechazoFalso(boolean timeout){
+        if(timeout)when(pasarela.capturarOrden("ORD-INCIERTA")).thenThrow(new IllegalStateException("Red sintética"));
+        else when(pasarela.capturarOrden("ORD-INCIERTA")).thenReturn(PasarelaPagoExternaPort.ResultadoCaptura.desconocido("Sin confirmación"));
+        assertThrows(ReglaNegocioException.class,()->externo.capturarPublico("fase0-codigo","ORD-INCIERTA"));
         assertEquals("PENDIENTE_CAPTURA",jdbc.queryForObject("SELECT estado FROM comprobante WHERE id_comprobante=800",String.class));
         assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM pago",Integer.class));
         assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM ingreso",Integer.class));
-        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_LEGACY_INCIERTA'",Integer.class));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM tentativa_captura WHERE estado='DESCONOCIDA'",Integer.class));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_RESULTADO_REGISTRADO'",Integer.class));
     }
     @Test void cotizacionModificadaTrasAcreditarOrdenNoReservaNiCaptura(){
         doAnswer(i->{jdbc.update("UPDATE tipo_cambio SET valor=4 WHERE moneda_origen='USD' AND moneda_destino='PEN'");return null;})

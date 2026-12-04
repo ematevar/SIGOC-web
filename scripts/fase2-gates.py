@@ -57,7 +57,7 @@ result["shutdown"] = {"hikari_started": log.count("Shutdown initiated..."),
 result["verify_success"] = "BUILD SUCCESS" in log and "BUILD FAILURE" not in log
 result["benchmark"] = re.findall(r"(?m)^.*\[RNF-04 MySQL 8 REAL\].*$", log)
 result["scope"] = "G0 + G2/G4/G5/G6 de FASE-2; captura y recuperacion ensayadas en MySQL efimero."
-result["production_mode"] = "LEGACY por defecto; DURABLE probado, sin activacion de produccion."
+result["production_mode"] = "Flujo externo unico con persistencia de tentativas; no existe selector LEGACY/DURABLE."
 result[
     "known_delta"] = "Carrera previa asistencia/cierre: docs/fase-1/deltas.md. SQL de Curva S conservado bajo contraste por proposito."
 result["passed"] = (result["passed"] and not result["fase2_missing_or_incomplete"]
