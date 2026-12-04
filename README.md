@@ -55,7 +55,9 @@ Configura las credenciales de MySQL en `.env` según `.env.example`.
 # Ejecutar toda la suite de pruebas (unitarias + arranque completo contra MySQL)
 .\mvnw.cmd clean verify
 
-# Levantar el servidor web en http://localhost:8080
+# Preparar TLS local (Java 21; no sobrescribe un almacén existente)
+.\scripts\preparar-tls-local.ps1
+# APP_BASE_URL en tu .env debe ser https://localhost:8080
 .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
@@ -80,13 +82,14 @@ Desde PowerShell en la raíz del repositorio:
 ```powershell
 # Sólo si aún no tienes .env:
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-# Edita .env antes de continuar.
+# Edita .env: APP_BASE_URL=https://localhost:8080
+.\scripts\preparar-tls-local.ps1
 docker compose config --quiet
 docker compose up --build -d
 docker compose logs -f web
 ```
 
-Abre <http://localhost:8080>. `WEB_PORT` cambia el puerto publicado; el puerto
+Abre <https://localhost:8080>. `WEB_PORT` cambia el puerto publicado; el puerto
 interno es 10000. Se publica únicamente en la interfaz local de la máquina.
 Compose carga `.env` en ejecución y rechaza valores vacíos de `DB_URL`,
 `DB_USERNAME` y `DB_PASSWORD` antes de crear el contenedor. Las credenciales
@@ -107,7 +110,17 @@ con `exec` para que reciba la señal de parada del contenedor.
 En IntelliJ puedes ejecutar `compose.yaml`; si ejecutas directamente el
 Dockerfile, configura **Environment variables file** con la ruta de `.env`.
 
-El perfil `local` permite HTTP para la demostración en localhost y Compose lo
-selecciona por defecto. La configuración general y el perfil `seguro` exigen
-HTTPS. Consulta [seguridad y despliegue](docs/seguridad.md) para configurar TLS,
-el proxy confiable y el origen de callbacks.
+Todos los perfiles de ejecución mantienen HTTPS y cookies Secure. Compose usa
+`seguro` y monta `.local/tls` sólo para lectura; el perfil `local` usa el mismo
+almacén desde disco. El script genera un certificado autofirmado de desarrollo
+de 30 días, para localhost/127.0.0.1, y una contraseña aleatoria en un archivo
+privado; ninguno se incorpora a Git ni a la imagen. El navegador no confía por
+defecto en ese certificado: importa únicamente su certificado público en tu
+entorno de desarrollo o utiliza una CA local de confianza.
+
+En producción usa un certificado de CA válido para el dominio, renovación,
+un gestor de secretos y credenciales DDL/DML separadas; no uses el certificado
+autofirmado ni el fallback de cuenta compartida como configuración productiva.
+Consulta [seguridad y despliegue](docs/seguridad.md) para TLS, el proxy confiable
+y el origen de callbacks. Sin certificado/configuración válida, el arranque
+de Compose falla; no se degrada a HTTP.

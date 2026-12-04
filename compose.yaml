@@ -13,9 +13,20 @@ services:
       DB_PASSWORD: "${DB_PASSWORD:?Falta DB_PASSWORD en .env}"
       DB_MIGRATOR_USERNAME: "${DB_MIGRATOR_USERNAME:-${DB_USERNAME}}"
       DB_MIGRATOR_PASSWORD: "${DB_MIGRATOR_PASSWORD:-${DB_PASSWORD}}"
-      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-local}"
+      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-seguro}"
       PORT: "10000"
       SERVER_PORT: "10000"
+      SERVER_SSL_ENABLED: "true"
+      SERVER_SSL_KEY_STORE: "file:/run/sigoc-tls/server.p12"
+      SERVER_SSL_KEY_STORE_TYPE: "PKCS12"
+      SPRING_CONFIG_IMPORT: "optional:file:.env[.properties],configtree:/run/sigoc-tls/"
+    volumes:
+      - type: bind
+        source: ./.local/tls
+        target: /run/sigoc-tls
+        read_only: true
+        bind:
+          create_host_path: false
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:10000"
     extra_hosts:
