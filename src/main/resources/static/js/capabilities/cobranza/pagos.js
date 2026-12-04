@@ -1,3 +1,4 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistaPagos({api,sesion,moduleContainer,esVistaActual=()=>true,mostrarAlerta}){
 async function renderPagos() {
@@ -10,7 +11,7 @@ async function renderPagos() {
     const esFinanzas = sesion.rol === 'CONTADOR';
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         <div class="card">
             <h3>Tipo de Cambio Referencial USD → PEN (PayPal Sandbox)</h3>
             <form id="formTc" class="form-grid">
@@ -54,7 +55,7 @@ async function renderPagos() {
                 <thead><tr><th>ID</th><th>Obra</th><th>Comprob.</th><th>Ingreso</th><th>Pasarela / Método</th><th>Cód. Operación</th><th>Monto (S/)</th><th>Cobro</th><th>Tarjeta</th><th>Estado</th></tr></thead>
                 <tbody id="tablaPagosBody"></tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     const tcValorInput = document.getElementById('tcValor');
     tcValorInput.value = Number(tipoCambio.valor || 3.75).toFixed(4);

@@ -1,3 +1,4 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistasObras({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
 async function renderObras() {
@@ -8,7 +9,7 @@ async function renderObras() {
     const puedeEscribir = sesion.rol === 'GERENTE';
     let editId = null;
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${puedeEscribir ? `
         <div class="card">
             <h3 id="obraFormTitulo">Registrar Obra</h3>
@@ -44,10 +45,10 @@ async function renderObras() {
                 <thead><tr><th>ID</th><th>Nombre</th><th>Cliente</th><th>Presupuesto</th><th>Planificación</th><th>Estado</th>${puedeEscribir ? '<th>Acciones</th>' : ''}</tr></thead>
                 <tbody id="tbObras"></tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     const tb = document.getElementById('tbObras');
-    tb.innerHTML = obras.map(o => `
+    montarHtmlSeguro(tb, obras.map(o => `
         <tr>
             <td>${o.idObra}</td>
             <td>${esc(o.nombre)}</td>
@@ -60,7 +61,7 @@ async function renderObras() {
                 ${o.operable ? `<button class="btn btn-warning btn-sm" data-close="${o.idObra}">Cerrar</button>` : ''}
                 <button class="btn btn-danger btn-sm" data-del="${o.idObra}">Eliminar</button>
             </td>` : ''}
-        </tr>`).join('');
+        </tr>`).join(''));
 
     if (!puedeEscribir) return;
 
@@ -148,7 +149,7 @@ async function renderPartidas() {
     let idObraSel = obras[0] ? obras[0].idObra : 0;
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         <div class="card">
             <div class="form-grid">
                 <div class="form-group">
@@ -191,14 +192,14 @@ async function renderPartidas() {
                 <thead><tr><th>Material</th><th>Cantidad Presupuestada</th><th>Acción</th></tr></thead>
                 <tbody id="tbPartidaMats"></tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     let idPartidaMatSel = null;
 
     async function cargarListaPartidas() {
         const pesoInfo = document.getElementById('parPesoInfo');
         if (!idObraSel) {
-            document.getElementById('tbPartidas').innerHTML = '';
+            montarHtmlSeguro(document.getElementById('tbPartidas'), '');
             if (pesoInfo) pesoInfo.textContent = 'Asignado: 0.00% · Disponible: 100.00% de 100%';
             return;
         }
@@ -210,7 +211,7 @@ async function renderPartidas() {
             pesoInfo.className = `alert ${asignado > 100 ? 'alert-error' : (disponible === 0 ? 'alert-warning' : 'alert-info')}`;
         }
         const tb = document.getElementById('tbPartidas');
-        tb.innerHTML = partidas.map(p => `
+        montarHtmlSeguro(tb, partidas.map(p => `
             <tr>
                 <td>${p.idPartida}</td>
                 <td>${esc(p.nombre)}</td>
@@ -221,7 +222,7 @@ async function renderPartidas() {
                     <button class="btn btn-secondary btn-sm" data-mats="${p.idPartida}" data-pnombre="${esc(p.nombre)}">Presupuesto Materiales</button>
                     ${esAdmin ? `<button class="btn btn-danger btn-sm" data-delp="${p.idPartida}">Eliminar</button>` : ''}
                 </td>
-            </tr>`).join('');
+            </tr>`).join(''));
 
         tb.querySelectorAll('[data-mats]').forEach(b => b.onclick = async () => {
             idPartidaMatSel = Number(b.dataset.mats);
@@ -243,14 +244,14 @@ async function renderPartidas() {
         if (!idPartidaMatSel) return;
         const rows = await api(`/api/partidas/${idPartidaMatSel}/materiales`);
         const tb = document.getElementById('tbPartidaMats');
-        tb.innerHTML = rows.map(pm => {
+        montarHtmlSeguro(tb, rows.map(pm => {
             const mat = materiales.find(m => m.idMaterial === pm.idMaterial);
             return `<tr>
                 <td>${esc(mat ? mat.nombre : 'Material #' + pm.idMaterial)}</td>
                 <td>${pm.cantidadPresupuestada}</td>
                 <td>${esAdmin ? `<button class="btn btn-danger btn-sm" data-delpm="${pm.idPartidaMaterial}">Quitar</button>` : '-'}</td>
             </tr>`;
-        }).join('');
+        }).join(''));
         tb.querySelectorAll('[data-delpm]').forEach(b => b.onclick = async () => {
             try {
                 await api(`/api/partidas/materiales/${b.dataset.delpm}`, { method: 'DELETE' });
@@ -321,7 +322,7 @@ async function renderAvances() {
     let idObra = obras[0] ? obras[0].idObra : 0;
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         <div class="card">
             <div class="form-grid">
                 <div class="form-group"><label>Obra</label>
@@ -352,7 +353,7 @@ async function renderAvances() {
                 <thead><tr><th>ID</th><th>Partida</th><th>Fecha</th><th>% Avance</th><th>Observaciones</th></tr></thead>
                 <tbody id="tbAvances"></tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     async function cargarAvancesObra() {
         if (!idObra) return;
@@ -380,14 +381,14 @@ async function renderAvances() {
             infoEl.textContent = `Avance acumulado actual: ${avPrevio.toFixed(2)}% — el nuevo porcentaje debe ser mayor o igual · Metrado planificado: ${par.metradoPlanificado} ${par.unidadMedida || ''}`.trim();
         };
         if (avPartida) {
-            avPartida.innerHTML = partidas.map(p => `<option value="${p.idPartida}">${esc(p.nombre)} (Peso ${p.pesoPresupuestal}%)</option>`).join('');
+            montarHtmlSeguro(avPartida, partidas.map(p => `<option value="${p.idPartida}">${esc(p.nombre)} (Peso ${p.pesoPresupuestal}%)</option>`).join(''));
             avPartida.onchange = actualizarInfoPartidaAvance;
             actualizarInfoPartidaAvance();
         }
-        document.getElementById('tbAvances').innerHTML = lista.map(a => {
+        montarHtmlSeguro(document.getElementById('tbAvances'), lista.map(a => {
             const p = partidas.find(x => x.idPartida === a.idPartida);
             return `<tr><td>${a.idAvance}</td><td>${esc(p ? p.nombre : a.idPartida)}</td><td>${esc(a.fechaReporte)}</td><td><strong>${a.porcentajeAvance}%</strong></td><td>${esc(a.observaciones)}</td></tr>`;
-        }).join('');
+        }).join(''));
     }
 
     document.getElementById('avObra').onchange = async (e) => {

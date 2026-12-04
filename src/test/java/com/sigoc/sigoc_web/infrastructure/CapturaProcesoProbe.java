@@ -49,6 +49,7 @@ public class CapturaProcesoProbe {
     @TestConfiguration(proxyBeanMethods=false)
     static class FalloConfig {
         @Bean @Primary PasarelaPagoExternaPort pasarelaProceso(){return new PasarelaPagoExternaPort(){
+        @Override public void verificarVinculoOrden(String orden,String referencia,java.math.BigDecimal monto) {}
             public boolean estaHabilitada(){return true;}
             public String nombreProveedor(){return "PROVEEDOR";}
             public OrdenExterna crearOrden(BigDecimal monto,String moneda,String ref,String descripcion,String retorno,String cancelar){throw new AssertionError("Orden no esperada.");}

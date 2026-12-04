@@ -340,6 +340,9 @@ class FacturacionPagosTest {
     }
 
     private static final class PagosFake implements PagoPort {
+        @Override public java.util.List<java.time.LocalDateTime> findFechasRechazosPorOrigen(Integer c,java.time.LocalDateTime d,String o) {
+            return findFechasRechazosDesde(c,d);
+        }
         final Map<Integer, Pago> datos = new LinkedHashMap<>();
         int seq = 1;
         @Override public List<Pago> findAllActivos() { return List.copyOf(datos.values()); }
@@ -385,6 +388,7 @@ class FacturacionPagosTest {
     }
 
     private static final class PasarelaExternaFake implements PasarelaPagoExternaPort {
+        @Override public void verificarVinculoOrden(String orden, String referencia, java.math.BigDecimal monto) {}
         private final ComprobantesFake comprobantes;
         String estadoObservadoDuranteCaptura;
 

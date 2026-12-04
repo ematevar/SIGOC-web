@@ -1,3 +1,4 @@
+import {claveDeTicketConfiable} from './sonar-ticket.js';
 import {execSync} from "node:child_process";
 
 const SONAR_URL = process.env.SONAR_HOST_URL || "https://sonarcloud.io";
@@ -143,9 +144,17 @@ async function main() {
     const existingKeys = new Set();
 
     for (const ticket of githubTickets) {
-        const match = ticket.body?.match(/<!-- sonarcloud-issue-key: ([^ ]+) -->/);
-
-        if (match) existingKeys.add(match[1]);
+        let confiable = claveDeTicketConfiable(ticket);
+        if (!confiable && ticket.user?.login && /^[A-Za-z0-9-]+$/.test(ticket.user.login)) {
+            try {
+                const permisos = await github(`${API}/repos/${owner}/${repo}/collaborators/${encodeURIComponent(ticket.user.login)}/permission`);
+                confiable = claveDeTicketConfiable(ticket, ['admin', 'maintain', 'write'].includes(permisos.permission));
+            } catch {
+                // Un fallo al verificar autoría no acredita el marcador ni detiene la sincronización.
+                confiable = null;
+            }
+        }
+        if (confiable) existingKeys.add(confiable);
     }
 
     let created = 0;

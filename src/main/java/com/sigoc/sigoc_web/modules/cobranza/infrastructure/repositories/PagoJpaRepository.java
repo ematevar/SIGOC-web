@@ -23,4 +23,7 @@ public interface PagoJpaRepository extends JpaRepository<PagoEntity, Integer> {
 
     List<PagoEntity> findByIdComprobanteAndEstadoAndActivoTrueAndFechaPagoGreaterThanEqualOrderByFechaPagoAsc(
             Integer idComprobante, String estado, LocalDateTime desde);
+
+    List<PagoEntity> findByIdComprobanteAndClaveOrigenAndEstadoAndActivoTrueAndFechaPagoGreaterThanEqualOrderByFechaPagoAsc(
+            Integer idComprobante, String claveOrigen, String estado, LocalDateTime desde);
 }

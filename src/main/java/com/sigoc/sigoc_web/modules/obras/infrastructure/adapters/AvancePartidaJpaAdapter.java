@@ -42,6 +42,11 @@ public class AvancePartidaJpaAdapter implements AvancePartidaPort {
     @Override
     @Transactional(readOnly = true)
     public Optional<AvancePartida> findUltimoActivoByPartida(Integer idPartida) {
+        // En escritura, lectura actual de InnoDB tras serializar por obra; no usa un snapshot previo.
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isCurrentTransactionReadOnly()) {
+            return repository.findUltimosParaActualizar(idPartida, org.springframework.data.domain.PageRequest.of(0,1))
+                    .stream().findFirst().map(this::toModel);
+        }
         return repository.findTopByIdPartidaAndActivoTrueOrderByFechaReporteDescIdAvanceDesc(idPartida)
                 .map(this::toModel);
     }

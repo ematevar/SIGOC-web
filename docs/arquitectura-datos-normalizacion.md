@@ -150,3 +150,14 @@ planilla/manual, varias bajas históricas y controles de captura durable.
 
 La aceptación exige además toda la regresión existente sobre MySQL con Flyway
 y `ddl-auto=validate`, sin reemplazarla por los casos nuevos ni omitir escenarios.
+
+## Origen de intentos y jornada de asistencia
+
+V4 añade `pago.clave_origen`, una identidad técnica de sesión/conexión para
+particionar el control de rechazos. No duplica el enlace financiero ni cambia
+la fuente canónica `ingreso.id_pago`. El hash usa `ascii_bin`; INTERNO identifica
+registros anteriores o ejecución sin contexto HTTP.
+
+La asistencia resume una jornada por trabajador, obra y fecha. Los refrigerios
+y reingresos requieren una tabla hija de marcaciones, diferida a la siguiente
+entrega; no se deben representar multiplicando jornadas ni jornales.

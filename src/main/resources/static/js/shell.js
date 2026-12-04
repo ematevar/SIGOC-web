@@ -1,3 +1,4 @@
+import {montarHtmlSeguro} from './core/dom-seguro.js?v=fase3';
 import {crearRegistro} from './registro.js?v=fase3';
 import {crearVistasObras} from './capabilities/obras/vistas.js?v=fase3';
 import {crearVistaClientes} from './capabilities/clientes/vista.js?v=fase3';
@@ -59,7 +60,7 @@ function grupoDeModulo(id) {
 
 function renderSidebar() {
     const { scrollTop, scrollLeft } = sidebarNav;
-    sidebarNav.innerHTML = '';
+    montarHtmlSeguro(sidebarNav, '');
     const permitidos = MODULOS.filter(m => m.roles.includes(sesion.rol));
     const agrupados = GRUPOS_NAV.flatMap(g => g.ids);
     const grupos = [
@@ -131,14 +132,14 @@ async function seleccionarModulo(id) {
     viewTitle.textContent = def ? def.label : 'SIGOC Web';
     document.getElementById('viewBreadcrumb').textContent = `${grupoDeModulo(id)} · ${sesion.rolEtiqueta}`;
     window.scrollTo?.(0, 0);
-    moduleContainer.innerHTML = '<div class="card">Cargando...</div>';
+    montarHtmlSeguro(moduleContainer, '<div class="card">Cargando...</div>');
     if (sesion.requiereCambioClave) {
-        moduleContainer.innerHTML = '<div class="card">Debes cambiar la contraseña inicial antes de continuar.</div>';
+        montarHtmlSeguro(moduleContainer, '<div class="card">Debes cambiar la contraseña inicial antes de continuar.</div>');
         return;
     }
     try {
         if(def && typeof def.render==='function')await def.render();
-        else moduleContainer.innerHTML = '<div class="card">Módulo no disponible.</div>';
+        else montarHtmlSeguro(moduleContainer, '<div class="card">Módulo no disponible.</div>');
     } catch (e) {
         if(actual!==revision)return;
         mostrarAlerta(e.message, 'error');
@@ -353,7 +354,7 @@ async function renderUsuarios() {
     const actual=revision;
     const [usuarios, roles] = await Promise.all([api('/api/usuarios'), api('/api/roles')]);
     if(actual!==revision)return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         <div class="card">
             <h3>Crear Usuario (RF-02)</h3>
             <form id="formUser" class="form-grid">
@@ -377,7 +378,7 @@ async function renderUsuarios() {
                     <td><button class="btn btn-secondary btn-sm" data-toggle="${u.idUsuario}" data-act="${!u.activo}">${u.activo ? 'Desactivar' : 'Activar'}</button></td>
                 </tr>`).join('')}</tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
         try {

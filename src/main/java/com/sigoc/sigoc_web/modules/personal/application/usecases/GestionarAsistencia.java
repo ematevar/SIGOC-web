@@ -8,7 +8,7 @@ import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarAsistenciaUseCase;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.out.AsistenciaPort;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.out.EmpleadoPort;
-import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
+import com.sigoc.sigoc_web.modules.obras.api.BloqueoObrasApi;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.time.Clock;
@@ -24,11 +24,11 @@ public class GestionarAsistencia implements GestionarAsistenciaUseCase {
 
     private final AsistenciaPort asistenciaPort;
     private final EmpleadoPort empleadoPort;
-    private final ConsultaObrasApi obraPort;
+    private final BloqueoObrasApi obraPort;
     private final Clock clock;
 
     public GestionarAsistencia(AsistenciaPort asistenciaPort, EmpleadoPort empleadoPort,
-                               ConsultaObrasApi obraPort, Clock clock) {
+                               BloqueoObrasApi obraPort, Clock clock) {
         this.asistenciaPort = asistenciaPort;
         this.empleadoPort = empleadoPort;
         this.obraPort = obraPort;
@@ -72,13 +72,18 @@ public class GestionarAsistencia implements GestionarAsistenciaUseCase {
             throw new ReglaNegocioException("Estado de asistencia no reconocido: " + estado);
         }
 
+        ObraVista obra = obraPort.findByIdParaActualizar(idObra).orElse(null);
+        if (obra == null || !obra.isOperable()) {
+            throw new ReglaNegocioException("La obra seleccionada no existe o no se encuentra activa.");
+        }
         Empleado empleado = empleadoPort.findById(idEmpleado).filter(Empleado::isActivo).orElse(null);
         if (empleado == null) {
             throw new ReglaNegocioException("El trabajador seleccionado no existe o está inactivo (RF-10).");
         }
-        ObraVista obra = obraPort.findById(idObra).orElse(null);
-        if (obra == null || !obra.isOperable()) {
-            throw new ReglaNegocioException("La obra seleccionada no existe o no se encuentra activa.");
+        if ((empleado.getFechaIngreso() != null && fecha.isBefore(empleado.getFechaIngreso()))
+                || (obra.getFechaInicioPlan() != null && fecha.isBefore(obra.getFechaInicioPlan()))
+                || (obra.getFechaFinPlan() != null && fecha.isAfter(obra.getFechaFinPlan()))) {
+            throw new ReglaNegocioException("La asistencia debe estar dentro de la vigencia laboral y del cronograma de obra.");
         }
         if (asistenciaPort.estaEnPeriodoCerrado(idObra, fecha)) {
             throw new ReglaNegocioException(
@@ -98,8 +103,8 @@ public class GestionarAsistencia implements GestionarAsistenciaUseCase {
     public List<Asistencia> registrarLote(UsuarioSesion actor, Integer idObra, LocalDate fecha,
                                           List<FilaAsistencia> filas) {
         PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.REGISTRAR_ASISTENCIA);
-        if (filas == null || filas.isEmpty()) {
-            throw new ReglaNegocioException("Incluye al menos un trabajador para registrar asistencia.");
+        if (filas == null || filas.isEmpty() || filas.size() > 200 || filas.stream().anyMatch(java.util.Objects::isNull)) {
+            throw new ReglaNegocioException("Incluye entre 1 y 200 trabajadores para registrar asistencia.");
         }
         List<Asistencia> registradas = new ArrayList<>(filas.size());
         for (FilaAsistencia fila : filas) {

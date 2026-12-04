@@ -26,9 +26,15 @@ public final class ConsultaEnlacePagable {
     }
     public record ContextoEnlace(Comprobante comprobante, Valorizacion valorizacion, ObraVista obra) {}
     public Comprobante consultar(String codigoPago){
-        return comprobantePort.findByCodigoPago(codigoPago == null ? "" : codigoPago.trim())
+        Comprobante comp = comprobantePort.findByCodigoPago(codigoPago == null ? "" : codigoPago.trim())
                 .filter(Comprobante::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("El enlace de pago no existe o ya no está disponible."));
+        exigirVigenciaPublica(comp, false);
+        return comp;
+    }
+    public void exigirVigenciaPublica(Comprobante comp, boolean inclusoPagado) {
+        if ((inclusoPagado || !"PAGADO".equalsIgnoreCase(comp.getEstado())) && !comp.esEnlaceVigente(LocalDateTime.now(clock)))
+            throw new ReglaNegocioException("El enlace de pago ha expirado (vigencia 72h). Solicita su renovación al contador.");
     }
     public ContextoEnlace validar(String codigoPago,boolean bloquear){
         if (codigoPago == null || codigoPago.isBlank()) {

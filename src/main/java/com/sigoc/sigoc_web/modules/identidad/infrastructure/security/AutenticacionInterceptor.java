@@ -75,7 +75,7 @@ public class AutenticacionInterceptor implements HandlerInterceptor {
     }
 
     private boolean esRutaSoloAdmin(String ruta) {
-        return PREFIJOS_SOLO_ADMIN.stream().anyMatch(ruta::startsWith);
+        return ruta.equals("/api/roles") || ruta.startsWith("/api/roles/") || PREFIJOS_SOLO_ADMIN.stream().anyMatch(ruta::startsWith);
     }
 
     @Override

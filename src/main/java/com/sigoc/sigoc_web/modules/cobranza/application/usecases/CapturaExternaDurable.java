@@ -43,10 +43,22 @@ public final class CapturaExternaDurable implements ProcesarPagoExternoUseCase {
         return new OrdenPagoExterno(orden.idOrdenExterna(),orden.approvalUrl(),ctx.comprobante().getTotal(),usd,tc);
     }
     public Pago capturarPublico(String codigo,String orden){
-        if(orden==null || orden.isBlank() || orden.trim().length()>80)throw new ReglaNegocioException("Falta un identificador valido de orden externa.");
+        com.sigoc.sigoc_web.modules.cobranza.domain.services.IdentidadOrdenExterna.validar(orden);
         tentativas.verificarEsquema();String idOrden=orden.trim();String proveedor=pasarela.nombreProveedor();
+        var previo=enlaces.consultar(codigo);
+        enlaces.exigirVigenciaPublica(previo, true);
+        final BigDecimal montoAcreditado;
+        if(tentativas.findByOrden(proveedor,idOrden).isEmpty()) {
+            var contexto=enlaces.validar(codigo,false);
+            var usd=CotizacionCobro.aUsd(contexto.comprobante().getTotal(),CotizacionCobro.valor(cotizaciones));
+            montoAcreditado=usd;
+            transacciones.ejecutarSinTransaccion(()->{
+                pasarela.verificarVinculoOrden(idOrden,contexto.comprobante().getSerieNumero(),usd);return null;
+            });
+        } else montoAcreditado=null;
         var reserva=transacciones.ejecutarNueva(()->{
             var comp=enlaces.consultar(codigo);
+            enlaces.exigirVigenciaPublica(comp, true);
             var existente=tentativas.findByOrden(proveedor,idOrden);
             if(existente.isPresent()){
                 if(!Objects.equals(existente.get().idComprobante(),comp.getIdComprobante()))
@@ -56,6 +68,8 @@ public final class CapturaExternaDurable implements ProcesarPagoExternoUseCase {
             var ctx=enlaces.validar(codigo,true);var c=ctx.comprobante();
             if(tentativas.findAbiertaByComprobante(c.getIdComprobante()).isPresent())throw revision();
             BigDecimal tc=CotizacionCobro.valor(cotizaciones);BigDecimal usd=CotizacionCobro.aUsd(c.getTotal(),tc);
+            if(montoAcreditado!=null && usd.compareTo(montoAcreditado)!=0)
+                throw new ReglaNegocioException("La cotización cambió; genera y aprueba una nueva orden antes de cobrar.");
             var t=TentativaCaptura.reservar(c.getIdComprobante(),ctx.valorizacion().getIdValorizacion(),ctx.obra().getIdObra(),
                     c.getSerieNumero(),proveedor,idOrden,c.getTotal(),usd,tc,LocalDateTime.now(clock));
             c.setEstado("PENDIENTE_CAPTURA");comprobantes.guardar(c);tentativas.insertar(t);

@@ -4,3 +4,17 @@ target
 *.iml
 .env
 .mvn
+.env.*
+!.env.example
+**/node_modules
+*.log
+*.dumpstream
+*.hprof
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+.secrets/

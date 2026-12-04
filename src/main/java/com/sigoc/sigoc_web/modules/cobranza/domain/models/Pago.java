@@ -5,6 +5,9 @@ import java.time.LocalDateTime;
 
 public class Pago {
     @lombok.Getter @lombok.Setter
+    private String claveOrigen = "INTERNO";
+
+    @lombok.Getter @lombok.Setter
     private Integer idPago;
     @lombok.Getter @lombok.Setter
     private Integer idObra;

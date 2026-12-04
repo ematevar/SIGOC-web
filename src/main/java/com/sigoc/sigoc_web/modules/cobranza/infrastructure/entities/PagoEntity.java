@@ -8,6 +8,10 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "pago")
 public class PagoEntity extends EntidadAuditable {
+    @lombok.Getter @lombok.Setter
+    @jakarta.persistence.Column(name="clave_origen",nullable=false,length=64)
+    private String claveOrigen = "INTERNO";
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

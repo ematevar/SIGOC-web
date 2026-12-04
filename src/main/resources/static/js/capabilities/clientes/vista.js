@@ -1,3 +1,4 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistaClientes({api,sesion,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta}){
 async function renderClientes() {
@@ -6,7 +7,7 @@ async function renderClientes() {
     let editId = null;
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${esAdmin ? `
         <div class="card">
             <h3 id="clTitulo">Registrar Cliente / Contratante</h3>
@@ -38,9 +39,9 @@ async function renderClientes() {
                 <thead><tr><th>ID</th><th>Tipo</th><th>Documento</th><th>Nombre / Razón Social</th><th>Teléfono</th><th>Correo</th>${esAdmin ? '<th>Acciones</th>' : ''}</tr></thead>
                 <tbody id="tbClientes"></tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
-    document.getElementById('tbClientes').innerHTML = clientes.map(c => `
+    montarHtmlSeguro(document.getElementById('tbClientes'), clientes.map(c => `
         <tr>
             <td>${c.idCliente}</td>
             <td><span class="badge badge-info">${esc(c.tipoDocumento)}</span></td>
@@ -52,7 +53,7 @@ async function renderClientes() {
                 <button class="btn btn-secondary btn-sm" data-editc="${c.idCliente}">Editar</button>
                 <button class="btn btn-danger btn-sm" data-delc="${c.idCliente}">Eliminar</button>
             </td>` : ''}
-        </tr>`).join('');
+        </tr>`).join(''));
 
     if (!esAdmin) return;
 

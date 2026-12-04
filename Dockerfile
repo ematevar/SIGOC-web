@@ -7,9 +7,12 @@ RUN mvn clean package -DskipTests
 
 # Etapa 2: Runtime ligero con JRE 21
 FROM eclipse-temurin:21-jre
+RUN groupadd --system --gid 10001 sigoc \
+    && useradd --system --uid 10001 --gid sigoc --no-create-home --shell /usr/sbin/nologin sigoc
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+COPY --chown=10001:10001 --from=build /app/target/*.jar app.jar
 
 # Render asigna dinámicamente la variable $PORT (por defecto 10000)
 EXPOSE 10000
-ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-10000} -jar app.jar"]
+USER 10001:10001
+ENTRYPOINT ["sh", "-c", "exec java -Dserver.port=${PORT:-10000} -jar app.jar"]

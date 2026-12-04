@@ -42,7 +42,7 @@ public class AuthController {
         HttpSession session = request.getSession(true);
         String esperado = (String) session.getAttribute(SesionHttp.ATTR_CAPTCHA);
         session.removeAttribute(SesionHttp.ATTR_CAPTCHA);
-        UsuarioSesion usuario = autenticarUsuario.iniciarSesion(body.usuario(), body.clave(), esperado, body.captcha());
+        UsuarioSesion usuario = autenticarUsuario.iniciarSesionDesdeOrigen(body.usuario(), body.clave(), esperado, body.captcha(), request.getRemoteAddr() + "|" + session.getId());
         request.changeSessionId();
         SesionHttp.guardarUsuario(request, usuario);
         SesionHttp.regenerarCsrfToken(request);

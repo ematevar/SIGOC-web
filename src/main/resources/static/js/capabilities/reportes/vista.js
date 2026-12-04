@@ -1,3 +1,4 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 import {crearGraficos} from './graficos.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistaReportes({api,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta}){
@@ -5,7 +6,7 @@ const {renderReporteSvg}=crearGraficos({esc});
 async function renderReportes() {
     const obras = await api('/api/obras');
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         <div class="card">
             <h3>Reportes Gerenciales (RF-16 / RF-22)</h3>
             <form id="formRep" class="form-grid">
@@ -38,7 +39,7 @@ async function renderReportes() {
         <div class="card">
             <h3 id="rpTitulo">Resultado del Reporte</h3>
             <div class="table-wrap"><table id="rpTabla"></table></div>
-        </div>`;
+        </div>`);
 
     function queryParams() {
         const p = new URLSearchParams({ tipo: document.getElementById('rpTipo').value });
@@ -57,10 +58,10 @@ async function renderReportes() {
         const rep = await api(`/api/reportes?${p.toString()}`);
         document.getElementById('rpTitulo').textContent = rep.titulo;
         document.getElementById('rpChartTitulo').textContent = `Visualización — ${rep.titulo}`;
-        document.getElementById('rpChart').innerHTML = renderReporteSvg(tipo, rep);
+        montarHtmlSeguro(document.getElementById('rpChart'), renderReporteSvg(tipo, rep));
         const thead = `<thead><tr>${rep.columnas.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>`;
         const tbody = `<tbody>${rep.filas.map(f => `<tr>${f.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-        document.getElementById('rpTabla').innerHTML = thead + tbody;
+        montarHtmlSeguro(document.getElementById('rpTabla'), thead + tbody);
     }
 
     document.getElementById('formRep').onsubmit = async (e) => {
