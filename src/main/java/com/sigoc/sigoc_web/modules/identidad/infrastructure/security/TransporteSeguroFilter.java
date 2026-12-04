@@ -14,7 +14,7 @@ import java.io.IOException;
 @org.springframework.core.annotation.Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 10)
 public final class TransporteSeguroFilter extends OncePerRequestFilter {
     private final boolean exigirHttps;
-    public TransporteSeguroFilter(@Value("${sigoc.web.exigir-https:false}") boolean exigirHttps) {
+    public TransporteSeguroFilter(@Value("${sigoc.web.exigir-https:true}") boolean exigirHttps) {
         this.exigirHttps = exigirHttps;
     }
     @Override

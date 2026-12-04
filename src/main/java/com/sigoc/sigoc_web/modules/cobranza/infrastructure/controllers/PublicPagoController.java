@@ -36,8 +36,8 @@ public class PublicPagoController {
                                 ProcesarPagoExternoUseCase procesarPagoExterno,
                                 ProcesarPagoTarjetaUseCase procesarPagoTarjeta,
                                 GestionarComprobanteUseCase gestionarComprobante,
-                                @Value("${sigoc.web.base-url:http://localhost:8080}") String baseUrl,
-                                @Value("${sigoc.web.exigir-https:false}") boolean exigirHttps) {
+                                @Value("${sigoc.web.base-url:https://localhost:8080}") String baseUrl,
+                                @Value("${sigoc.web.exigir-https:true}") boolean exigirHttps) {
         this.origenConfiable = URI.create(baseUrl);
         if (origenConfiable.getHost() == null || origenConfiable.getUserInfo() != null
                 || origenConfiable.getRawQuery() != null || origenConfiable.getFragment() != null

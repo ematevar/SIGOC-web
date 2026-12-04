@@ -12,7 +12,7 @@ un nuevo análisis de la rama publicada.
 | --- | --- | --- |
 | 66321526 | Montajes HTML/SVG | Las vistas montan fragmentos sanitizados con DOMPurify; CAPTCHA construido con DOM. Pruebas XSS en navegador real y prueba de integridad del archivo servido. |
 | 66349422 | Cuenta privilegiada compartida en SQL | El fixture requiere hashes suministrados por el operador; no hay contraseña predefinida ni cuentas automáticas en Flyway. |
-| 66349369 | Transporte sensible | Configuración general HTTPS/Secure; excepción explícita `local` para demostración. Rechazo HTTP antes de procesar credenciales o tarjetas; límites en campos de entrada. |
+| 66349369 | Transporte sensible | HTTPS/Secure también en `local`; sin excepción de cookie insegura. Rechazo HTTP antes de procesar credenciales o tarjetas; límites en campos de entrada. |
 | 66321390 | Contenedor root | Usuario/grupo 10001 y JAR con permisos de lectura; Java recibe SIGTERM mediante `exec`. |
 | 66349423 | Once reglas de negocio | Controles desglosados abajo: vínculo de orden, concurrencia, cierre, fechas y expiración. |
 | 66321439 | CVE-2026-59398 | BOM completo de Spring Framework fijado en 7.0.11. |
@@ -99,15 +99,27 @@ expiración por página para evitar navegaciones simultáneas al login.
 
 ## Local, HTTPS y proxy
 
-Compose selecciona `local` por defecto y publica únicamente en 127.0.0.1.
-Ese perfil permite HTTP para la demostración académica. Usa tarjetas de prueba
-en el endpoint de simulación; no introduzcas tarjetas reales.
+Compose selecciona `seguro` por defecto, publica únicamente en 127.0.0.1 y
+termina TLS en Tomcat. El perfil `local` también exige HTTPS y mantiene Secure,
+HttpOnly y SameSite=Lax. Sólo los servidores aislados del test permiten HTTP;
+un IT separado arranca TLS real, valida el certificado y verifica la cookie.
+Usa tarjetas de prueba en el endpoint de simulación; no introduzcas tarjetas reales.
 
 ```powershell
+# Configura APP_BASE_URL=https://localhost:8080 en .env
+.\scripts\preparar-tls-local.ps1
 docker compose config --quiet
 docker compose up --build -d
 docker compose logs -f web
 ```
+
+El script requiere Java 21 y genera un PKCS12 con contraseña aleatoria fuera de
+Git en `.local/tls/`. No sobrescribe un directorio existente. El contenedor
+monta ese directorio sólo para lectura y carga la contraseña mediante configtree,
+sin ponerla en argumentos, imagen ni YAML. El certificado autofirmado sirve
+sólo para desarrollo: en producción reemplázalo por un certificado de una CA
+válido para el dominio, con renovación y secretos gestionados. No se instala
+automáticamente ninguna CA ni se desactiva la validación TLS de los clientes.
 
 Configura APP_BASE_URL con el origen público real. Si cambias WEB_PORT,
 actualiza también APP_BASE_URL. Para TLS directo, configura el certificado y
@@ -124,7 +136,14 @@ despliegue elegido. Las pruebas locales no certifican un proxy externo.
 
 ## Cuenta MySQL compartida y secreto histórico
 
-La rotación requiere coordinar los otros consumidores de esa cuenta:
+El propietario ha decidido conservar por ahora la contraseña compartida y
+solicita retirar el secreto del historial en un trabajo separado. Esa limpieza
+todavía no se ejecuta en este PR y no invalida copias anteriores de la contraseña.
+No se declara cerrado el riesgo de la credencial expuesta ni se cambian accesos
+de otros proyectos. Para un despliegue productivo, sigue pendiente resolver esa
+exposición y utilizar cuentas exclusivas con privilegios mínimos.
+
+Si se autoriza posteriormente, la rotación requiere coordinar a los consumidores:
 
 1. Identificar las aplicaciones y personas que la utilizan y acordar el corte.
 2. Preparar credenciales exclusivas de SIGOC con el script
@@ -169,3 +188,17 @@ presenta como funcionalidad existente.
 Referencias: [aviso oficial de Spring CVE-2026-59398](https://spring.io/security/cve-2026-59398/),
 [DOMPurify](https://github.com/cure53/DOMPurify),
 [variables de Compose](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/).
+
+## Revisión contextual de SonarCloud del PR 25
+
+Los cuatro avisos S2077 en `TransicionBaseDatos` se revisaron con autorización
+expresa del propietario. Las tablas proceden de ORDEN constante, las columnas
+de metadatos contrastados con el contrato legacy, y cada identificador pasa por
+la expresión `[A-Za-z][A-Za-z0-9_]{0,63}` y se encierra entre backticks. No se
+concatena SQL libre del usuario. La copia por BD sombra se prueba con MySQL real.
+Se registran como falsos positivos con justificación; la regla sigue activa.
+
+El aviso de CAPTCHA se corrigió con bytes PNG verificados y una URL Blob de
+tipo fijo; el navegador prueba tanto la imagen válida como cargas ejecutables.
+El aviso de cookie local se corrige en configuración: Secure=true y TLS, sin
+aceptación de riesgo ni supresión. Los resultados completos están en el CI del PR.
