@@ -152,7 +152,7 @@ public final class AplicarResultadoCaptura {
     private boolean mismoMonto(BigDecimal a,BigDecimal b){return a!=null && b!=null && a.compareTo(b)==0;}
     private DiscrepanciaCapturaException discrepancia(String razon){return new DiscrepanciaCapturaException(razon+" Mantener reserva y escalar a GERENTE.");}
     public void escalar(String id,UsuarioSesion actor,String motivo,String evidencia,String huella){
-        var t=tentativas.findById(id).orElseThrow(()->new ReglaNegocioException("Tentativa ausente; inventariar reserva historica."));
+        var t=tentativas.findById(id).orElseThrow(()->new ReglaNegocioException("Tentativa ausente; comprobar integridad de la reserva."));
         auditarResolucion(t,actor,"CAPTURA_ESCALADA_GERENTE","REVISION",evidencia,huella,motivo);
     }
     public void auditar(TentativaCaptura t,UsuarioSesion actor,String accion,String resultado,String motivo){

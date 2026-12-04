@@ -68,6 +68,7 @@ class HttpLineaBaseTest {
     @MockitoBean GestionarEgresoUseCase egresos;
     @MockitoBean GestionarPlanillaUseCase planillas;
     @MockitoBean ProcesarPagoExternoUseCase externos;
+    @MockitoBean com.sigoc.sigoc_web.modules.cobranza.api.RecuperarCapturaUseCase recuperacion;
     private MockMvc mvc;
     private static final UsuarioSesion ACTOR = new UsuarioSesion(4,"cont","Contador",RolSistema.CONTADOR,false);
 
@@ -215,6 +216,50 @@ class HttpLineaBaseTest {
                         {"idCierre":9,"idObra":100,"fechaInicioPeriodo":"2026-10-01","fechaFinPeriodo":"2026-10-02","fechaCierre":"2026-10-03T12:00:00","montoTotal":200.00,"idUsuario":4}
                         """,JsonCompareMode.STRICT));
         verify(planillas).cerrar(ACTOR,100,desde,hasta);
+    }
+
+
+    private static final String TENTATIVA="4c925397-7484-4156-9aa1-c3c9e103eb47";
+    private org.springframework.mock.web.MockMultipartFile datosResolucion(long version){
+        String json="{\"versionEsperada\":"+version+",\"proveedor\":\"PROVEEDOR\",\"orden\":\"ORD-1\",\"captura\":\"CAP-1\",\"monto\":31.47,\"moneda\":\"USD\",\"resultado\":\"APROBADO\",\"referencia\":\"expediente-001\",\"huellaSha256\":\""+"0".repeat(64)+"\"}";
+        return new org.springframework.mock.web.MockMultipartFile("resolucion","","application/json",json.getBytes(StandardCharsets.UTF_8));
+    }
+    private org.springframework.mock.web.MockMultipartFile documento(int size){
+        return new org.springframework.mock.web.MockMultipartFile("documento","evidencia.txt","text/plain",new byte[size]);
+    }
+    @Test void pendientesDeCapturaExigenSesionYPermisoDeContador() throws Exception {
+        mvc.perform(get("/api/pagos/capturas/pendientes")).andExpect(status().isUnauthorized());
+        for(var rol:RolSistema.values())if(rol!=RolSistema.CONTADOR){
+            var actor=new UsuarioSesion(4,"perfil",rol.name(),rol,false);
+            var usuario=new Usuario();usuario.setIdUsuario(4);usuario.setUsername("perfil");usuario.setRol(rol.name());usuario.setActivo(true);
+            when(usuarios.findHabilitadoByLogin("perfil")).thenReturn(Optional.of(usuario));
+            var session=new MockHttpSession();session.setAttribute(SesionHttp.ATTR_USUARIO,actor);
+            mvc.perform(get("/api/pagos/capturas/pendientes").session(session)).andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(recuperacion);
+        when(recuperacion.pendientes(ACTOR)).thenReturn(List.of());
+        mvc.perform(get("/api/pagos/capturas/pendientes").session(sesion())).andExpect(status().isOk()).andExpect(content().json("[]"));
+    }
+    @Test void resolverCapturaRequiereCsrfYNoAceptaVersionODocumentoInvalidos() throws Exception {
+        String ruta="/api/pagos/capturas/"+TENTATIVA+"/resolver";
+        mvc.perform(multipart(ruta).file(datosResolucion(0)).file(documento(10)).session(sesion())).andExpect(status().isForbidden());
+        mvc.perform(multipart(ruta).file(datosResolucion(-1)).file(documento(10)).session(sesion()).header("X-CSRF-TOKEN","csrf-fase0"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(multipart(ruta).file(datosResolucion(0)).file(documento(0)).session(sesion()).header("X-CSRF-TOKEN","csrf-fase0"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(multipart(ruta).file(datosResolucion(0)).file(documento(2*1024*1024+1)).session(sesion()).header("X-CSRF-TOKEN","csrf-fase0"))
+                .andExpect(status().is(413));
+        verifyNoInteractions(recuperacion);
+    }
+    @Test void resolucionHttpUsaElActorDeSesionYConservaEvidenciaYVersion() throws Exception {
+        when(recuperacion.resolver(eq(ACTOR),eq(TENTATIVA),eq(0L),any())).thenReturn(
+                new com.sigoc.sigoc_web.modules.cobranza.api.RecuperarCapturaUseCase.Resolucion(TENTATIVA,"CONSOLIDADA",2,9));
+        mvc.perform(multipart("/api/pagos/capturas/"+TENTATIVA+"/resolver").file(datosResolucion(0)).file(documento(10))
+                .session(sesion()).header("X-CSRF-TOKEN","csrf-fase0"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.idPago").value(9));
+        var captor=org.mockito.ArgumentCaptor.forClass(com.sigoc.sigoc_web.modules.cobranza.api.RecuperarCapturaUseCase.Evidencia.class);
+        verify(recuperacion).resolver(eq(ACTOR),eq(TENTATIVA),eq(0L),captor.capture());
+        assertEquals("expediente-001",captor.getValue().referencia());assertEquals(10,captor.getValue().documentoProveedor().length);
     }
 
     private MockHttpSession sesion() {

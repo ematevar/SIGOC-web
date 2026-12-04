@@ -14,7 +14,7 @@ import com.sigoc.sigoc_web.shared.kernel.exceptions.PagoRechazadoException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.domain.models.*;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort.ResultadoCaptura;
-import com.sigoc.sigoc_web.modules.cobranza.application.usecases.CapturaExternaConmutada;
+import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ProcesarPagoExterno;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -35,8 +35,7 @@ import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
-@SpringBootTest(properties={"sigoc.pago.modo-captura=DURABLE","spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=file:sql/sigoc_web_migracion_v4_captura.sql"})
+@SpringBootTest
 @Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class CapturaDurableMySqlIT {
@@ -46,10 +45,14 @@ class CapturaDurableMySqlIT {
     }
     @Autowired JdbcTemplate jdbc;
     @Autowired Clock clock;
+    @Autowired com.sigoc.sigoc_web.modules.cobranza.application.usecases.ConsultaEnlacePagable enlaces;
+    @Autowired com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.TipoCambioPort cotizaciones;
+    @Autowired com.sigoc.sigoc_web.modules.cobranza.application.usecases.IntentosPago intentos;
     @Autowired TentativaCapturaPort tentativas;
     @Autowired ProcesarPagoExternoUseCase externo;
     @Autowired TransaccionPort transacciones;
     @Autowired ComprobantePort comprobantes;
+    @Autowired com.sigoc.sigoc_web.modules.cobranza.application.usecases.AplicarResultadoCaptura aplicador;
     @Autowired PlatformTransactionManager txManager;
     @MockitoBean PasarelaPagoExternaPort pasarela;
     @MockitoSpyBean IngresoPort ingresos;
@@ -103,16 +106,20 @@ class CapturaDurableMySqlIT {
         var p=capturar();assertEquals(new BigDecimal("3.7500"),p.getTipoCambio());assertEquals(new BigDecimal("31.47"),p.getMontoCobro());
         assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));verify(pasarela,times(1)).capturarOrden("ORD-1");
     }
-    @Test void legacyNoPuedeRecapturarUnaTentativaDurable(){
-        provocarDesconocido();var legacy=mock(ProcesarPagoExternoUseCase.class);
-        var conmutada=new CapturaExternaConmutada(CapturaExternaConmutada.Modo.LEGACY,legacy,externo,tentativas,pasarela);
-        assertThrows(ReglaNegocioException.class,()->conmutada.capturarPublico("fase0-codigo","ORD-1"));verifyNoInteractions(legacy);
+    @Autowired org.springframework.context.ApplicationContext contexto;
+    @Test void soloExisteUnProcesadorDeCapturaYElReplayNoRecaptura(){
+        assertEquals(1,contexto.getBeansOfType(ProcesarPagoExternoUseCase.class).size());
+        assertInstanceOf(ProcesarPagoExterno.class,externo);
+        provocarDesconocido();assertThrows(ReglaNegocioException.class,this::capturar);
+        verify(pasarela,times(1)).capturarOrden("ORD-1");
     }
-    @Test void suspensionImpideCrearOrdenYCapturar(){
-        var legacy=mock(ProcesarPagoExternoUseCase.class);var durable=mock(ProcesarPagoExternoUseCase.class);
-        var c=new CapturaExternaConmutada(CapturaExternaConmutada.Modo.SUSPENDIDA,legacy,durable,tentativas,pasarela);
-        assertThrows(ReglaNegocioException.class,()->c.capturarPublico("fase0-codigo","ORD-1"));
-        assertThrows(ReglaNegocioException.class,()->c.crearOrdenPublica("fase0-codigo","r","c"));verifyNoInteractions(legacy,durable);
+    @Test void suspensionImpideNuevasOperacionesPeroPermiteRecuperarUnaPendiente(){
+        provocarDesconocido();
+        var c=new ProcesarPagoExterno(enlaces,comprobantes,cotizaciones,pasarela,tentativas,transacciones,aplicador,intentos,clock,false);
+        assertThrows(ReglaNegocioException.class,()->c.capturarPublico("fase0-codigo","ORD-NUEVA"));
+        assertThrows(ReglaNegocioException.class,()->c.crearOrdenPublica("fase0-codigo","r","c"));
+        var t=tentativa();assertEquals("CONSOLIDADA",recuperacion.resolver(CONT,t.id(),t.version(),evidenciaAprobada()).estado());
+        verify(pasarela,times(1)).capturarOrden(anyString());
     }
     @Test void httpSuspendeTxExteriorYLiberaLocksAntesDeConsolidar() throws Exception {
         var pool=Executors.newSingleThreadExecutor();
@@ -203,9 +210,9 @@ class CapturaDurableMySqlIT {
         assertEquals("DESCONOCIDA",r.estado());assertNull(r.idPago());assertEquals("PENDIENTE_CAPTURA",estado());assertEquals(0,contar("pago"));assertEquals(0,contar("ingreso"));
         assertThrows(ReglaNegocioException.class,this::capturar);verify(pasarela,times(1)).capturarOrden(anyString());
     }
-    @Test void reservaHistoricaSinCorrelacionNuncaSeInventa(){
+    @Test void reservaInconsistenteSinTentativaNuncaSeInventa(){
         jdbc.update("UPDATE comprobante SET estado='PENDIENTE_CAPTURA' WHERE id_comprobante=800");
-        var lista=recuperacion.pendientes(CONT);assertEquals(1,lista.size());assertEquals("HISTORICA_SIN_CORRELACION",lista.getFirst().estado());assertNull(lista.getFirst().idTentativa());
+        var lista=recuperacion.pendientes(CONT);assertEquals(1,lista.size());assertEquals("INCONSISTENCIA_SIN_TENTATIVA",lista.getFirst().estado());assertNull(lista.getFirst().idTentativa());
         assertThrows(ReglaNegocioException.class,()->recuperacion.resolver(CONT,null,0,evidenciaAprobada()));assertEquals(0,contar("tentativa_captura"));assertEquals("PENDIENTE_CAPTURA",estado());
     }
     @Test void versionObsoletaNoResuelveUnaIncertidumbrePosterior(){
@@ -280,4 +287,35 @@ class CapturaDurableMySqlIT {
             assertTrue(jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_RESOLUCION_SUPERVISADA' AND id_usuario=4",Integer.class)>0);
         }finally{proveedor.stop(0);executor.shutdownNow();assertTrue(executor.awaitTermination(5,TimeUnit.SECONDS));}
     }
+    @Autowired org.springframework.web.context.WebApplicationContext webContexto;
+    @Test void resolucionAutenticadaHttpConsolidaUnaVezYAuditaOperador() throws Exception {
+        provocarDesconocido();var t=tentativa();var e=evidenciaAprobada();
+        var mvc=org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(webContexto).build();
+        var session=new org.springframework.mock.web.MockHttpSession();
+        var actor=new UsuarioSesion(4,"fixture-usuario-4","Contador",RolSistema.CONTADOR,false);
+        session.setAttribute(com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp.ATTR_USUARIO,actor);
+        session.setAttribute(com.sigoc.sigoc_web.support.autorizacion.api.SesionHttp.ATTR_CSRF,"csrf-recuperacion");
+        String json="{\"versionEsperada\":"+t.version()+",\"proveedor\":\"PROVEEDOR\",\"orden\":\"ORD-1\",\"captura\":\"CAP-1\",\"monto\":31.47,\"moneda\":\"USD\",\"resultado\":\"APROBADO\",\"referencia\":\"expediente-http-001\",\"huellaSha256\":\""+e.huellaSha256()+"\"}";
+        var metadata=new org.springframework.mock.web.MockMultipartFile("resolucion","","application/json",json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        var file=new org.springframework.mock.web.MockMultipartFile("documento","proveedor.txt","text/plain",e.documentoProveedor());
+        for(int i=0;i<2;i++)mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/pagos/capturas/"+t.id()+"/resolver")
+                .file(metadata).file(file).session(session).header("X-CSRF-TOKEN","csrf-recuperacion"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.estado").value("CONSOLIDADA"));
+        assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));
+        assertTrue(jdbc.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE accion='CAPTURA_RESOLUCION_SUPERVISADA' AND id_usuario=4",Integer.class)>0);
+        verify(pasarela,times(1)).capturarOrden(anyString());
+    }
+
+    @Test void suspensionPermiteConsolidarResultadoConfirmadoSinOtraCaptura(){
+        doAnswer(i->{i.callRealMethod();throw new IllegalStateException("fallo de consolidacion sintetico");}).when(ingresos).guardar(any());
+        assertThrows(org.springframework.dao.InvalidDataAccessApiUsageException.class,this::capturar);
+        assertEquals(TentativaCaptura.Estado.CONFIRMADA,tentativa().estado());
+        doCallRealMethod().when(ingresos).guardar(any());
+        var suspendido=new ProcesarPagoExterno(enlaces,comprobantes,cotizaciones,pasarela,tentativas,transacciones,aplicador,intentos,clock,false);
+        var pago=suspendido.capturarPublico("fase0-codigo","ORD-1");
+        assertEquals(pago.getIdPago(),suspendido.capturarPublico("fase0-codigo","ORD-1").getIdPago());
+        assertEquals(1,contar("pago"));assertEquals(1,contar("ingreso"));verify(pasarela,times(1)).capturarOrden(anyString());
+    }
+
 }

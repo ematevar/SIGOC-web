@@ -1,3 +1,5 @@
+NOTA DE VIGENCIA: documento historico del cierre de fase. El flujo actual ya no selecciona LEGACY/DURABLE; consultar docs/fase-2/recuperacion-captura.md y el CI vigente.
+
 ENTREGA ACUMULADA SIGOC: FASE-0, FASE-1 Y FASE-2
 
 Rama de entrega: delivery/fases-0-1-2. Se conserva main y el trabajo remoto de nayeli-updates.

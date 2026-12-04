@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class TransaccionObligatoriaTest {
     @Test void constructorRechazaAusenciaDeTransacciones(){
-        var e=assertThrows(NullPointerException.class,()->new ProcesarPagoExterno(null,PuentesObrasPrueba.lectura(null), null, null, null, null, null, java.time.Clock.systemUTC(), null, new ConsultaEnlacePagable(null, null,PuentesObrasPrueba.lectura(null), java.time.Clock.systemUTC(), new IntentosPago(null, java.time.Clock.systemUTC(), 72)), new IntentosPago(null, java.time.Clock.systemUTC(), 72), new ConsolidacionPago(null, null, null, null, java.time.Clock.systemUTC())));
+        var e=assertThrows(NullPointerException.class,()->new ProcesarPagoExterno(null,null,null,null,null,null,null,null,null,true));
         assertEquals("TransaccionPort es obligatorio",e.getMessage());
     }
 }

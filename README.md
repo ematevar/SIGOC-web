@@ -124,3 +124,13 @@ autofirmado ni el fallback de cuenta compartida como configuración productiva.
 Consulta [seguridad y despliegue](docs/seguridad.md) para TLS, el proxy confiable
 y el origen de callbacks. Sin certificado/configuración válida, el arranque
 de Compose falla; no se degrada a HTTP.
+
+## Capturas externas y recuperación
+
+Hay un único flujo de captura, con tentativa persistida, reintentos idempotentes
+y consolidación Pago–Ingreso 1:1. No se selecciona LEGACY/DURABLE. Eliminar del
+entorno la propiedad retirada `sigoc.pago.modo-captura`; su presencia impide el
+arranque. `PAGO_CAPTURAS_HABILITADAS=false` suspende operaciones nuevas.
+
+CONTADOR puede consultar y resolver pendientes mediante API autenticada,
+CSRF y evidencia trazable: [procedimiento y contrato](docs/fase-2/recuperacion-captura.md).

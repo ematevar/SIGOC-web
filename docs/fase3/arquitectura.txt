@@ -10,7 +10,7 @@ Finanzas es el unico escritor de Ingreso/Egreso. RegistroFinancieroPorOrigen exi
 la TX del comando de compra/planilla/pago y no abre una transaccion independiente.
 ConsultasObras conserva el bloqueo de la TX del llamador; el calculo a corte sigue
 siendo CalculoAvance del propietario, con sus mismas escalas y seleccion temporal.
-HTTP del proveedor permanece fuera de la TX global. Modo de captura: LEGACY por defecto.
+HTTP del proveedor permanece fuera de la TX global. Captura externa unica: reserva durable, resultado persistido y consolidacion 1:1.
 
 Kernel tecnico: OperacionSoloLectura conserva la semantica del proxy; ValidadorSigoc
 conserva validaciones existentes usadas por varias capacidades. Las cuatro excepciones

@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-/** Comando interno supervisado; no es un endpoint ni vuelve a invocar la captura. */
+/** Puerto de resolución supervisada; el actor debe provenir de una sesión autenticada, sin recapturas. */
 public interface RecuperarCapturaUseCase {
     enum ResultadoProveedor { APROBADO, RECHAZADO, DESCONOCIDO }
     record Evidencia(String proveedor,String orden,String captura,BigDecimal monto,String moneda,

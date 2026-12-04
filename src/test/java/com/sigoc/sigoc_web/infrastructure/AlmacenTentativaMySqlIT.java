@@ -49,7 +49,7 @@ class AlmacenTentativaMySqlIT {
         jdbc.execute("DROP TABLE tentativa_captura"); // Exclusivamente esta BD efimera de prueba.
         var tablas=jdbc.queryForList("SHOW TABLES",String.class);var ddl=new LinkedHashMap<String,String>();var filas=new LinkedHashMap<String,Long>();
         for(String tabla:tablas){ddl.put(tabla,jdbc.query("SHOW CREATE TABLE "+tabla,(r,n)->r.getString(2)).getFirst());filas.put(tabla,jdbc.queryForObject("SELECT COUNT(*) FROM "+tabla,Long.class));}
-        assertFalse(almacen.disponible());migrar();migrar();almacen.verificarEsquema();
+        assertThrows(org.springframework.dao.InvalidDataAccessApiUsageException.class,almacen::verificarEsquema);migrar();migrar();almacen.verificarEsquema();
         for(String tabla:tablas){assertEquals(ddl.get(tabla),jdbc.query("SHOW CREATE TABLE "+tabla,(r,n)->r.getString(2)).getFirst());assertEquals(filas.get(tabla),jdbc.queryForObject("SELECT COUNT(*) FROM "+tabla,Long.class));}
         assertEquals(tablas.size()+1,jdbc.queryForList("SHOW TABLES",String.class).size());
     }

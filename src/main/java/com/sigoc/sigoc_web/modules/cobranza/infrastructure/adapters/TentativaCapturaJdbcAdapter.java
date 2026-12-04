@@ -14,7 +14,7 @@ public class TentativaCapturaJdbcAdapter implements TentativaCapturaPort {
     private final NamedParameterJdbcTemplate named;
     private static final String COLUMNAS="id_tentativa,id_comprobante,id_valorizacion,id_obra,serie_numero,proveedor,id_orden_externa,total_pen,monto_usd,tipo_cambio,estado,version,id_captura_externa,monto_capturado,moneda,motivo,id_pago,evidencia,huella_sha256,id_operador,creada,actualizada";
     public TentativaCapturaJdbcAdapter(JdbcTemplate jdbc){this.jdbc=jdbc;this.named=new NamedParameterJdbcTemplate(jdbc);}
-    public boolean disponible(){
+    private boolean existeTabla(){
         return Boolean.TRUE.equals(jdbc.execute((ConnectionCallback<Boolean>) c->{
             try(var tablas=c.getMetaData().getTables(c.getCatalog(),null,"%",new String[]{"TABLE"})){
                 while(tablas.next()) if("tentativa_captura".equalsIgnoreCase(tablas.getString("TABLE_NAME"))) return true;
@@ -23,7 +23,7 @@ public class TentativaCapturaJdbcAdapter implements TentativaCapturaPort {
         }));
     }
     public void verificarEsquema(){
-        if(!disponible())throw new IllegalStateException("Falta aplicar la migracion v4 de captura antes de activar DURABLE.");
+        if(!existeTabla())throw new IllegalStateException("Falta el esquema de tentativas; ejecutar Flyway antes del arranque.");
         jdbc.queryForList("SELECT "+COLUMNAS+" FROM tentativa_captura WHERE 1=0");
         var indices=jdbc.execute((ConnectionCallback<Map<String,SortedMap<Integer,String>>>) c->{
             Map<String,SortedMap<Integer,String>> encontrados=new HashMap<>();

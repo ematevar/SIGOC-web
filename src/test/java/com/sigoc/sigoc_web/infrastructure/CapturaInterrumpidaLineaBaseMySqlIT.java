@@ -31,7 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * P14: fallos inyectados caracterizan el hueco ACTUAL, no implementan recuperacion.
+ * P14: fallos inyectados verifican reserva durable y recuperación sin otra captura.
  * Un segundo contexto, sin mocks, reabre la misma BD con validate, no create-drop.
  * La pasarela es sintetica: no se realizan cargos ni llamadas a PayPal.
  */
@@ -52,7 +52,7 @@ class CapturaInterrumpidaLineaBaseMySqlIT {
     @BeforeEach void datos() {
         MySqlLineaBaseDatos.reiniciar(jdbc,clock);
         MySqlLineaBaseDatos.comprobante(jdbc,clock);
-        when(pasarela.nombreProveedor()).thenReturn("F0_PASARELA");
+        when(pasarela.nombreProveedor()).thenReturn("PAYPAL_SANDBOX");
     }
 
     @Test void interrupcionTrasReservaSobreviveAlReinicioYElReplayNoReintentaCaptura() {
@@ -78,14 +78,14 @@ class CapturaInterrumpidaLineaBaseMySqlIT {
         assertThrows(InterrupcionSimulada.class, () -> externo.capturarPublico("fase0-codigo","orden-f0"));
         assertEquals(1,aprobacionesSimuladas.get());
         comprobarReservaSinConsolidar();
-        comprobarReinicio();
+        comprobarReinicioConfirmado();
         assertEquals(1,aprobacionesSimuladas.get(),"El harness no debe recapturar para consultar el resultado");
     }
 
     @Test void runtimeExceptionTecnicaConservaReservaYExigeRevisionSinReabrir() {
         when(pasarela.capturarOrden("orden-f0")).thenThrow(new IllegalStateException("conexion-f0"));
         var error = assertThrows(ReglaNegocioException.class, () -> externo.capturarPublico("fase0-codigo","orden-f0"));
-        assertTrue(error.getMessage().contains("revisión"));
+        assertTrue(error.getMessage().contains("revision"));
         assertEquals("PENDIENTE_CAPTURA",estado());
         assertEquals(0L,jdbc.queryForObject("SELECT COUNT(*) FROM pago",Long.class));
         assertEquals(0L,jdbc.queryForObject("SELECT COUNT(*) FROM ingreso",Long.class));
@@ -98,7 +98,9 @@ class CapturaInterrumpidaLineaBaseMySqlIT {
         assertEquals("FACTURADA",jdbc.queryForObject("SELECT estado FROM valorizacion WHERE id_valorizacion=700",String.class));
     }
 
-    private void comprobarReinicio() {
+    private void comprobarReinicioConfirmado() { comprobarReinicio(true); }
+    private void comprobarReinicio() { comprobarReinicio(false); }
+    private void comprobarReinicio(boolean confirmado) {
         try (var reinicio = new SpringApplicationBuilder(SigocWebApplication.class).web(WebApplicationType.NONE).run(
                 "--spring.flyway.url="+MYSQL.getJdbcUrl(), "--spring.flyway.user="+MYSQL.getUsername(), "--spring.flyway.password="+MYSQL.getPassword(),
                 "--spring.datasource.url="+MYSQL.getJdbcUrl(), "--spring.datasource.username="+MYSQL.getUsername(),
@@ -107,14 +109,19 @@ class CapturaInterrumpidaLineaBaseMySqlIT {
                 "--spring.main.banner-mode=off", "--sigoc.paypal.client-id=", "--sigoc.paypal.client-secret=")) {
             JdbcTemplate nuevaConexion = reinicio.getBean(JdbcTemplate.class);
             assertEquals("PENDIENTE_CAPTURA",nuevaConexion.queryForObject("SELECT estado FROM comprobante WHERE id_comprobante=800",String.class));
-            var error = assertThrows(ReglaNegocioException.class, () -> reinicio.getBean(ProcesarPagoExternoUseCase.class)
-                    .capturarPublico("fase0-codigo","orden-f0"));
-            assertTrue(error.getMessage().contains("proceso de cobro"),error.getMessage());
-            assertEquals(0L,nuevaConexion.queryForObject("SELECT COUNT(*) FROM pago",Long.class));
+            if(confirmado){
+                var pago=reinicio.getBean(ProcesarPagoExternoUseCase.class).capturarPublico("fase0-codigo","orden-f0");
+                assertNotNull(pago.getIdPago());
+                assertEquals(1L,nuevaConexion.queryForObject("SELECT COUNT(*) FROM ingreso",Long.class));
+            } else {
+                var error=assertThrows(ReglaNegocioException.class,()->reinicio.getBean(ProcesarPagoExternoUseCase.class).capturarPublico("fase0-codigo","orden-f0"));
+                assertTrue(error.getMessage().contains("proceso de cobro"),error.getMessage());
+                assertEquals(0L,nuevaConexion.queryForObject("SELECT COUNT(*) FROM pago",Long.class));
+            }
         }
         // El contexto original no se cerro: se simula perdida del orquestador con nuevo contexto/pool.
-        // No se afirma haber terminado un proceso OS ni disponer de reconciliacion de Fase 2.
-        comprobarReservaSinConsolidar();
+        // Las caídas de proceso OS se prueban por separado en CapturaDurableMySqlIT.
+        if(!confirmado)comprobarReservaSinConsolidar();
     }
 
     private String estado() { return jdbc.queryForObject("SELECT estado FROM comprobante WHERE id_comprobante=800",String.class); }
@@ -131,7 +138,7 @@ class CapturaInterrumpidaLineaBaseMySqlIT {
         assertEquals(pago.getIdPago(),jdbc.queryForObject("SELECT id_pago FROM ingreso",Integer.class));
         assertEquals(pago.getIdIngresoGenerado(),jdbc.queryForObject("SELECT id_ingreso FROM ingreso",Integer.class));
         assertEquals("PAGADO",estado());
-        assertThrows(ReglaNegocioException.class,()->externo.capturarPublico("fase0-codigo","orden-f1"));
+        assertEquals(pago.getIdPago(),externo.capturarPublico("fase0-codigo","orden-f1").getIdPago());
         verify(pasarela,times(1)).capturarOrden("orden-f1");
     }
 }

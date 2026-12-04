@@ -6,8 +6,6 @@ import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ReporteQueryPort;
 import com.sigoc.sigoc_web.modules.cobranza.api.RecuperarCapturaUseCase;
 import com.sigoc.sigoc_web.modules.cobranza.api.spi.ConsultaIntegridadPagoPort;
 import com.sigoc.sigoc_web.modules.cobranza.application.usecases.AplicarResultadoCaptura;
-import com.sigoc.sigoc_web.modules.cobranza.application.usecases.CapturaExternaConmutada;
-import com.sigoc.sigoc_web.modules.cobranza.application.usecases.CapturaExternaDurable;
 import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ConsolidacionPago;
 import com.sigoc.sigoc_web.modules.cobranza.application.usecases.ConsultaEnlacePagable;
 import com.sigoc.sigoc_web.modules.cobranza.application.usecases.GestionarCobranza;
@@ -152,10 +150,13 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public org.springframework.boot.ApplicationRunner verificarModoCaptura(TentativaCapturaPort tentativas,
-            @Value("${sigoc.pago.modo-captura:LEGACY}") String modo){
-        var seleccionado=CapturaExternaConmutada.Modo.valueOf(modo.trim().toUpperCase(java.util.Locale.ROOT));
-        return argumentos->{if(seleccionado==CapturaExternaConmutada.Modo.DURABLE)tentativas.verificarEsquema();};
+    public org.springframework.boot.ApplicationRunner verificarEsquemaCapturas(TentativaCapturaPort tentativas,
+            org.springframework.core.env.Environment entorno){
+        return argumentos->{
+            if(entorno.containsProperty("sigoc.pago.modo-captura"))
+                throw new IllegalStateException("La seleccion de modos de captura fue retirada; usa sigoc.pago.capturas-habilitadas.");
+            tentativas.verificarEsquema();
+        };
     }
 
     @Bean
@@ -393,15 +394,14 @@ public class CasosUsoConfig {
     }
 
     @Bean
-    public ProcesarPagoExternoUseCase procesarPagoExternoUseCase(PagoPort pagoPort, ConsultaObrasApi obraPort, ValorizacionPort valorizacionPort, ComprobantePort comprobantePort, TipoCambioPort tipoCambioPort, PasarelaPagoExternaPort pasarelaExternaPort, TransaccionPort transaccionPort, Clock clock, AuditoriaEventoPort auditoriaPort, ConsultaEnlacePagable enlaces, IntentosPago intentos, ConsolidacionPago consolidacion, TentativaCapturaPort tentativas, AplicarResultadoCaptura aplicador,
-            @Value("${sigoc.pago.modo-captura:LEGACY}") String modoCaptura) {
-        // Sin TransaccionalProxy envolvente: gestiona sus dos transacciones cortas vía TransaccionPort
-        // para ejecutar la llamada HTTP externa fuera de PESSIMISTIC_WRITE.
-        var legacy = new ProcesarPagoExterno(pagoPort, obraPort, valorizacionPort, comprobantePort, tipoCambioPort, pasarelaExternaPort, transaccionPort, clock, auditoriaPort, enlaces, intentos, consolidacion);
-        var durable=new CapturaExternaDurable(enlaces,comprobantePort,tipoCambioPort,pasarelaExternaPort,
-                tentativas,transaccionPort,aplicador,intentos,clock);
-        return new CapturaExternaConmutada(CapturaExternaConmutada.Modo.valueOf(modoCaptura.trim().toUpperCase(java.util.Locale.ROOT)),
-                legacy,durable,tentativas,pasarelaExternaPort);
+    public ProcesarPagoExternoUseCase procesarPagoExternoUseCase(ComprobantePort comprobantes,
+            TipoCambioPort cotizaciones,PasarelaPagoExternaPort pasarela,TransaccionPort transacciones,
+            Clock clock,ConsultaEnlacePagable enlaces,IntentosPago intentos,
+            TentativaCapturaPort tentativas,AplicarResultadoCaptura aplicador,
+            @Value("${sigoc.pago.capturas-habilitadas:true}") boolean habilitadas) {
+        // Una sola implementacion: reserva durable, HTTP fuera de TX y consolidacion atomica.
+        return new ProcesarPagoExterno(enlaces,comprobantes,cotizaciones,pasarela,tentativas,
+                transacciones,aplicador,intentos,clock,habilitadas);
     }
 
     @Bean

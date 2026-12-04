@@ -27,22 +27,23 @@ public final class RecuperarCaptura implements RecuperarCapturaUseCase {
         autorizar(actor);
         return transacciones.ejecutarNueva(()->{
             var lista=new ArrayList<Pendiente>();var conocidas=new HashSet<Integer>();
-            if(tentativas.disponible())for(var t:tentativas.pendientes()){
+            tentativas.verificarEsquema();
+            for(var t:tentativas.pendientes()){
                 conocidas.add(t.idComprobante());lista.add(new Pendiente(t.id(),t.idComprobante(),t.serieNumero(),t.proveedor(),t.idOrdenExterna(),
                         t.estado().name(),t.version(),t.totalPen(),t.montoUsd(),t.tipoCambio(),t.actualizada()));
             }
             for(var c:comprobantes.findAllActivos())if("PENDIENTE_CAPTURA".equals(c.getEstado()) && !conocidas.contains(c.getIdComprobante()))
-                lista.add(new Pendiente(null,c.getIdComprobante(),c.getSerieNumero(),null,null,"HISTORICA_SIN_CORRELACION",0,c.getTotal(),null,null,null));
+                lista.add(new Pendiente(null,c.getIdComprobante(),c.getSerieNumero(),null,null,"INCONSISTENCIA_SIN_TENTATIVA",0,c.getTotal(),null,null,null));
             return List.copyOf(lista);
         });
     }
     public Resolucion resolver(UsuarioSesion actor,String id,long version,Evidencia evidencia){
         autorizar(actor);
-        if(id==null || id.isBlank() || id.length()>36 || version<0)throw new ReglaNegocioException("Identidad o version de tentativa invalida; no inventar correlaciones historicas.");
+        if(id==null || id.isBlank() || id.length()>36 || version<0)throw new ReglaNegocioException("Identidad o version de tentativa invalida; no inventar correlaciones.");
         tentativas.verificarEsquema();
         // Leer solo la identidad inmutable antes de la TX evita fijar un snapshot RR antes del lock.
         var referencia=transacciones.ejecutarSinTransaccion(()->tentativas.findById(id)
-                .orElseThrow(()->new ReglaNegocioException("La tentativa no existe; inventariar la reserva historica.")));
+                .orElseThrow(()->new ReglaNegocioException("La tentativa no existe; comprobar integridad de la reserva.")));
         try{
             // La evidencia confirmada se hace durable antes de intentar el asiento financiero.
             transacciones.ejecutarNueva(()->{

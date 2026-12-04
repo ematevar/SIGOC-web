@@ -1,3 +1,5 @@
+NOTA DE VIGENCIA: documento historico del cierre de fase. El flujo actual ya no selecciona LEGACY/DURABLE; consultar docs/fase-2/recuperacion-captura.md y el CI vigente.
+
 FASE-3: ejecucion de G0–G7 y reproduccion local
 
 Requisitos: JDK 21, Maven Wrapper del repositorio, Docker accesible y Node.js 24.

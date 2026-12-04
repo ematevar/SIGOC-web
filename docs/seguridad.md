@@ -18,7 +18,7 @@ un nuevo análisis de la rama publicada.
 | 66321439 | CVE-2026-59398 | BOM completo de Spring Framework fijado en 7.0.11. |
 | 66349370 | Integridad del wrapper | SHA-256 de la distribución Maven, calculado tras comprobar el SHA-512 oficial; descarga con caché nueva verificada. |
 | 66349768 | Agotamiento de recursos | Límites por IP/ventana, intentos por origen, orden acreditada antes de reservar y lote de asistencia de hasta 200 filas. |
-| 66349767 | Orden LEGACY excesiva | Validación de formato y máximo 64 caracteres en DTO y aplicación antes de persistir/reservar. |
+| 66349767 | Orden externa excesiva | Validación de formato y máximo 64 caracteres en DTO y aplicación antes de persistir/reservar. |
 | 66349398 | Acceso indebido | Detalle/PDF impago expirado denegados; listados de avances con padres activos; catálogo de roles sólo ADMIN. |
 | 66349775 | Host en callbacks | Origen configurado mediante APP_BASE_URL, independiente de Host/X-Forwarded-Host. |
 | 66321513 | Contraseña histórica | Requiere rotación coordinada de la cuenta compartida; no se declara resuelta mediante cambios de código. |
@@ -43,11 +43,9 @@ un nuevo análisis de la rama publicada.
    global que cambie esa regla de negocio.
 3. La fecha de asistencia respeta ingreso laboral y cronograma de obra.
 4. Bajas de partida y de material presupuestado exigen obra operable.
-5. LEGACY conserva PENDIENTE_CAPTURA ante resultado desconocido o excepción de
-   red. No registra un rechazo definitivo ni habilita otra captura. Una captura
-   aprobada discrepante queda pendiente de revisión. LEGACY conserva su límite:
-   no incorpora el diario de tentativas DURABLE; la revisión debe utilizar
-   evidencia del proveedor y no reabrir el cobro por mera ausencia de ingreso.
+5. Existe un solo procesador externo. Reserva una tentativa antes del HTTP,
+   persiste su resultado y consolida pago/ingreso 1:1. Ante incertidumbre conserva
+   PENDIENTE_CAPTURA y exige evidencia; no repite el cargo para averiguar su estado.
 6. Escrituras de avances se serializan por obra y consultan el último avance
    mediante lectura actual con bloqueo en la transacción de escritura.
 7. Registro de asistencia y cierre de planilla comparten el lock de obra. Si la
@@ -202,3 +200,20 @@ El aviso de CAPTCHA se corrigió con bytes PNG verificados y una URL Blob de
 tipo fijo; el navegador prueba tanto la imagen válida como cargas ejecutables.
 El aviso de cookie local se corrige en configuración: Secure=true y TLS, sin
 aceptación de riesgo ni supresión. Los resultados completos están en el CI del PR.
+
+## Flujo único de captura
+
+El selector LEGACY/DURABLE y la segunda implementación fueron retirados. La
+base de pruebas no tiene capturas históricas que migrar. No se elimina ninguna
+migración Flyway ni se vacía una base para cambiar de procesador.
+
+El arranque verifica siempre las tablas e índices de tentativa. Una propiedad
+antigua `sigoc.pago.modo-captura` causa error explícito; eliminarla del entorno.
+`PAGO_CAPTURAS_HABILITADAS=false` suspende nuevas órdenes y nuevas capturas;
+las tentativas existentes pueden consultarse, resolverse y consolidarse sin
+recapturar. Esta suspensión no introduce otra implementación de pagos.
+
+La recuperación está disponible mediante API autenticada con el permiso
+PROCESAR_PAGO (CONTADOR), sesión revalidada, CSRF y evidencia de hasta 2 MB.
+Se conserva auditoría y versión esperada. No se añadió una pantalla de gestión;
+el contrato HTTP y el procedimiento están en el runbook actualizado.
