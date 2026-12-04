@@ -41,6 +41,25 @@ jobs:
           cd scripts
           npx playwright install --with-deps chromium
 
+      - name: Descargar modelos faciales (verificados por SHA-256)
+        run: sh scripts/descargar-modelos-faciales.sh models/face
+
+      - name: Cachear la distribución de Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper/dists
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Preparar Maven con reintentos
+        run: |
+          chmod +x ./mvnw
+          for intento in 1 2 3 4 5; do
+            if ./mvnw --version --batch-mode; then exit 0; fi
+            echo "Intento $intento fallido al preparar Maven"
+            if [ "$intento" -lt 5 ]; then sleep $((intento * 20)); fi
+          done
+          exit 1
+
       - name: Compilar y ejecutar pruebas unitarias e integración (Surefire + Failsafe)
         run: |
           chmod +x ./mvnw

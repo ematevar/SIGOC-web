@@ -88,3 +88,7 @@ scripts/node_modules/
 
 # Material TLS privado del entorno local.
 .local/tls/
+node_modules/
+
+# Modelos faciales descargados (solo la carpeta raíz, no domain/models)
+/models/

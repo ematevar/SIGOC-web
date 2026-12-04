@@ -1,0 +1,24 @@
+.terminal-page { min-height: 100vh; background: var(--bg, #f3f5f8); color: var(--text, #172b4d); }
+.terminal-header { display: flex; align-items: center; gap: 16px; padding: 20px clamp(16px, 4vw, 48px); background: var(--surface, #fff); border-bottom: 1px solid #d9e0e9; }
+.terminal-header h1 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.75rem); }
+.terminal-header button { margin-left: auto; }
+.terminal-main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 48px; }
+.terminal-main h2 { margin: 24px 0 12px; }
+.terminal-main p { line-height: 1.6; max-width: 70ch; }
+.terminal-main .form-group { margin: 20px 0; }
+.terminal-tipos { display: flex; gap: 24px; margin: 20px 0; padding: 16px; border: 1px solid #c5cfdd; border-radius: 12px; }
+.terminal-tipos label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.terminal-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.terminal-actions .btn { min-height: 48px; }
+#resultadoTerminal { font-weight: 600; min-height: 28px; }
+@media (max-width: 480px) { .terminal-header { flex-wrap: wrap; } .terminal-header button { margin-left: 0; } .terminal-actions .btn { width: 100%; } }
+
+.terminal-body { display: grid; grid-template-columns: minmax(0, 512px) minmax(260px, 1fr); gap: 32px; align-items: start; }
+.terminal-body .terminal-tipos { margin-top: 0; }
+#camaraTerminal .cam { max-inline-size: 100%; }
+#camaraTerminal .cam-view { aspect-ratio: 4 / 3; max-height: 320px; }
+#estadoTerminal:empty { display: none; }
+@media (max-width: 760px) {
+    .terminal-body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    #camaraTerminal .cam-view { max-height: 220px; }
+}

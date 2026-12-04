@@ -74,6 +74,12 @@ public class GlobalExceptionHandler {
         return respuesta(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(com.sigoc.sigoc_web.shared.kernel.exceptions.ServicioNoDisponibleException.class)
+    public ResponseEntity<ErrorResponse> noDisponible(com.sigoc.sigoc_web.shared.kernel.exceptions.ServicioNoDisponibleException ex) {
+        log.warn("Servicio no disponible: {}", ex.getMessage());
+        return respuesta(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> validacion(MethodArgumentNotValidException ex) {
         String mensaje = ex.getBindingResult().getFieldErrors().stream()

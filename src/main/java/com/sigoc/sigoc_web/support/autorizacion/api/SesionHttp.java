@@ -15,6 +15,17 @@ public final class SesionHttp {
     public static final String ATTR_USUARIO = "SIGOC_USUARIO";
     public static final String ATTR_CAPTCHA = "SIGOC_CAPTCHA";
     public static final String ATTR_CSRF = "SIGOC_CSRF";
+    public static final String ATTR_TERMINAL = "SIGOC_TERMINAL_ASISTENCIA";
+    public record TerminalAsistencia(Integer idObra, String nombreObra, java.time.Instant expiraEn) implements java.io.Serializable {}
+    public static TerminalAsistencia terminal(HttpServletRequest request) {
+        HttpSession session=request.getSession(false);
+        return session==null ? null : (TerminalAsistencia)session.getAttribute(ATTR_TERMINAL);
+    }
+    public static void habilitarTerminal(HttpServletRequest request, TerminalAsistencia terminal) {
+        request.changeSessionId();
+        request.getSession(false).setAttribute(ATTR_TERMINAL,terminal);
+        regenerarCsrfToken(request);
+    }
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private SesionHttp() {

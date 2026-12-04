@@ -49,6 +49,22 @@ Consulta [la instalación limpia y la transición por BD sombra](docs/instalacio
 No ejecutes los scripts históricos como una cadena de instalación.
 Configura las credenciales de MySQL en `.env` según `.env.example`.
 
+## Reconocimiento facial
+
+| Variable | Valores | Notas |
+|---|---|---|
+| `SIGOC_BIOMETRIA_MOTOR` | `opencv` (por defecto) | Simulación permitida únicamente en pruebas aisladas con perfil `test`. |
+| `SIGOC_BIOMETRIA_CLAVE` | 32 bytes en Base64 (AES-256) | Obligatoria en `prod`: sin ella la biometría responde 503. Si se cambia o pierde, hay que volver a enrolar. |
+| `SIGOC_BIOMETRIA_MODELOS_DIR` | `models/face` (por defecto) | Solo para `opencv`. |
+
+Los modelos YuNet y SFace no se versionan. Se descargan y verifican por SHA-256 con:
+
+```powershell
+.\scripts\descargar-modelos-faciales.ps1
+```
+
+En Linux: `sh scripts/descargar-modelos-faciales.sh models/face`. La cámara requiere HTTPS o `localhost`. Pruebas, permisos y rutas: `docs/fase4/reconocimiento-facial.md`.
+
 ## Ejecución y Pruebas
 
 ```powershell
@@ -134,3 +150,15 @@ arranque. `PAGO_CAPTURAS_HABILITADAS=false` suspende operaciones nuevas.
 
 CONTADOR puede consultar y resolver pendientes mediante API autenticada,
 CSRF y evidencia trazable: [procedimiento y contrato](docs/fase-2/recuperacion-captura.md).
+
+## Terminal de asistencia
+
+La ruta `/marcar-asistencia` permite habilitar este navegador para una obra e identificar al trabajador por rostro.
+Un RESIDENTE inicia sesión, selecciona la obra y habilita el terminal. Desde ese momento la sesión solo puede marcar
+asistencia y cerrarse; no puede acceder a las demás APIs ni al panel. La autorización dura como máximo ocho horas,
+sin extender el tiempo de inactividad de la sesión. Cambiar de obra exige cerrar el terminal y autenticar de nuevo.
+Las coincidencias dudosas no se confirman desde el terminal: requieren revisión del residente fuera de él.
+
+Flyway aplica V5 de biometría después de V1–V4. Se requiere clave privada AES-256 de 32 bytes en Base64,
+modelos verificados y HTTPS. Sin clave no se cifran ni descifran plantillas y las operaciones dependientes responden 503.
+No hay clave de desarrollo implícita. Ver `docs/fase4/terminal-asistencia.md`.

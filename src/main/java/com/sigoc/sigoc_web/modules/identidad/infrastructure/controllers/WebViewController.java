@@ -33,6 +33,7 @@ public class WebViewController {
 
     @GetMapping("/login")
     public String login(HttpServletRequest request) {
+        if (SesionHttp.terminal(request) != null) return "redirect:/marcar-asistencia";
         UsuarioSesion usuario = sesionValida(request);
         if (usuario != null) {
             return "redirect:/";
@@ -42,6 +43,7 @@ public class WebViewController {
 
     @GetMapping({"/", "/index"})
     public String index(HttpServletRequest request, Model model) {
+        if (SesionHttp.terminal(request) != null) return "redirect:/marcar-asistencia";
         UsuarioSesion usuario = sesionValida(request);
         if (usuario == null) {
             return "redirect:/login";

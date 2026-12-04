@@ -2,6 +2,9 @@ NOTA DE VIGENCIA: documento historico del cierre de fase. El flujo actual ya no 
 
 FASE-3: ejecucion de G0–G7 y reproduccion local
 
+La biometria (FASE-4) amplia este mismo flujo; ver docs/fase4/reconocimiento-facial.md.
+Los totales de pruebas citados abajo corresponden al cierre de FASE-3.
+
 Requisitos: JDK 21, Maven Wrapper del repositorio, Docker accesible y Node.js 24.
 Instalar las dependencias de prueba con: npm ci --prefix scripts
 En Windows el ensayo usa Edge instalado y un perfil temporal independiente.

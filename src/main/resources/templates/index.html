@@ -34,6 +34,7 @@
             <span class="role-pill" th:text="${rolEtiqueta}">Rol</span>
             <div class="user-actions">
                 <button type="button" id="btnAbrirClave" class="btn btn-secondary btn-sm">Cambiar clave</button>
+                <a th:if="${rol == 'RESIDENTE'}" href="/marcar-asistencia" class="btn btn-secondary btn-sm">Habilitar terminal de asistencia</a>
                 <button type="button" id="btnLogout" class="btn btn-danger btn-sm">Cerrar sesión</button>
             </div>
         </div>

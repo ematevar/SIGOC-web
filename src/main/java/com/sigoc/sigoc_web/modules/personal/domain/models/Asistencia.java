@@ -1,6 +1,7 @@
 package com.sigoc.sigoc_web.modules.personal.domain.models;
 
 import com.sigoc.sigoc_web.modules.personal.api.EstadosAsistencia;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -24,6 +25,15 @@ public class Asistencia {
     private boolean activo;
     @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
+    @lombok.Getter @lombok.Setter
+    private MetodoMarcacion metodoEntrada = MetodoMarcacion.MANUAL;
+    /** Null mientras no exista hora de salida. */
+    @lombok.Getter @lombok.Setter
+    private MetodoMarcacion metodoSalida;
+    @lombok.Getter @lombok.Setter
+    private BigDecimal confianzaEntrada;
+    @lombok.Getter @lombok.Setter
+    private BigDecimal confianzaSalida;
 
     public Asistencia() {
     }
@@ -38,6 +48,7 @@ public class Asistencia {
         this.estado = estado;
         this.activo = activo;
         this.fechaBorrado = fechaBorrado;
+        this.metodoSalida = horaSalida != null ? MetodoMarcacion.MANUAL : null;
     }
 
     /**

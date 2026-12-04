@@ -21,3 +21,5 @@ secrets/
 
 # Material TLS privado del entorno local.
 .local/tls/
+
+models

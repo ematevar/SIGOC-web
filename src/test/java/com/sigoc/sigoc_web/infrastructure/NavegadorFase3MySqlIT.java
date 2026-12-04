@@ -4,6 +4,12 @@ import com.sigoc.sigoc_web.modules.identidad.domain.services.CaptchaService;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.ProcesarPagoExternoUseCase;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
+import com.sigoc.sigoc_web.fixtures.RostroSintetico;
+import com.sigoc.sigoc_web.modules.personal.domain.models.DeteccionRostro;
+import com.sigoc.sigoc_web.modules.personal.domain.models.EmbeddingFacial;
+import com.sigoc.sigoc_web.modules.personal.domain.models.PasoVida;
+import com.sigoc.sigoc_web.modules.personal.domain.ports.out.MotorReconocimientoFacialPort;
+import com.sigoc.sigoc_web.modules.personal.infrastructure.adapters.MotorFacialSimuladoAdapter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,7 +32,7 @@ import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 /** Aplicacion y MySQL reales; solo CAPTCHA determinista y proveedor externo simulado. */
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.DEFINED_PORT,properties={
- "server.address=127.0.0.1"})
+ "server.address=127.0.0.1","sigoc.biometria.motor=simulado"})
 @Testcontainers
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 class NavegadorFase3MySqlIT {
@@ -46,8 +52,12 @@ class NavegadorFase3MySqlIT {
  @Autowired ProcesarPagoExternoUseCase externo;
  @MockitoSpyBean CaptchaService captcha;
  @MockitoBean PasarelaPagoExternaPort proveedor;
+ @MockitoSpyBean MotorReconocimientoFacialPort motorFacial;
+ // Mismas identidades sinteticas que scripts/fase4-flujos.cjs.
+ private static final int IDENTIDAD_ENROLADA=0x1234,IDENTIDAD_DUDOSA=0x0D0D;
  @Test void navegadorRealConCincoPerfilesYEsquemaDurable() throws Exception {
   doReturn("F3TEST").when(captcha).generar();
+  simularCoincidenciaDudosa();
   jdbc.update("DELETE FROM tentativa_captura");MySqlLineaBaseDatos.reiniciar(jdbc,clock);MySqlLineaBaseDatos.comprobante(jdbc,clock);
   jdbc.update("DELETE FROM usuario");jdbc.update("DELETE FROM rol");jdbc.update("DELETE FROM tipo_cambio");
   String hash=hasher.hash("PruebaFase3abc9");String[] roles={"ADMIN","GERENTE","RESIDENTE","ALMACENERO","CONTADOR"};
@@ -71,7 +81,7 @@ class NavegadorFase3MySqlIT {
   builder.environment().put("SIGOC_BROWSER_BASE_URL","http://127.0.0.1:"+puerto);
   Process proceso=builder.start();
   try {
-   boolean terminado=proceso.waitFor(300,TimeUnit.SECONDS);
+   boolean terminado=proceso.waitFor(480,TimeUnit.SECONDS);
    if(!terminado){
     String detalle=Files.exists(log)?Files.readString(log):"Sin log del proceso";
     fail("Timeout del navegador: "+log+"\n"+detalle.substring(Math.max(0,detalle.length()-15000)));
@@ -84,12 +94,36 @@ class NavegadorFase3MySqlIT {
    assertEquals("DESCONOCIDA",jdbc.queryForObject("SELECT estado FROM tentativa_captura WHERE id_orden_externa='ORD-UNKNOWN-F3'",String.class));
    assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM pago WHERE estado='APROBADO'",Integer.class));
    assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM pago WHERE id_comprobante IN (802,803)",Integer.class));
+   assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM plantilla_facial WHERE activo=1 AND embedding_cifrado IS NOT NULL",Integer.class));
+   assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM asistencia WHERE metodo_entrada='FACIAL'",Integer.class));
+   assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM asistencia WHERE metodo_salida='FACIAL'",Integer.class));
   } finally {
    if(proceso.isAlive()){
     var hijos=proceso.descendants().toList();hijos.forEach(ProcessHandle::destroy);proceso.destroy();
     if(!proceso.waitFor(3,TimeUnit.SECONDS)){hijos.stream().filter(ProcessHandle::isAlive).forEach(ProcessHandle::destroyForcibly);proceso.destroyForcibly();}
    }
   }
+ }
+ /**
+  * El motor simulado genera vectores casi ortogonales entre identidades. Para ejercitar la confirmacion 1:1
+  * real, la identidad DUDOSA se traduce a un vector con similitud 0.40 frente a la enrolada (entre 0.363 y 0.45).
+  */
+ private void simularCoincidenciaDudosa(){
+  float[] enrolada=vectorSimulado(IDENTIDAD_ENROLADA);float[] otra=vectorSimulado(IDENTIDAD_DUDOSA);
+  EmbeddingFacial marcador=new EmbeddingFacial(otra);
+  double proyeccion=new EmbeddingFacial(enrolada).similitudCoseno(marcador);
+  double norma=Math.sqrt(1-proyeccion*proyeccion);
+  float[] mezcla=new float[EmbeddingFacial.DIMENSION];
+  for(int i=0;i<mezcla.length;i++)mezcla[i]=(float)(0.40*enrolada[i]+Math.sqrt(1-0.40*0.40)*(otra[i]-proyeccion*enrolada[i])/norma);
+  EmbeddingFacial dudoso=new EmbeddingFacial(mezcla);
+  doAnswer(i->{
+   @SuppressWarnings("unchecked") var deteccion=(Optional<DeteccionRostro>)i.callRealMethod();
+   return deteccion.map(d->d.embedding().similitudCoseno(marcador)<0.99?d
+     :new DeteccionRostro(d.ojoDerecho(),d.ojoIzquierdo(),d.nariz(),d.bocaDerecha(),d.bocaIzquierda(),d.puntaje(),dudoso));
+  }).when(motorFacial).analizar(any(byte[].class));
+ }
+ private static float[] vectorSimulado(int identidad){
+  return new MotorFacialSimuladoAdapter().analizar(RostroSintetico.jpeg(identidad,PasoVida.FRENTE,0)).orElseThrow().embedding().valores();
  }
  private void copiarComprobante(int val,int comp,String codigo){
   jdbc.update("INSERT INTO valorizacion(id_valorizacion,id_obra,numero,periodo,periodo_inicio,periodo_fin,fecha_emision,avance_acumulado,porcentaje_avance_periodo,subtotal,igv,total,monto_valorizado,estado,activo) SELECT ?,id_obra,?,periodo,periodo_inicio,periodo_fin,fecha_emision,avance_acumulado,porcentaje_avance_periodo,subtotal,igv,total,monto_valorizado,estado,activo FROM valorizacion WHERE id_valorizacion=700",val,val);

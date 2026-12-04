@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"spring.config.import=", "server.address=127.0.0.1"})
 @ActiveProfiles("local")
+@org.springframework.test.context.TestPropertySource(properties="sigoc.biometria.motor=opencv")
 @Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class TransporteTlsMySqlIT {

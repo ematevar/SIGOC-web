@@ -37,6 +37,7 @@ que el commit/rollback se extenderá a otro proceso.
 | consumo_material | Abastecimiento | Consumo y movimiento de stock |
 | empleado | Personal | Trabajadores y jornal vigente |
 | asistencia | Personal | Asistencia e historial de bajas |
+| plantilla_facial | Personal | Plantillas cifradas, consentimiento y revocación (V5) |
 | produccion_empleado | Personal | Producción del trabajador |
 | cierre_planilla | Personal | Cierre y total congelado |
 | valorizacion | Cobranza | Valorización y avance a corte |
@@ -48,7 +49,7 @@ que el commit/rollback se extenderá a otro proceso.
 | egreso | Finanzas | Registro financiero por origen |
 | auditoria_evento | Auditoría | Inserción de eventos históricos |
 
-Son 25 tablas de negocio. `flyway_schema_history` pertenece a la infraestructura
+Con V5 son 26 tablas de negocio; el baseline V1 contiene 25. `flyway_schema_history` pertenece a la infraestructura
 de migración, no es un contexto de negocio. Un servicio futuro puede agrupar
 varios de estos propietarios si su cohesión/atomicidad lo justifica. El rol de
 migración tiene permisos de mantenimiento; no constituye otro propietario de

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" th:content="${csrfToken}">
+    <title>Marcar asistencia — SIGOC</title>
+    <link rel="icon" href="/images/logo_sigoc.png">
+    <link rel="stylesheet" href="/css/sigoc.css">
+    <link rel="stylesheet" href="/css/marcar-asistencia.css">
+</head>
+<body class="terminal-page">
+<header class="terminal-header">
+    <img src="/images/logo_sigoc.png" width="42" height="42" alt="SIGOC">
+    <h1>Marcar asistencia</h1>
+    <button id="cerrarTerminal" class="btn btn-secondary hidden" type="button">Cerrar terminal</button>
+</header>
+<main class="terminal-main">
+    <p id="estadoTerminal" role="status" aria-live="polite">Comprobando autorización del terminal…</p>
+    <section id="accesoTerminal" class="hidden" aria-labelledby="tituloAcceso">
+        <h2 id="tituloAcceso">Se necesita autorización del residente</h2>
+        <p>El residente debe iniciar sesión en este equipo y habilitarlo para una obra. Después, el terminal solo permitirá marcar asistencia.</p>
+        <a class="btn btn-primary" href="/login?destino=marcar-asistencia">Iniciar sesión para habilitar</a>
+    </section>
+    <form id="habilitarTerminal" class="hidden">
+        <h2>Habilitar este terminal</h2>
+        <p>Selecciona la obra. Al habilitar, esta sesión perderá el acceso al panel administrativo. La autorización dura hasta ocho horas y puede vencer antes por inactividad.</p>
+        <div class="form-group"><label for="obraTerminal">Obra</label><select id="obraTerminal" required></select></div>
+        <button class="btn btn-primary" type="submit">Habilitar terminal de asistencia</button>
+    </form>
+    <section id="marcacionTerminal" class="hidden" aria-labelledby="obraActual">
+        <h2 id="obraActual"></h2>
+        <p>Colócate frente a la cámara, elige entrada o salida y sigue las indicaciones.</p>
+        <div class="terminal-body">
+            <div id="camaraTerminal"></div>
+            <div class="terminal-controls">
+                <fieldset class="terminal-tipos">
+                    <legend>¿Qué vas a marcar?</legend>
+                    <label><input type="radio" name="tipoTerminal" value="ENTRADA" checked> Entrada</label>
+                    <label><input type="radio" name="tipoTerminal" value="SALIDA"> Salida</label>
+                </fieldset>
+                <div class="form-group"><label for="metodoTerminal">Método de verificación</label><select id="metodoTerminal"><option value="FACIAL">Reconocimiento facial</option></select></div>
+
+                <div class="terminal-actions">
+                    <button id="marcarTerminal" class="btn btn-primary" type="button">Marcar entrada</button>
+                    <button id="cambiarCamaraTerminal" class="btn btn-secondary" type="button">Cambiar cámara</button>
+                </div>
+                <p id="resultadoTerminal" role="status" aria-live="polite" tabindex="-1"></p>
+                <p>Si tu rostro no se reconoce o falta una marca, solicita ayuda al residente. El terminal no registra correcciones manuales.</p>
+            </div>
+        </div>
+    </section>
+</main>
+<script type="module" src="/js/marcar-asistencia.js?v=fase4"></script>
+</body>
+</html>
