@@ -14,8 +14,18 @@ async function cargarCaptcha() {
         const data = await res.json();
         if (data.imagenDataUri) {
             const imagen = document.createElement('img');
-            if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data.imagenDataUri)) throw new Error('CAPTCHA inválido');
-            imagen.src = data.imagenDataUri;
+            const uri = data.imagenDataUri;
+            if (typeof uri !== 'string' || uri.length > 131072
+                    || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(uri)) throw new Error('CAPTCHA inválido');
+            const bytes = Uint8Array.from(atob(uri.slice('data:image/png;base64,'.length)), c => c.charCodeAt(0));
+            const firma = [137, 80, 78, 71, 13, 10, 26, 10];
+            if (!firma.every((b, i) => bytes[i] === b)) throw new Error('CAPTCHA inválido');
+            // La URL procede de bytes PNG y tipo fijo; nunca se monta una URL del servidor.
+            const url = URL.createObjectURL(new Blob([bytes], {type: 'image/png'}));
+            const liberar = () => URL.revokeObjectURL(url);
+            imagen.addEventListener('load', liberar, {once: true});
+            imagen.addEventListener('error', liberar, {once: true});
+            imagen.src = url;
             imagen.alt = 'Código CAPTCHA';
             Object.assign(imagen.style, {height:'2.875rem', maxWidth:'100%', width:'auto', objectFit:'contain', borderRadius:'6px', display:'block'});
             captchaDisplay.replaceChildren(imagen);
