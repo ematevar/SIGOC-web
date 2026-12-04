@@ -94,6 +94,13 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
         if (pasarelaExternaPort == null) {
             throw new ReglaNegocioException("Pasarela externa de pagos no disponible.");
         }
+        com.sigoc.sigoc_web.modules.cobranza.domain.services.IdentidadOrdenExterna.validar(idOrdenExterna);
+        var previo = enlaces.validar(codigoPago, false);
+        var usdPrevio = CotizacionCobro.aUsd(previo.comprobante().getTotal(), CotizacionCobro.valor(tipoCambioPort));
+        transaccionPort.ejecutarSinTransaccion(() -> {
+            pasarelaExternaPort.verificarVinculoOrden(idOrdenExterna, previo.comprobante().getSerieNumero(), usdPrevio);
+            return null;
+        });
         String proveedor = pasarelaExternaPort.nombreProveedor();
 
         // Fase 1 (TX corta): validar, reservar comprobante en PENDIENTE_CAPTURA y liberar bloqueo pesimista
@@ -104,6 +111,8 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
             comprobantePort.guardar(comp);
             BigDecimal tc = CotizacionCobro.valor(tipoCambioPort);
             BigDecimal montoUsdEsperado = CotizacionCobro.aUsd(comp.getTotal(), tc);
+            if (montoUsdEsperado.compareTo(usdPrevio) != 0)
+                throw new ReglaNegocioException("La cotización cambió; genera y aprueba una nueva orden antes de cobrar.");
             return new ReservaCaptura(
                     comp.getIdComprobante(),
                     ctx.valorizacion().getIdValorizacion(),
@@ -120,8 +129,13 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
         try {
             cap = pasarelaExternaPort.capturarOrden(idOrdenExterna);
         } catch (RuntimeException ex) {
-            revertirReservaPorFalloTecnico(reserva);
-            throw ex;
+            registrarIncertidumbre(reserva, idOrdenExterna);
+            throw new ReglaNegocioException("Resultado de captura desconocido; mantener pendiente y solicitar revisión. No repetir el cobro.");
+        }
+
+        if (cap == null || cap.resultado() == PasarelaPagoExternaPort.Resultado.DESCONOCIDO) {
+            registrarIncertidumbre(reserva, idOrdenExterna);
+            throw new ReglaNegocioException("Resultado de captura desconocido; mantener pendiente y solicitar revisión. No repetir el cobro.");
         }
 
         // Fase 3 (TX corta): consolidar pago aprobado o revertir estado a EMITIDO registrando rechazo
@@ -143,7 +157,11 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
             boolean montoOk = cap.montoCapturado() != null
                     && cap.montoCapturado().subtract(reserva.montoUsdEsperado()).abs().compareTo(TOLERANCIA_USD) <= 0;
 
-            if (!cap.aprobado() || !monedaOk || !montoOk) {
+            if (cap.aprobado() && (!monedaOk || !montoOk)) {
+                auditar("CAPTURA_LEGACY_DISCREPANTE", String.valueOf(comp.getIdComprobante()), "REVISION", "No reabrir ni repetir captura; escalar a GERENTE.");
+                throw new PagoRechazadoException("Captura con discrepancia; mantener pendiente y escalar a GERENTE.");
+            }
+            if (!cap.aprobado()) {
                 comp.setEstado("EMITIDO");
                 comprobantePort.guardar(comp);
                 String motivo = !cap.aprobado() ? cap.motivo()
@@ -169,14 +187,10 @@ public class ProcesarPagoExterno implements ProcesarPagoExternoUseCase {
         });
     }
 
-    private void revertirReservaPorFalloTecnico(ReservaCaptura reserva) {
+    private void registrarIncertidumbre(ReservaCaptura reserva, String orden) {
         transaccionPort.ejecutarNueva(() -> {
-            comprobantePort.findByIdParaActualizar(reserva.idComprobante()).ifPresent(c -> {
-                if (ESTADO_PENDIENTE_CAPTURA.equalsIgnoreCase(c.getEstado())) {
-                    c.setEstado("EMITIDO");
-                    comprobantePort.guardar(c);
-                }
-            });
+            auditar("CAPTURA_LEGACY_INCIERTA", String.valueOf(reserva.idComprobante()), "REVISION",
+                    "Orden " + orden + "; conservar PENDIENTE_CAPTURA y revisar evidencia antes de resolver.");
             return null;
         });
     }

@@ -13,7 +13,12 @@ async function cargarCaptcha() {
         }
         const data = await res.json();
         if (data.imagenDataUri) {
-            captchaDisplay.innerHTML = `<img src="${data.imagenDataUri}" alt="Código CAPTCHA" style="height:2.875rem;max-width:100%;width:auto;object-fit:contain;border-radius:6px;display:block;">`;
+            const imagen = document.createElement('img');
+            if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data.imagenDataUri)) throw new Error('CAPTCHA inválido');
+            imagen.src = data.imagenDataUri;
+            imagen.alt = 'Código CAPTCHA';
+            Object.assign(imagen.style, {height:'2.875rem', maxWidth:'100%', width:'auto', objectFit:'contain', borderRadius:'6px', display:'block'});
+            captchaDisplay.replaceChildren(imagen);
         } else {
             captchaDisplay.textContent = 'ERR';
         }

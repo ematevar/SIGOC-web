@@ -66,11 +66,21 @@ public class PagoJpaAdapter implements PagoPort {
     }
 
     @Override
+    @Transactional(readOnly=true)
+    public List<LocalDateTime> findFechasRechazosPorOrigen(Integer comprobante,LocalDateTime desde,String origen) {
+        if(comprobante==null)return List.of();
+        return repository.findByIdComprobanteAndClaveOrigenAndEstadoAndActivoTrueAndFechaPagoGreaterThanEqualOrderByFechaPagoAsc(
+                comprobante,origen,"RECHAZADO",desde!=null?desde:LocalDateTime.of(2000,1,1,0,0))
+                .stream().map(PagoEntity::getFechaPago).toList();
+    }
+
+    @Override
     @Transactional
     public Pago guardar(Pago pago) {
         PagoEntity entity = pago.getIdPago() != null
                 ? repository.findById(pago.getIdPago()).orElseGet(PagoEntity::new)
                 : new PagoEntity();
+        entity.setClaveOrigen(pago.getClaveOrigen());
         entity.setIdObra(pago.getIdObra());
         entity.setIdValorizacion(pago.getIdValorizacion());
         entity.setIdComprobante(pago.getIdComprobante());
@@ -99,7 +109,7 @@ public class PagoJpaAdapter implements PagoPort {
     }
     private Pago toModel(PagoEntity e) { return toModel(e,ingresos.buscarId(e.getIdPago()).orElse(null)); }
     private Pago toModel(PagoEntity e,Integer ingreso) {
-        return new Pago(
+        Pago modelo = new Pago(
                 e.getIdPago(),
                 e.getIdObra(),
                 e.getIdValorizacion(),
@@ -122,5 +132,7 @@ public class PagoJpaAdapter implements PagoPort {
                 e.isActivo(),
                 e.getFechaBorrado()
         );
+        modelo.setClaveOrigen(e.getClaveOrigen());
+        return modelo;
     }
 }

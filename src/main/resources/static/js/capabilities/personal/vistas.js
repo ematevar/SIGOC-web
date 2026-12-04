@@ -1,10 +1,11 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 /** Personal y asistencia; conserva los aportes de UI del equipo. */
 export function crearVistasPersonal({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
 async function renderPersonal() {
     const empleados = await api('/api/empleados');
     const esAdmin = sesion.rol === 'GERENTE' || sesion.rol === 'RESIDENTE';
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${esAdmin ? `
         <div class="card">
             <h3>Registrar Trabajador</h3>
@@ -23,7 +24,7 @@ async function renderPersonal() {
                 <thead><tr><th>ID</th><th>DNI</th><th>Nombres</th><th>Cargo</th><th>Jornal Diario</th><th>Ingreso</th>${esAdmin ? '<th>Acción</th>' : ''}</tr></thead>
                 <tbody>${empleados.map(e => `<tr><td>${e.idEmpleado}</td><td>${esc(e.dni)}</td><td>${esc(e.nombresApellidos)}</td><td>${esc(e.cargo)}</td><td>S/ ${Number(e.jornalDiario).toFixed(2)}</td><td>${esc(e.fechaIngreso)}</td>${esAdmin ? `<td><button class="btn btn-danger btn-sm" data-delem="${e.idEmpleado}">Eliminar</button></td>` : ''}</tr>`).join('')}</tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     if (esAdmin) {
         document.querySelectorAll('[data-delem]').forEach(b => b.onclick = async () => {
@@ -63,7 +64,7 @@ async function renderAsistencia() {
     const empMap = new Map(empleados.map(e => [e.idEmpleado, e]));
     const obraMap = new Map(obras.map(o => [o.idObra, o]));
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${esResidente ? `
         <div class="card">
             <h3>Control Rápido de Asistencia Diaria (RF-11)</h3>
@@ -111,7 +112,7 @@ async function renderAsistencia() {
                     return `<tr><td>${a.idAsistencia}</td><td>${empTxt}</td><td>${obraTxt}</td><td>${esc(a.fecha)}</td><td><span class="badge badge-info">${esc(a.estado)}</span></td><td>${esc(a.horaEntrada || '-')}</td><td>${esc(a.horaSalida || '-')}</td></tr>`;
                 }).join('')}</tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     if (!esResidente) return;
 
@@ -177,7 +178,7 @@ async function renderProduccion() {
     const partMap = new Map(partidasAll.map(p => [p.idPartida, p]));
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${esResidente ? `
         <div class="card">
             <h3>Registrar Producción por Trabajador y Partida (RF-12)</h3>
@@ -202,7 +203,7 @@ async function renderProduccion() {
                     return `<tr><td>${p.idProduccion}</td><td>${esc(empTxt)}</td><td>${esc(parTxt)}</td><td>${esc(p.fecha)}</td><td>${cantTxt}</td></tr>`;
                 }).join('')}</tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     if (!esResidente) return;
     const pdParEl = document.getElementById('pdPar');

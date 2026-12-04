@@ -25,15 +25,22 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 /** Aplicacion y MySQL reales; solo CAPTCHA determinista y proveedor externo simulado. */
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.DEFINED_PORT,properties={
  "server.address=127.0.0.1","sigoc.pago.modo-captura=DURABLE","spring.sql.init.mode=always",
  "spring.sql.init.schema-locations=file:sql/sigoc_web_migracion_v4_captura.sql"})
 @Testcontainers
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 class NavegadorFase3MySqlIT {
+ private static final int PUERTO_PRUEBA=puertoLibre();
+ private static int puertoLibre(){
+  try(var socket=new java.net.ServerSocket(0,0,java.net.InetAddress.getByName("127.0.0.1"))){return socket.getLocalPort();}
+  catch(java.io.IOException ex){throw new java.io.UncheckedIOException(ex);}
+ }
  @Container static final MySQLContainer<?> MYSQL=new MySQLContainer<>("mysql:8.0.36").withDatabaseName("fase3_browser");
  @DynamicPropertySource static void base(DynamicPropertyRegistry r){
         MySqlPropiedadesPrueba.registrar(r, MYSQL);
+        r.add("server.port",()->PUERTO_PRUEBA);
+        r.add("sigoc.web.base-url",()->"http://127.0.0.1:"+PUERTO_PRUEBA);
     }
  @LocalServerPort int puerto;
  @Autowired JdbcTemplate jdbc;@Autowired Clock clock;@Autowired PasswordHasherPort hasher;

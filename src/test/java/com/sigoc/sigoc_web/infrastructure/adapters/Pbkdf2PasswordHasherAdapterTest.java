@@ -20,7 +20,7 @@ class Pbkdf2PasswordHasherAdapterTest {
 
     @Test
     void reconoceHashSembrado() {
-        String sembrado = "PBKDF2$120000$U0lHT0MtREVNT1NUUkFDSU9OLVNBTFQ=$rTzG6iZdG+6OFOOfY11QKZauNQ6Az1Yie4YbgDMcUT8=";
+        String sembrado = "PBKDF2$600000$U0lHT0MtREVNT1NUUkFDSU9OLVNBTFQ=$" + java.util.Base64.getEncoder().encodeToString(new byte[32]);
         assertTrue(hasher.esClaveInicial(sembrado));
         assertFalse(hasher.verificar("x", "texto-plano"));
     }

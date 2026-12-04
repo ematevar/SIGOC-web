@@ -6,7 +6,7 @@ import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.finanzas.domain.ports.in.GestionarEgresoUseCase;
 import com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.EgresoPort;
-import com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasApi;
+import com.sigoc.sigoc_web.modules.obras.api.BloqueoObrasApi;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
@@ -21,10 +21,10 @@ import java.util.List;
 public class GestionarEgreso implements GestionarEgresoUseCase {
 
     private final EgresoPort egresoPort;
-    private final ConsultaObrasApi obraPort;
+    private final BloqueoObrasApi obraPort;
     private final Clock clock;
 
-    public GestionarEgreso(EgresoPort egresoPort, ConsultaObrasApi obraPort, Clock clock) {
+    public GestionarEgreso(EgresoPort egresoPort, BloqueoObrasApi obraPort, Clock clock) {
         this.egresoPort = egresoPort;
         this.obraPort = obraPort;
         this.clock = clock;
@@ -47,7 +47,7 @@ public class GestionarEgreso implements GestionarEgresoUseCase {
             throw new ReglaNegocioException("Verifica obra, fecha, concepto y monto válido.");
         }
 
-        ObraVista obra = obraPort.findById(idObra).orElse(null);
+        ObraVista obra = obraPort.findByIdParaActualizar(idObra).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("La obra no existe o está cerrada (RF-15).");
         }

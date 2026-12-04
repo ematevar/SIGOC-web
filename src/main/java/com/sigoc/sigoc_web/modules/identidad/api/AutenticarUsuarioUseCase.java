@@ -12,4 +12,5 @@ public interface AutenticarUsuarioUseCase {
     String generarCaptcha();
 
     UsuarioSesion iniciarSesion(String usuario, String clave, String captchaEsperado, String captchaIngresado);
+    UsuarioSesion iniciarSesionDesdeOrigen(String usuario, String clave, String captchaEsperado, String captchaIngresado, String origen);
 }

@@ -16,6 +16,7 @@
   "author": "Emanuel Atencio Vargas",
   "license": "MIT",
   "devDependencies": {
+    "dompurify": "3.5.1",
     "playwright": "1.57.0"
   }
 }

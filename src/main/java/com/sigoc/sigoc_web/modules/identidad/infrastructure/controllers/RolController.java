@@ -22,7 +22,9 @@ public class RolController {
     }
 
     @GetMapping
-    public List<Rol> listar() {
+    public List<Rol> listar(com.sigoc.sigoc_web.domain.models.UsuarioSesion actor) {
+        com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso.verificar(actor,
+                com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso.Permiso.GESTIONAR_USUARIOS);
         return gestionarUsuario.listarRoles();
     }
 }

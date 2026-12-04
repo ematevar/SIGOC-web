@@ -56,5 +56,58 @@ Configura las credenciales de MySQL en `.env` según `.env.example`.
 .\mvnw.cmd clean verify
 
 # Levantar el servidor web en http://localhost:8080
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
 ```
+
+## Ejecución local con Docker Compose
+
+Requiere Docker Desktop con Compose y una base MySQL 8 accesible. Este Compose
+levanta sólo la aplicación; no crea ni elimina servidores o volúmenes de MySQL.
+
+1. Si todavía no existe `.env`, copia `.env.example` y configura credenciales
+   reales. Conserva tu `.env` actual si ya lo tienes.
+2. Para MySQL instalado en Windows, usa `host.docker.internal` en `DB_URL`
+   en lugar de `localhost`. Si MySQL está en otro contenedor, ambos deben
+   compartir una red Docker y la URL debe usar el nombre del servicio MySQL.
+3. Usa una BD vacía de ensayo o completa primero la
+   [transición controlada](docs/instalacion-flyway.md) de una BD existente.
+   Flyway migra al arrancar; no actives `baseline-on-migrate` ni Hibernate
+   `update` para omitir los controles. El esquema requiere permisos DDL del
+   migrador; la aplicación usa las credenciales DML configuradas por separado.
+
+Desde PowerShell en la raíz del repositorio:
+
+```powershell
+# Sólo si aún no tienes .env:
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Edita .env antes de continuar.
+docker compose config --quiet
+docker compose up --build -d
+docker compose logs -f web
+```
+
+Abre <http://localhost:8080>. `WEB_PORT` cambia el puerto publicado; el puerto
+interno es 10000. Se publica únicamente en la interfaz local de la máquina.
+Compose carga `.env` en ejecución y rechaza valores vacíos de `DB_URL`,
+`DB_USERNAME` y `DB_PASSWORD` antes de crear el contenedor. Las credenciales
+de migración pueden configurarse con `DB_MIGRATOR_USERNAME/PASSWORD`; si se
+omiten, se usan las de conexión, que necesitarán permisos para migrar.
+
+```powershell
+# Detener y retirar los contenedores/red de este Compose:
+docker compose down
+```
+
+`.env` y sus variantes privadas están excluidos del contexto de construcción
+y de Git; no copies secretos al Dockerfile. Para inspeccionar la configuración
+usa `config --quiet`: `config` sin esa opción puede mostrar credenciales.
+El Dockerfile conserva compatibilidad con `PORT` de Render y ejecuta Java
+con `exec` para que reciba la señal de parada del contenedor.
+
+En IntelliJ puedes ejecutar `compose.yaml`; si ejecutas directamente el
+Dockerfile, configura **Environment variables file** con la ruta de `.env`.
+
+El perfil `local` permite HTTP para la demostración en localhost y Compose lo
+selecciona por defecto. La configuración general y el perfil `seguro` exigen
+HTTPS. Consulta [seguridad y despliegue](docs/seguridad.md) para configurar TLS,
+el proxy confiable y el origen de callbacks.

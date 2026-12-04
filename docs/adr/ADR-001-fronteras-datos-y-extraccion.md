@@ -152,9 +152,10 @@ sin definir sus consecuencias financieras y de UX.
 - No se reescriben migraciones Flyway ya distribuidas para aplicar formato.
   Los cambios futuros son nuevas versiones y se comprueban con upgrades desde
   baselines soportados.
-- La carrera asistencia/cierre previamente caracterizada en
-  `docs/fase-1/deltas.md` requiere una decisión de serialización antes de una
-  operación real. La unicidad de asistencia no resuelve por sí sola ese proceso.
+- La carrera asistencia/cierre caracterizada originalmente en
+  `docs/fase-1/deltas.md` se corrige en la remediación de seguridad mediante
+  el lock compartido de obra. La regresión exige que el cierre incluya toda
+  asistencia confirmada antes de él y rechace registros posteriores.
 - Antes de un entorno real: ensayar copia de datos representativa, reconciliar
   datos rechazados por preflight, probar backup/rollback, revisar secretos, TLS,
   hosts MySQL, grants y aprobación de los contratos asíncronos.

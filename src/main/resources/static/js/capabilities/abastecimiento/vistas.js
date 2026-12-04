@@ -1,3 +1,4 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistasAbastecimiento({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta,cargarAlertasStock}){
 async function renderMateriales() {
@@ -6,7 +7,7 @@ async function renderMateriales() {
     await cargarAlertasStock();
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${esAdmin ? `
         <div class="card">
             <h3>Nuevo / Editar Material</h3>
@@ -24,9 +25,9 @@ async function renderMateriales() {
                 <thead><tr><th>ID</th><th>Nombre</th><th>Unidad</th><th>Stock Actual</th><th>Stock Mínimo</th><th>Estado Stock</th>${esAdmin ? '<th>Acciones</th>' : ''}</tr></thead>
                 <tbody id="tbMats"></tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
-    document.getElementById('tbMats').innerHTML = materiales.map(m => `
+    montarHtmlSeguro(document.getElementById('tbMats'), materiales.map(m => `
         <tr>
             <td>${m.idMaterial}</td>
             <td>${esc(m.nombre)}</td>
@@ -35,7 +36,7 @@ async function renderMateriales() {
             <td>${m.stockMinimo}</td>
             <td><span class="badge ${m.alertaStock ? 'badge-warn' : 'badge-ok'}">${m.alertaStock ? 'Stock bajo' : 'Normal'}</span></td>
             ${esAdmin ? `<td><button class="btn btn-danger btn-sm" data-delm="${m.idMaterial}">Eliminar</button></td>` : ''}
-        </tr>`).join('');
+        </tr>`).join(''));
 
     if (esAdmin) {
         document.querySelectorAll('[data-delm]').forEach(b => b.onclick = async () => {
@@ -68,7 +69,7 @@ async function renderProveedores() {
     const proveedores = await api('/api/proveedores');
     const puedeEscribir = ['GERENTE', 'ALMACENERO'].includes(sesion.rol);
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${puedeEscribir ? `
         <div class="card">
             <h3>Registrar Proveedor</h3>
@@ -88,7 +89,7 @@ async function renderProveedores() {
                     ${proveedores.map(p => `<tr><td>${p.idProveedor}</td><td>${esc(p.razonSocial)}</td><td>${esc(p.ruc)}</td><td>${esc(p.telefono)}</td><td>${esc(p.direccion)}</td>${puedeEscribir ? `<td><button class="btn btn-danger btn-sm" data-delpr="${p.idProveedor}">Eliminar</button></td>` : ''}</tr>`).join('')}
                 </tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     if (!puedeEscribir) return;
     document.querySelectorAll('[data-delpr]').forEach(b => b.onclick = async () => {
@@ -124,7 +125,7 @@ async function renderCompras() {
     const matOpciones = materiales.map(m => `<option value="${m.idMaterial}">${esc(m.nombre)} (${esc(m.unidadMedida)})</option>`).join('');
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${puedeEscribir ? `
         <div class="card">
             <h3>Registrar Compra de Material (RF-07)</h3>
@@ -158,7 +159,7 @@ async function renderCompras() {
                 <thead><tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Número</th><th>Proveedor</th><th>Total (S/)</th></tr></thead>
                 <tbody>${compras.map(c => `<tr><td>${c.idCompra}</td><td>${esc(c.fechaCompra)}</td><td>${esc(c.tipoComprobante)}</td><td>${esc(c.numeroComprobante)}</td><td>#${c.idProveedor}</td><td>S/ ${Number(c.total).toFixed(2)}</td></tr>`).join('')}</tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     if (!puedeEscribir) return;
 
@@ -177,12 +178,12 @@ async function renderCompras() {
     }
     function agregarFilaCompra() {
         const tr = document.createElement('tr');
-        tr.innerHTML = `
+        montarHtmlSeguro(tr, `
             <td><select class="ci-mat">${matOpciones}</select><small class="ci-ref" style="display:block;color:var(--muted,#64748b);margin-top:4px;"></small></td>
             <td><input class="ci-cant" type="number" step="0.01" min="0.01" value="1" required></td>
             <td><input class="ci-precio" type="number" step="0.01" min="0.01" value="1" required></td>
             <td class="ci-sub">S/ 1.00</td>
-            <td><button type="button" class="btn btn-danger btn-sm ci-del">Quitar</button></td>`;
+            <td><button type="button" class="btn btn-danger btn-sm ci-del">Quitar</button></td>`);
         const actualizarRefMat = () => {
             const m = matMap.get(Number(tr.querySelector('.ci-mat').value));
             const refEl = tr.querySelector('.ci-ref');
@@ -248,7 +249,7 @@ async function renderConsumos() {
     const matMap = new Map(materiales.map(m => [m.idMaterial, m]));
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${esResidente ? `
         <div class="card">
             <h3>Registrar Consumo de Material en Partida (RF-08)</h3>
@@ -274,7 +275,7 @@ async function renderConsumos() {
                     return `<tr><td>${c.idConsumo}</td><td>${esc(partidaTxt)}</td><td>${esc(materialTxt)}</td><td>${esc(c.fechaConsumo)}</td><td>${cantTxt}</td></tr>`;
                 }).join('')}</tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     if (!esResidente) return;
     const csMatEl = document.getElementById('csMat');

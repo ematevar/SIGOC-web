@@ -45,6 +45,12 @@ async function cargarModulo(context, url) {
     if (!cache) { cache = new Map(); modulosPorContexto.set(context, cache); }
     const id = url.split('?')[0];
     if (cache.has(id)) return cache.get(id);
+    if (id === '/js/core/dom-seguro.js') {
+        const mock = new vm.SyntheticModule(['montarHtmlSeguro'], function () {
+            this.setExport('montarHtmlSeguro', (destino, contenido) => { destino.innerHTML = contenido; });
+        }, {context, identifier: id});
+        cache.set(id, mock); await mock.link(() => {}); return mock;
+    }
     const modulo = new vm.SourceTextModule(fs.readFileSync(path.join(staticRoot, id.replace(/^\//, '')), 'utf8'), {
         context, identifier: id,
         importModuleDynamically: async (spec, origen) => {

@@ -14,6 +14,9 @@ public interface PasarelaPagoExternaPort {
     OrdenExterna crearOrden(BigDecimal monto, String moneda, String referenciaComprobante,
                             String descripcion, String returnUrl, String cancelUrl);
 
+    /** Debe probar el vínculo antes de reservar el comprobante o capturar. */
+    void verificarVinculoOrden(String idOrdenExterna, String referencia, BigDecimal montoUsd);
+
     ResultadoCaptura capturarOrden(String idOrdenExterna);
 
     record OrdenExterna(String idOrdenExterna, String estado, String approvalUrl) {

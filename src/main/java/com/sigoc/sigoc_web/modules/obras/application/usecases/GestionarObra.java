@@ -135,7 +135,7 @@ public class GestionarObra implements GestionarObraUseCase {
         if (idObra == null || idObra <= 0) {
             throw new ReglaNegocioException("Selecciona una obra válida.");
         }
-        obraPort.findById(idObra)
+        obraPort.findByIdParaActualizar(idObra)
                 .filter(Obra::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la obra."));
         if (dependencias.tieneMovimientos(idObra)) {
@@ -151,7 +151,7 @@ public class GestionarObra implements GestionarObraUseCase {
         if (idObra == null || idObra <= 0) {
             throw new ReglaNegocioException("Selecciona una obra válida.");
         }
-        Obra obra = obraPort.findById(idObra)
+        Obra obra = obraPort.findByIdParaActualizar(idObra)
                 .filter(Obra::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la obra."));
         obraPort.cerrar(idObra);

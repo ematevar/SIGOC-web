@@ -60,6 +60,7 @@ public class PayPalSandboxAdapter implements PasarelaPagoExternaPort {
                 "intent", "CAPTURE",
                 "purchase_units", List.of(Map.of(
                         "reference_id", referenciaComprobante,
+                        "custom_id", firmaReferencia(referenciaComprobante, montoUsd),
                         "description", descripcion,
                         "amount", Map.of(
                                 "currency_code", moneda,
@@ -94,12 +95,42 @@ public class PayPalSandboxAdapter implements PasarelaPagoExternaPort {
         }
     }
 
+    private String firmaReferencia(String referencia, BigDecimal monto) {
+        try {
+            var mac=javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(clientSecret.getBytes(StandardCharsets.UTF_8),"HmacSHA256"));
+            String valor="SIGOC-ORDER-v1|"+referencia+"|USD|"+monto.setScale(2,java.math.RoundingMode.HALF_UP).toPlainString();
+            return java.util.HexFormat.of().formatHex(mac.doFinal(valor.getBytes(StandardCharsets.UTF_8)));
+        } catch(java.security.GeneralSecurityException ex) { throw new IllegalStateException(ex); }
+    }
+
+    @Override
+    public void verificarVinculoOrden(String orden, String referencia, BigDecimal montoUsd) {
+        com.sigoc.sigoc_web.modules.cobranza.domain.services.IdentidadOrdenExterna.validar(orden);
+        String token=obtenerTokenOAuth();
+        try {
+            Map<?,?> respuesta=restClient.get().uri("/v2/checkout/orders/{id}",orden)
+                    .header("Authorization","Bearer "+token).retrieve().body(Map.class);
+            if(respuesta==null || !orden.equals(respuesta.get("id"))
+                    || !("APPROVED".equals(respuesta.get("status")) || "COMPLETED".equals(respuesta.get("status")))
+                    || !(respuesta.get("purchase_units") instanceof List<?> unidades) || unidades.size()!=1
+                    || !(unidades.getFirst() instanceof Map<?,?> unidad)
+                    || !referencia.equals(unidad.get("reference_id"))
+                    || !(unidad.get("custom_id") instanceof String firma)
+                    || !java.security.MessageDigest.isEqual(firmaReferencia(referencia,montoUsd).getBytes(StandardCharsets.UTF_8),firma.getBytes(StandardCharsets.UTF_8))
+                    || !(unidad.get("amount") instanceof Map<?,?> importe) || !"USD".equals(importe.get("currency_code"))
+                    || new BigDecimal(String.valueOf(importe.get("value"))).compareTo(montoUsd.setScale(2,java.math.RoundingMode.HALF_UP))!=0) {
+                throw new ReglaNegocioException("La orden no corresponde al comprobante/cotización. Genera una orden desde este enlace.");
+            }
+        } catch(RestClientException | NumberFormatException ex) {
+            throw new ReglaNegocioException("No se pudo acreditar la orden; no se reservó ni se capturó el pago.");
+        }
+    }
+
     @Override
     @SuppressWarnings("unchecked")
     public ResultadoCaptura capturarOrden(String idOrdenExterna) {
-        if (idOrdenExterna == null || idOrdenExterna.isBlank()) {
-            throw new ReglaNegocioException("Falta el identificador de orden de la pasarela externa.");
-        }
+        com.sigoc.sigoc_web.modules.cobranza.domain.services.IdentidadOrdenExterna.validar(idOrdenExterna);
         try {
             String token=obtenerTokenOAuth();
             Map<String,Object> respuesta=restClient.post()

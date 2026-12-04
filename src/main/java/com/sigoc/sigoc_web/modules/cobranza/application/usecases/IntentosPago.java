@@ -11,15 +11,21 @@ import java.util.UUID;
 
 /** Politica temporal y registro de rechazos; conserva la TX del llamador. */
 public final class IntentosPago {
+    private final com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.OrigenIntentoPagoPort origen;
     private final PagoPort pagoPort;
     private final Clock clock;
     private final int horasVigenciaEnlace;
     public IntentosPago(PagoPort pagoPort,Clock clock,int horasVigenciaEnlace){
+        this(pagoPort,clock,horasVigenciaEnlace,()->"INTERNO");
+    }
+    public IntentosPago(PagoPort pagoPort,Clock clock,int horasVigenciaEnlace,
+            com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.OrigenIntentoPagoPort origen) {
+        this.origen=origen;
         this.pagoPort=pagoPort;this.clock=clock;this.horasVigenciaEnlace=horasVigenciaEnlace;
     }
     public ControlIntentosPago.Estado estadoIntentos(Comprobante comp, LocalDateTime ahora) {
         LocalDateTime desde = comp.getVenceEl() != null ? comp.getVenceEl().minusHours(horasVigenciaEnlace) : null;
-        return ControlIntentosPago.evaluar(pagoPort.findFechasRechazosDesde(comp.getIdComprobante(), desde), ahora);
+        return ControlIntentosPago.evaluar(pagoPort.findFechasRechazosPorOrigen(comp.getIdComprobante(), desde, origen.clave()), ahora);
     }
 
     public String mensajeTrasRechazo(Comprobante comp, String motivo) {
@@ -39,6 +45,7 @@ public final class IntentosPago {
                                           BigDecimal montoCobro, String monedaCobro, BigDecimal tc,
                                           String marca, String ultimos4, String motivo) {
         Pago intento = new Pago();
+        intento.setClaveOrigen(origen.clave());
         intento.setIdObra(idObra);
         intento.setIdValorizacion(idValorizacion);
         intento.setIdComprobante(idComprobante);

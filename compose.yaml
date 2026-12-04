@@ -1,0 +1,23 @@
+name: sigoc-local
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      DB_URL: "${DB_URL:?Falta DB_URL en .env; configura una URL jdbc:mysql://}"
+      DB_USERNAME: "${DB_USERNAME:?Falta DB_USERNAME en .env}"
+      DB_PASSWORD: "${DB_PASSWORD:?Falta DB_PASSWORD en .env}"
+      DB_MIGRATOR_USERNAME: "${DB_MIGRATOR_USERNAME:-${DB_USERNAME}}"
+      DB_MIGRATOR_PASSWORD: "${DB_MIGRATOR_PASSWORD:-${DB_PASSWORD}}"
+      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-local}"
+      PORT: "10000"
+      SERVER_PORT: "10000"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:10000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stop_grace_period: 30s

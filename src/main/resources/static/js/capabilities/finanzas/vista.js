@@ -1,3 +1,4 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 import {enlazarSaldos} from './saldos.js?v=fase3';
 import {crearMovimientos} from './movimientos.js?v=fase3';
 import {crearPlanilla} from './planilla.js?v=fase3';
@@ -12,7 +13,7 @@ async function renderFinanzas() {
     const obrasOpt = obras.filter(o => o.operable).map(o => `<option value="${o.idObra}">${esc(o.nombre)}</option>`).join('');
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         <div class="tabs">
             <button class="btn btn-primary btn-sm" data-ftab="ing">Ingresos (RF-13)</button>
             <button class="btn btn-secondary btn-sm" data-ftab="pla">Cierre de Planilla (RF-14)</button>
@@ -22,7 +23,7 @@ async function renderFinanzas() {
 ${movimientos.htmlIngresos(obrasOpt,ingresos)}
 ${planilla.htmlPlanilla(obrasOpt,cierres)}
 ${movimientos.htmlEgresos(obrasOpt,egresos)}
-`;
+`);
 
     enlazarSaldos(ingresos,egresos);
     document.querySelectorAll('[data-ftab]').forEach(btn => btn.onclick = () => {

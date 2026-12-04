@@ -42,7 +42,10 @@ class InstalacionFlywayMySqlIT {
         System.out.println("[GATE-1] Flyway aplicado; Hibernate validate; 25 tablas; collations verificadas");
     }
     @Test void cliYFixtureLimpianHistoriaCompletaSinHuerfanos() throws Exception {
-        cli(Files.readString(Path.of("sql/fixtures/dev/usuarios_iniciales_demo.sql")));
+        var hasher = new com.sigoc.sigoc_web.modules.identidad.infrastructure.adapters.Pbkdf2PasswordHasherAdapter();
+        cli("SET @sigoc_admin_hash='" + hasher.hash(java.util.UUID.randomUUID().toString())
+                + "'; SET @sigoc_gerente_hash='" + hasher.hash(java.util.UUID.randomUUID().toString())
+                + "';\n" + Files.readString(Path.of("sql/fixtures/dev/usuarios_iniciales_demo.sql")));
         MySqlLineaBaseDatos.reiniciar(jdbc, clock);
         MySqlLineaBaseDatos.comprobante(jdbc, clock);
         jdbc.update("INSERT INTO pago(id_pago,id_obra,id_valorizacion,id_comprobante,monto,metodo_pago,codigo_operacion,fecha_pago,estado) VALUES(900,100,700,800,118,'EFECTIVO','GATE1',CURRENT_TIMESTAMP,'APROBADO')");

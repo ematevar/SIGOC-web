@@ -10,6 +10,10 @@ import java.util.List;
 
 @Repository
 public interface PartidaJpaRepository extends JpaRepository<PartidaEntity, Integer> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select p from PartidaEntity p where p.idObra=:idObra and p.activo=true order by p.idPartida")
+    List<PartidaEntity> findActivasParaActualizar(Integer idObra);
+
     boolean existsByIdObraAndActivoTrue(Integer idObra);
 
 
