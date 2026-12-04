@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.Clock;
 import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
-@Testcontainers(disabledWithoutDocker=true)
+@Testcontainers
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 class GuardasSqlMySqlIT {
     @Container static final MySQLContainer<?> MYSQL=new MySQLContainer<>("mysql:8.0.36").withDatabaseName("fase1_guardas");
@@ -42,16 +42,16 @@ class GuardasSqlMySqlIT {
             case "partida" -> partida();
             case "asistencia" -> jdbc.update("INSERT INTO asistencia(id_empleado,id_obra,fecha,estado,activo) VALUES(500,100,CURRENT_DATE,'PRESENTE',1)");
             case "ingreso" -> jdbc.update("INSERT INTO ingreso(id_obra,fecha,concepto,monto,activo) VALUES(100,CURRENT_DATE,'Ingreso',10,1)");
-            case "egreso" -> jdbc.update("INSERT INTO egreso(id_obra,fecha,tipo_egreso,concepto,monto,activo) VALUES(100,CURRENT_DATE,'Otros','Egreso',10,1)");
+            case "egreso" -> jdbc.update("INSERT INTO egreso(id_obra,fecha,tipo_egreso,concepto,monto,activo) VALUES(100,CURRENT_DATE,'Otro','Egreso',10,1)");
             case "cierre_planilla" -> jdbc.update("INSERT INTO cierre_planilla(id_obra,fecha_inicio_periodo,fecha_fin_periodo,fecha_cierre,monto_total,id_usuario,activo) VALUES(100,CURRENT_DATE,CURRENT_DATE,CURRENT_TIMESTAMP,10,1,1)");
             case "valorizacion" -> MySqlLineaBaseDatos.comprobante(jdbc,clock);
             case "pago" -> jdbc.update("INSERT INTO pago(id_obra,monto,metodo_pago,codigo_operacion,pasarela,moneda_cobro,fecha_pago,estado,activo) VALUES(100,10,'EFECTIVO','GUARDA','SIMULADA','PEN',CURRENT_TIMESTAMP,'APROBADO',1)");
             default -> throw new AssertionError(tabla);
         }
         assertTrue(obras.tieneMovimientos(100));assertFalse(obras.tieneMovimientos(999));
-        jdbc.update("UPDATE "+tabla+" SET activo=0");
+        jdbc.update("UPDATE "+tabla+" SET activo=0,fecha_borrado=CURRENT_TIMESTAMP");
         assertFalse(obras.tieneMovimientos(100));
-        jdbc.update("UPDATE "+tabla+" SET activo=1");assertTrue(obras.tieneMovimientos(100));
+        jdbc.update("UPDATE "+tabla+" SET activo=1,fecha_borrado=NULL");assertTrue(obras.tieneMovimientos(100));
     }
     @Autowired ConsultaDependenciasPartida partidas;
     @ParameterizedTest @ValueSource(strings={"avance_partida","consumo_material","produccion_empleado"})
@@ -64,14 +64,14 @@ class GuardasSqlMySqlIT {
             default -> throw new AssertionError(tabla);
         }
         assertTrue(partidas.tieneMovimientos(200));assertFalse(partidas.tieneMovimientos(999));
-        jdbc.update("UPDATE "+tabla+" SET activo=0");assertFalse(partidas.tieneMovimientos(200));
-        jdbc.update("UPDATE "+tabla+" SET activo=1");assertTrue(partidas.tieneMovimientos(200));
+        jdbc.update("UPDATE "+tabla+" SET activo=0,fecha_borrado=CURRENT_TIMESTAMP");assertFalse(partidas.tieneMovimientos(200));
+        jdbc.update("UPDATE "+tabla+" SET activo=1,fecha_borrado=NULL");assertTrue(partidas.tieneMovimientos(200));
     }
     @Autowired ConsultaMaterialPresupuestable materiales;
     @Autowired com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarPartidaUseCase gestionarPartida;
     @Test void materialActivoInactivoYAusente(){
         assertTrue(materiales.existeMaterialActivo(300));assertFalse(materiales.existeMaterialActivo(999));
-        jdbc.update("UPDATE material SET activo=0 WHERE id_material=300");
+        jdbc.update("UPDATE material SET activo=0,fecha_borrado=CURRENT_TIMESTAMP WHERE id_material=300");
         assertFalse(materiales.existeMaterialActivo(300));
     }
     @Test void asignacionYReactivacionConservanIdentidadYRechazanMaterialInactivo(){
@@ -83,7 +83,7 @@ class GuardasSqlMySqlIT {
         assertEquals(primera.getIdPartidaMaterial(),segunda.getIdPartidaMaterial());
         assertEquals(0,new java.math.BigDecimal("20.00").compareTo(segunda.getCantidadPresupuestada()));
         assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM partida_material",Integer.class));
-        jdbc.update("UPDATE material SET activo=0 WHERE id_material=300");
+        jdbc.update("UPDATE material SET activo=0,fecha_borrado=CURRENT_TIMESTAMP WHERE id_material=300");
         assertThrows(com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException.class,()->gestionarPartida.asignarMaterial(actor,200,300,java.math.BigDecimal.TEN));
     }
 }

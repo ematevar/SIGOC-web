@@ -1,3 +1,4 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistaValorizaciones({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
 async function renderValorizaciones() {
@@ -10,7 +11,7 @@ async function renderValorizaciones() {
     const inicioMes = hoyIso().slice(0, 7) + '-01';
 
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         ${puedeValorizar ? `
         <div class="card">
             <h3>Registrar Valorización Automática de Obra (RN-20..RN-22)</h3>
@@ -69,7 +70,7 @@ async function renderValorizaciones() {
                     </td>
                 </tr>`).join('')}</tbody>
             </table></div>
-        </div>`;
+        </div>`);
 
     document.querySelectorAll('[data-copylink]').forEach(b => b.onclick = async () => {
         const url = `${window.location.origin}/pago/${b.dataset.copylink}`;
@@ -140,13 +141,13 @@ async function renderValorizaciones() {
         const box = document.getElementById('valPreviewBox');
         try {
             const p = await api(`/api/valorizaciones/preview?idObra=${document.getElementById('valObra').value}&periodoInicio=${document.getElementById('valIni').value}&periodoFin=${document.getElementById('valFin').value}`);
-            box.innerHTML = `
+            montarHtmlSeguro(box, `
                 <strong>Vista previa — Valorización N° ${p.numeroSiguiente} (${esc(p.nombreObra)})</strong><br>
                 Avance físico acumulado a la fecha fin: <strong>${Number(p.avanceAcumulado).toFixed(2)}%</strong> ·
                 Ya valorizado: <strong>${Number(p.avanceYaValorizado).toFixed(2)}%</strong> ·
                 <strong>Avance del periodo: ${Number(p.porcentajeAvancePeriodo).toFixed(2)}%</strong><br>
                 Subtotal: S/ ${Number(p.subtotal).toFixed(2)} · IGV (18%): S/ ${Number(p.igv).toFixed(2)} ·
-                <strong>Total: S/ ${Number(p.total).toFixed(2)}</strong>`;
+                <strong>Total: S/ ${Number(p.total).toFixed(2)}</strong>`);
             box.classList.remove('hidden');
         } catch (err) {
             box.classList.add('hidden');

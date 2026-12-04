@@ -36,6 +36,14 @@ async function escenario(nombre, fn) {
 
 async function nuevaPagina(context) {
     const page = await context.newPage();
+    await page.route('**/*', route => {
+        const request=route.request();const url=new URL(request.url());
+        if(request.isNavigationRequest() && /^https?:$/.test(url.protocol) && url.origin!==base) {
+            informe.page_errors.push('Navegación fuera del servidor aislado de pruebas');
+            return route.abort();
+        }
+        return route.continue();
+    });
     page.setDefaultTimeout(12000);
     page.setDefaultNavigationTimeout(15000);
     await page.addInitScript(() => {

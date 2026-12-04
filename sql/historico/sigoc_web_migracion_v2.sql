@@ -4,8 +4,7 @@
 -- valorización/comprobante/pago en línea, tabla tipo_cambio
 -- y columnas de auditoría general (RNF-13 / RN-28).
 -- ============================================================
-USE
-sigoc_db;
+USE sigoc_db;
 
 -- 1. Rol CONTADOR y tipo de cambio base USD -> PEN
 INSERT INTO rol(nombre_rol)
@@ -39,7 +38,7 @@ CREATE TABLE IF NOT EXISTS tipo_cambio
     moneda_origen,
     moneda_destino
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO tipo_cambio(moneda_origen, moneda_destino, valor)
 SELECT 'USD',

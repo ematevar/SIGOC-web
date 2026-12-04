@@ -68,7 +68,7 @@ public final class PersonalDtos {
     public record RegistrarAsistenciaLoteRequest(
             @NotNull Integer idObra,
             @NotNull LocalDate fecha,
-            @NotEmpty @Valid List<FilaAsistenciaRequest> filas
+            @NotEmpty @jakarta.validation.constraints.Size(max=200) @Valid List<@NotNull FilaAsistenciaRequest> filas
     ) {
     }
 

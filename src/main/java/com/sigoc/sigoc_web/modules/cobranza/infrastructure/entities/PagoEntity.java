@@ -8,6 +8,10 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "pago")
 public class PagoEntity extends EntidadAuditable {
+    @lombok.Getter @lombok.Setter
+    @jakarta.persistence.Column(name="clave_origen",nullable=false,length=64)
+    private String claveOrigen = "INTERNO";
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,10 +30,6 @@ public class PagoEntity extends EntidadAuditable {
     @Column(name = "id_comprobante")
     @lombok.Getter @lombok.Setter
     private Integer idComprobante;
-
-    @Column(name = "id_ingreso_generado")
-    @lombok.Getter @lombok.Setter
-    private Integer idIngresoGenerado;
 
     @Column(name = "monto", nullable = false, precision = 12, scale = 2)
     @lombok.Getter @lombok.Setter

@@ -12,6 +12,8 @@ import java.util.Optional;
 
 @Repository
 public interface CierrePlanillaJpaRepository extends JpaRepository<CierrePlanillaEntity, Integer> {
+    boolean existsByIdObraAndActivoTrue(Integer idObra);
+
 
     List<CierrePlanillaEntity> findByActivoTrueOrderByFechaCierreDescIdCierreDesc();
 

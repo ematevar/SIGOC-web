@@ -54,8 +54,8 @@ class PersonalAsistenciaProduccionTest {
         partidaPort = new PartidasFake();
 
         gestionarEmpleado = new GestionarEmpleado(empleadoPort);
-        gestionarAsistencia = new GestionarAsistencia(asistenciaPort, empleadoPort,PuentesObrasPrueba.lectura(obraPort), clock);
-        gestionarProduccion = new GestionarProduccion(produccionPort, empleadoPort,PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.lectura(obraPort), asistenciaPort, clock);
+        gestionarAsistencia = new GestionarAsistencia(asistenciaPort, empleadoPort,PuentesObrasPrueba.bloqueo(obraPort), clock);
+        gestionarProduccion = new GestionarProduccion(produccionPort, empleadoPort,PuentesObrasPrueba.partidas(partidaPort),PuentesObrasPrueba.bloqueo(obraPort), asistenciaPort, clock);
 
         obraPort.datos.put(1, new Obra(1, "Colegio", "MINEDU", "Lima",
                 new BigDecimal("100000"), LocalDate.of(2026, 9, 1), LocalDate.of(2027, 5, 31),

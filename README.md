@@ -6,23 +6,25 @@ Aplicación web en **Spring Boot 4.1.2 (Java 21)** implementada bajo **Arquitect
 
 ```text
 com.sigoc.sigoc_web
-├── domain
-│   ├── models          # Entidades de dominio puras (Obra, Partida, Material, Valorizacion, Comprobante, Pago, TipoCambio...)
-│   ├── exceptions      # ReglaNegocioException, AccesoDenegadoException, RecursoNoEncontradoException, PagoRechazadoException
-│   ├── services        # Reglas puras (PoliticaAcceso, CaptchaService)
-│   ├── validators      # Validadores estrictos (ValidadorSigoc)
-│   └── ports
-│       ├── in          # Puertos de entrada (*UseCase)
-│       └── out         # Puertos de salida (repositorios, PBKDF2, pasarelas de pago, PDF, reportes)
-├── application.usecases # Casos de uso puros desacoplados del framework
-└── infrastructure
-    ├── entities        # Entidades JPA (@Entity) con EntidadAuditable (id_usuario_registro, fecha_registro)
-    ├── repositories    # Repositorios Spring Data JPA (con @Lock pesimista en stock/obra/cierre/valorización)
-    ├── adapters        # JPA, JDBC Reportes, PBKDF2, OpenPDF CV01/Reportes, XLSX/CSV, PayPalSandbox y PasarelaSimulada
-    ├── controllers     # REST API (/api/**), portal público (/pago/{codigoPago}, /api/public/pagos/**) y vistas Thymeleaf
-    ├── security        # Sesiones HTTP 30m, revalidación BD en AutenticacionInterceptor y CSRF (X-CSRF-TOKEN)
-    └── config          # CasosUsoConfig (Clock America/Lima), WebConfig y GlobalExceptionHandler
+├── bootstrap                    # Arranque, cableado y transacciones locales
+├── modules
+│   ├── identidad
+│   ├── obras
+│   ├── abastecimiento
+│   ├── personal
+│   ├── finanzas
+│   └── cobranza                 # Cada modulo: api / domain / application / infrastructure
+├── support                      # Clientes, auditoria y autorizacion
+├── integration/read             # Composicion de contratos entre propietarios
+├── read/reportes                # Modelo de lectura del monolito
+└── shared/kernel                # Tipos y contratos compartidos minimos
 ```
+
+SIGOC es un **monolito modular**. Las fronteras de datos y la extraccion futura
+estan documentadas en [ADR-001](docs/adr/ADR-001-fronteras-datos-y-extraccion.md).
+Las decisiones de snapshots y normalizacion estan en
+[arquitectura de datos](docs/arquitectura-datos-normalizacion.md).
+
 
 ## Módulos y Requisitos (SRS / SAD)
 
@@ -39,20 +41,86 @@ com.sigoc.sigoc_web
 
 ## Base de Datos y Variables de Entorno (MySQL 8)
 
-Los scripts SQL del esquema y migraciones se encuentran en `sql/`:
-- `sql/sigoc_esquema.sql`
-- `sql/sigoc_datos_iniciales.sql`
-- `sql/sigoc_web_modulo_pagos.sql`
-- `sql/sigoc_web_migracion_v2.sql` (rol `CONTADOR`, `tipo_cambio`, FK `obra.id_cliente`, columnas de valorización/comprobante/pago en línea y auditoría general)
+El esquema vigente se instala exclusivamente con Flyway desde `src/main/resources/db/migration`.
+Hibernate usa `ddl-auto=validate`. Los SQL anteriores se conservan como historia y los
+fixtures destructivos están separados en `sql/fixtures/dev`.
 
-Copia `.env.example` a `.env` y define `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, y opcionalmente `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET`.
+Consulta [la instalación limpia y la transición por BD sombra](docs/instalacion-flyway.md).
+No ejecutes los scripts históricos como una cadena de instalación.
+Configura las credenciales de MySQL en `.env` según `.env.example`.
 
 ## Ejecución y Pruebas
 
 ```powershell
 # Ejecutar toda la suite de pruebas (unitarias + arranque completo contra MySQL)
-.\mvnw.cmd clean test
+.\mvnw.cmd clean verify
 
-# Levantar el servidor web en http://localhost:8080
-.\mvnw.cmd spring-boot:run
+# Preparar TLS local (Java 21; no sobrescribe un almacén existente)
+.\scripts\preparar-tls-local.ps1
+# APP_BASE_URL en tu .env debe ser https://localhost:8080
+.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
 ```
+
+## Ejecución local con Docker Compose
+
+Requiere Docker Desktop con Compose y una base MySQL 8 accesible. Este Compose
+levanta sólo la aplicación; no crea ni elimina servidores o volúmenes de MySQL.
+
+1. Si todavía no existe `.env`, copia `.env.example` y configura credenciales
+   reales. Conserva tu `.env` actual si ya lo tienes.
+2. Para MySQL instalado en Windows, usa `host.docker.internal` en `DB_URL`
+   en lugar de `localhost`. Si MySQL está en otro contenedor, ambos deben
+   compartir una red Docker y la URL debe usar el nombre del servicio MySQL.
+3. Usa una BD vacía de ensayo o completa primero la
+   [transición controlada](docs/instalacion-flyway.md) de una BD existente.
+   Flyway migra al arrancar; no actives `baseline-on-migrate` ni Hibernate
+   `update` para omitir los controles. El esquema requiere permisos DDL del
+   migrador; la aplicación usa las credenciales DML configuradas por separado.
+
+Desde PowerShell en la raíz del repositorio:
+
+```powershell
+# Sólo si aún no tienes .env:
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Edita .env: APP_BASE_URL=https://localhost:8080
+.\scripts\preparar-tls-local.ps1
+docker compose config --quiet
+docker compose up --build -d
+docker compose logs -f web
+```
+
+Abre <https://localhost:8080>. `WEB_PORT` cambia el puerto publicado; el puerto
+interno es 10000. Se publica únicamente en la interfaz local de la máquina.
+Compose carga `.env` en ejecución y rechaza valores vacíos de `DB_URL`,
+`DB_USERNAME` y `DB_PASSWORD` antes de crear el contenedor. Las credenciales
+de migración pueden configurarse con `DB_MIGRATOR_USERNAME/PASSWORD`; si se
+omiten, se usan las de conexión, que necesitarán permisos para migrar.
+
+```powershell
+# Detener y retirar los contenedores/red de este Compose:
+docker compose down
+```
+
+`.env` y sus variantes privadas están excluidos del contexto de construcción
+y de Git; no copies secretos al Dockerfile. Para inspeccionar la configuración
+usa `config --quiet`: `config` sin esa opción puede mostrar credenciales.
+El Dockerfile conserva compatibilidad con `PORT` de Render y ejecuta Java
+con `exec` para que reciba la señal de parada del contenedor.
+
+En IntelliJ puedes ejecutar `compose.yaml`; si ejecutas directamente el
+Dockerfile, configura **Environment variables file** con la ruta de `.env`.
+
+Todos los perfiles de ejecución mantienen HTTPS y cookies Secure. Compose usa
+`seguro` y monta `.local/tls` sólo para lectura; el perfil `local` usa el mismo
+almacén desde disco. El script genera un certificado autofirmado de desarrollo
+de 30 días, para localhost/127.0.0.1, y una contraseña aleatoria en un archivo
+privado; ninguno se incorpora a Git ni a la imagen. El navegador no confía por
+defecto en ese certificado: importa únicamente su certificado público en tu
+entorno de desarrollo o utiliza una CA local de confianza.
+
+En producción usa un certificado de CA válido para el dominio, renovación,
+un gestor de secretos y credenciales DDL/DML separadas; no uses el certificado
+autofirmado ni el fallback de cuenta compartida como configuración productiva.
+Consulta [seguridad y despliegue](docs/seguridad.md) para TLS, el proxy confiable
+y el origen de callbacks. Sin certificado/configuración válida, el arranque
+de Compose falla; no se degrada a HTTP.

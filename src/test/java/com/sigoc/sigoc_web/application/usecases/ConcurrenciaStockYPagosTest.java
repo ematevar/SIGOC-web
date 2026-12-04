@@ -193,6 +193,7 @@ class ConcurrenciaStockYPagosTest {
         };
 
         PasarelaPagoExternaPort pasarela = new PasarelaPagoExternaPort() {
+        @Override public void verificarVinculoOrden(String orden, String referencia, java.math.BigDecimal monto) {}
             @Override public boolean estaHabilitada() { return true; }
             @Override public String nombreProveedor() { return "PAYPAL_SANDBOX"; }
             @Override public OrdenExterna crearOrden(BigDecimal m, String mon, String ref, String d, String r, String c) {
@@ -212,6 +213,7 @@ class ConcurrenciaStockYPagosTest {
         };
 
         PagoPort pagoPort = new PagoPort() {
+        @Override public java.util.List<java.time.LocalDateTime> findFechasRechazosPorOrigen(Integer c,java.time.LocalDateTime d,String o) { return findFechasRechazosDesde(c,d); }
             int seq = 1;
             @Override public List<Pago> findAllActivos() { return pagos; }
             @Override public List<Pago> findActivosByObra(Integer idObra) { return pagos; }

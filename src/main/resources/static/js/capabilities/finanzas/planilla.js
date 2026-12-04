@@ -1,3 +1,4 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 export function crearPlanilla({api,esc,hoyIso,mostrarAlerta}){
  function htmlPlanilla(obrasOpt,cierres){return `        <div id="ftab-pla" class="hidden">
             <div class="card">
@@ -37,12 +38,12 @@ export function crearPlanilla({api,esc,hoyIso,mostrarAlerta}){
             const prev = await api(`/api/finanzas/planillas/preview?idObra=${idObra}&desde=${desde}&hasta=${hasta}`);
             const box = document.getElementById('planillaPreviewBox');
             box.classList.remove('hidden');
-            box.innerHTML = `
+            montarHtmlSeguro(box, `
                 <div class="alert alert-info">Previsualización de planilla — Total estimado: <strong>S/ ${Number(prev.totalPlanilla).toFixed(2)}</strong></div>
                 <div class="table-wrap"><table>
                     <thead><tr><th>Trabajador</th><th>DNI</th><th>Cargo</th><th>Días Válidos</th><th>Jornal (S/)</th><th>Subtotal (S/)</th></tr></thead>
                     <tbody>${prev.trabajadores.map(t => `<tr><td>${esc(t.nombresApellidos)}</td><td>${esc(t.dni)}</td><td>${esc(t.cargo)}</td><td>${t.diasValidos}</td><td>S/ ${Number(t.jornalDiario).toFixed(2)}</td><td><strong>S/ ${Number(t.subtotal).toFixed(2)}</strong></td></tr>`).join('')}</tbody>
-                </table></div>`;
+                </table></div>`);
         } catch (err) { mostrarAlerta(err.message, 'error'); }
     };
 

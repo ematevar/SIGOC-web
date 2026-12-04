@@ -40,7 +40,7 @@ class FinanzasPlanillaTest {
     void ingresoExigeRangoPlanificadoDeObraYSoloContador() {
         ObrasPrueba obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
         IngresosFake ingresoPort = new IngresosFake();
-        GestionarIngreso uc = new GestionarIngreso(ingresoPort,PuentesObrasPrueba.lectura(obraPort), FIJO);
+        GestionarIngreso uc = new GestionarIngreso(ingresoPort,PuentesObrasPrueba.bloqueo(obraPort), FIJO);
 
         assertThrows(AccesoDenegadoException.class,
                 () -> uc.registrar(RESIDENTE, 1, LocalDate.of(2026, 4, 10), "Adelanto", new BigDecimal("5000")));
@@ -59,7 +59,7 @@ class FinanzasPlanillaTest {
     void egresoOtroSoloObraOperableYFechaNoFutura() {
         ObrasPrueba obraPort = obraActiva(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
         EgresosFake egresoPort = new EgresosFake();
-        GestionarEgreso uc = new GestionarEgreso(egresoPort,PuentesObrasPrueba.lectura(obraPort), FIJO);
+        GestionarEgreso uc = new GestionarEgreso(egresoPort,PuentesObrasPrueba.bloqueo(obraPort), FIJO);
 
         assertThrows(ReglaNegocioException.class,
                 () -> uc.registrar(CONTADOR, 1, LocalDate.of(2026, 4, 20), "Futuro", new BigDecimal("100")));

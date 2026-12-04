@@ -7,8 +7,16 @@
 --   4. ALMACENERO (Almacenero)
 --   5. CONTADOR (Contador)
 -- ============================================================
-USE
-sigoc_db;
+USE sigoc_db;
+-- El operador debe generar hashes únicos, no contraseñas compartidas en Git.
+-- Definir @sigoc_admin_hash y @sigoc_gerente_hash antes de ejecutar este fixture.
+CREATE TEMPORARY TABLE sigoc_guard_cuentas (ok INT NOT NULL CHECK (ok=1));
+INSERT INTO sigoc_guard_cuentas VALUES (
+    COALESCE(@sigoc_admin_hash LIKE 'PBKDF2$600000$%',0)
+    AND COALESCE(@sigoc_gerente_hash LIKE 'PBKDF2$600000$%',0)
+    AND COALESCE(@sigoc_admin_hash<>@sigoc_gerente_hash,0)
+);
+DROP TEMPORARY TABLE sigoc_guard_cuentas;
 
 INSERT INTO rol(nombre_rol)
 SELECT 'ADMIN' WHERE NOT EXISTS (SELECT 1 FROM rol WHERE nombre_rol='ADMIN');
@@ -29,7 +37,7 @@ SELECT 'CONTADOR' WHERE NOT EXISTS (SELECT 1 FROM rol WHERE nombre_rol='CONTADOR
 INSERT INTO usuario(nombre_completo, usuario_login, contrasena_hash, id_rol, estado, activo)
 SELECT 'Administrador SIGOC',
        'admin',
-       'PBKDF2$120000$U0lHT0MtREVNT1NUUkFDSU9OLVNBTFQ=$rTzG6iZdG+6OFOOfY11QKZauNQ6Az1Yie4YbgDMcUT8=',
+       @sigoc_admin_hash,
        id_rol,
        1,
        1
@@ -41,7 +49,7 @@ WHERE nombre_rol = 'ADMIN'
 INSERT INTO usuario(nombre_completo, usuario_login, contrasena_hash, id_rol, estado, activo)
 SELECT 'Gerente de Obras SIGOC',
        'gerente',
-       'PBKDF2$120000$U0lHT0MtREVNT1NUUkFDSU9OLVNBTFQ=$rTzG6iZdG+6OFOOfY11QKZauNQ6Az1Yie4YbgDMcUT8=',
+       @sigoc_gerente_hash,
        id_rol,
        1,
        1
@@ -57,3 +65,5 @@ SELECT 'Arena gruesa', 'm3', 0, 5, 55.00 WHERE NOT EXISTS (SELECT 1 FROM materia
 
 INSERT INTO material(nombre, unidad_medida, stock_actual, stock_minimo, costo_unitario_ref)
 SELECT 'Piedra chancada', 'm3', 0, 5, 75.00 WHERE NOT EXISTS (SELECT 1 FROM material WHERE nombre='Piedra chancada');
+
+SET @sigoc_admin_hash=NULL; SET @sigoc_gerente_hash=NULL;

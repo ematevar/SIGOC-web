@@ -21,6 +21,9 @@ public class CapturaProcesoProbe {
     public static void main(String[] args){
         System.setProperty("spring.devtools.restart.enabled","false");
         try(var contexto=new SpringApplicationBuilder(SigocWebApplication.class,FalloConfig.class).web(WebApplicationType.NONE).run(
+                "--spring.flyway.url="+System.getenv("PROBE_JDBC_URL"),
+                "--spring.flyway.user="+System.getenv("PROBE_JDBC_USER"),
+                "--spring.flyway.password="+System.getenv("SPRING_DATASOURCE_PASSWORD"),
                 "--spring.datasource.url="+System.getenv("PROBE_JDBC_URL"),
                 "--spring.datasource.username="+System.getenv("PROBE_JDBC_USER"),
                 "--spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver",
@@ -46,6 +49,7 @@ public class CapturaProcesoProbe {
     @TestConfiguration(proxyBeanMethods=false)
     static class FalloConfig {
         @Bean @Primary PasarelaPagoExternaPort pasarelaProceso(){return new PasarelaPagoExternaPort(){
+        @Override public void verificarVinculoOrden(String orden,String referencia,java.math.BigDecimal monto) {}
             public boolean estaHabilitada(){return true;}
             public String nombreProveedor(){return "PROVEEDOR";}
             public OrdenExterna crearOrden(BigDecimal monto,String moneda,String ref,String descripcion,String retorno,String cancelar){throw new AssertionError("Orden no esperada.");}

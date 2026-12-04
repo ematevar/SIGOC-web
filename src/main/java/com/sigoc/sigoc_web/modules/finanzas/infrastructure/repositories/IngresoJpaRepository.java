@@ -8,6 +8,11 @@ import java.util.List;
 
 @Repository
 public interface IngresoJpaRepository extends JpaRepository<IngresoEntity, Integer> {
+    boolean existsByIdObraAndActivoTrue(Integer idObra);
+
+
+    java.util.Optional<IngresoEntity> findByIdPago(Integer idPago);
+    List<IngresoEntity> findByIdPagoIn(java.util.Collection<Integer> pagos);
 
     List<IngresoEntity> findByActivoTrueOrderByFechaDescIdIngresoDesc();
 

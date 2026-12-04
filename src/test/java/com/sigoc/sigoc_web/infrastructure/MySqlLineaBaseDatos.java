@@ -8,10 +8,15 @@ final class MySqlLineaBaseDatos {
     private MySqlLineaBaseDatos() {}
 
     static void reiniciar(JdbcTemplate jdbc, Clock clock) {
-        for (String tabla : new String[]{"auditoria_evento", "pago", "comprobante", "valorizacion", "egreso", "ingreso",
+        for (String tabla : new String[]{"auditoria_evento", "tentativa_captura", "ingreso", "pago", "comprobante", "valorizacion", "egreso",
                 "cierre_planilla", "produccion_empleado", "asistencia", "consumo_material", "partida_material",
                 "avance_partida", "detalle_compra", "compra_material", "partida", "material", "proveedor", "empleado", "obra"}) {
             jdbc.update("DELETE FROM " + tabla);
+        }
+        String[] perfiles={"ADMIN","RESIDENTE","ALMACENERO","CONTADOR","GERENTE"};
+        for(int i=0;i<perfiles.length;i++) {
+            int id=i+1;
+            jdbc.update("INSERT INTO usuario(id_usuario,nombre_completo,usuario_login,contrasena_hash,id_rol,estado,activo) SELECT ?,?,?, 'HASH_SINTETICO_NO_UTILIZABLE',(SELECT id_rol FROM rol WHERE nombre_rol=?),1,1 WHERE NOT EXISTS(SELECT 1 FROM usuario WHERE id_usuario=?)",id,"Usuario pruebas "+id,"fixture-usuario-"+id,perfiles[i],id);
         }
         LocalDate fecha = LocalDate.now(clock).minusDays(2);
         jdbc.update("""

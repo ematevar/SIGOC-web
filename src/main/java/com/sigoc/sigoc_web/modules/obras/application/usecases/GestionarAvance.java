@@ -8,7 +8,7 @@ import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarAvanceUseCase;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.AvancePartidaPort;
-import com.sigoc.sigoc_web.modules.obras.domain.ports.out.ConsultaObraPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.BloqueoObraPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 import com.sigoc.sigoc_web.modules.obras.domain.services.CalculoAvance;
@@ -31,10 +31,10 @@ public class GestionarAvance implements GestionarAvanceUseCase {
 
     private final AvancePartidaPort avancePort;
     private final PartidaPort partidaPort;
-    private final ConsultaObraPort obraPort;
+    private final BloqueoObraPort obraPort;
     private final Clock clock;
 
-    public GestionarAvance(AvancePartidaPort avancePort, PartidaPort partidaPort, ConsultaObraPort obraPort, Clock clock) {
+    public GestionarAvance(AvancePartidaPort avancePort, PartidaPort partidaPort, BloqueoObraPort obraPort, Clock clock) {
         this.avancePort = avancePort;
         this.partidaPort = partidaPort;
         this.obraPort = obraPort;
@@ -74,7 +74,7 @@ public class GestionarAvance implements GestionarAvanceUseCase {
         Partida partida = partidaPort.findById(idPartida)
                 .filter(Partida::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("La partida seleccionada no existe o está inactiva."));
-        Obra obra = obraPort.findById(partida.getIdObra()).orElse(null);
+        Obra obra = obraPort.findByIdParaActualizar(partida.getIdObra()).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("Solo se puede registrar avance físico en partidas de obras activas (RF-05).");
         }

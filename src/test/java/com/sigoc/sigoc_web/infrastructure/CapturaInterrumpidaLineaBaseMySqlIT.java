@@ -36,7 +36,7 @@ import static org.mockito.Mockito.*;
  * La pasarela es sintetica: no se realizan cargos ni llamadas a PayPal.
  */
 @SpringBootTest
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class CapturaInterrumpidaLineaBaseMySqlIT {
     @Container static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36").withDatabaseName("fase0_caida");
@@ -82,11 +82,11 @@ class CapturaInterrumpidaLineaBaseMySqlIT {
         assertEquals(1,aprobacionesSimuladas.get(),"El harness no debe recapturar para consultar el resultado");
     }
 
-    @Test void runtimeExceptionTecnicaUsaLaReversionActualSinAfirmarAusenciaDeCargoExterno() {
+    @Test void runtimeExceptionTecnicaConservaReservaYExigeRevisionSinReabrir() {
         when(pasarela.capturarOrden("orden-f0")).thenThrow(new IllegalStateException("conexion-f0"));
-        var error = assertThrows(IllegalStateException.class, () -> externo.capturarPublico("fase0-codigo","orden-f0"));
-        assertEquals("conexion-f0",error.getMessage());
-        assertEquals("EMITIDO",estado());
+        var error = assertThrows(ReglaNegocioException.class, () -> externo.capturarPublico("fase0-codigo","orden-f0"));
+        assertTrue(error.getMessage().contains("revisión"));
+        assertEquals("PENDIENTE_CAPTURA",estado());
         assertEquals(0L,jdbc.queryForObject("SELECT COUNT(*) FROM pago",Long.class));
         assertEquals(0L,jdbc.queryForObject("SELECT COUNT(*) FROM ingreso",Long.class));
     }
@@ -100,6 +100,7 @@ class CapturaInterrumpidaLineaBaseMySqlIT {
 
     private void comprobarReinicio() {
         try (var reinicio = new SpringApplicationBuilder(SigocWebApplication.class).web(WebApplicationType.NONE).run(
+                "--spring.flyway.url="+MYSQL.getJdbcUrl(), "--spring.flyway.user="+MYSQL.getUsername(), "--spring.flyway.password="+MYSQL.getPassword(),
                 "--spring.datasource.url="+MYSQL.getJdbcUrl(), "--spring.datasource.username="+MYSQL.getUsername(),
                 "--spring.datasource.password="+MYSQL.getPassword(), "--spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver",
                 "--spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect", "--spring.jpa.hibernate.ddl-auto=validate",

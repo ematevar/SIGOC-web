@@ -41,10 +41,11 @@ public class PartidaJpaAdapter implements PartidaPort {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public BigDecimal sumaPesosActivos(Integer idObra, Integer idPartidaExcluir) {
-        BigDecimal sum = repository.sumaPesosActivos(idObra, idPartidaExcluir);
-        return sum == null ? BigDecimal.ZERO : sum;
+        return repository.findActivasParaActualizar(idObra).stream()
+                .filter(p -> !java.util.Objects.equals(p.getIdPartida(), idPartidaExcluir))
+                .map(PartidaEntity::getPesoPresupuestal).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
 

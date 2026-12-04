@@ -85,3 +85,6 @@ __pycache__/
 
 # Dependencias de las pruebas de navegador.
 scripts/node_modules/
+
+# Material TLS privado del entorno local.
+.local/tls/

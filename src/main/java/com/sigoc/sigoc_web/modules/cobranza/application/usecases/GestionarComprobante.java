@@ -164,6 +164,8 @@ public class GestionarComprobante implements GestionarComprobanteUseCase {
         Comprobante comp = comprobantePort.findByCodigoPago(codigoPago)
                 .filter(Comprobante::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("El enlace de pago no existe."));
+        if (!"PAGADO".equalsIgnoreCase(comp.getEstado()) && !comp.esEnlaceVigente(java.time.LocalDateTime.now(clock)))
+            throw new ReglaNegocioException("El enlace de pago ha expirado; no se permite descargar el comprobante.");
         return generarParaComprobante(comp);
     }
 

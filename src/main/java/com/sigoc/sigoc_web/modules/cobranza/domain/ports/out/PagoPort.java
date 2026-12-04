@@ -22,5 +22,7 @@ public interface PagoPort {
      */
     List<LocalDateTime> findFechasRechazosDesde(Integer idComprobante, LocalDateTime desde);
 
+    List<LocalDateTime> findFechasRechazosPorOrigen(Integer idComprobante, LocalDateTime desde, String origen);
+
     Pago guardar(Pago pago);
 }

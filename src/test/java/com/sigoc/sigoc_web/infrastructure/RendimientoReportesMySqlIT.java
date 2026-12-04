@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 class RendimientoReportesMySqlIT {
 
     @Container
@@ -43,12 +43,15 @@ class RendimientoReportesMySqlIT {
 
     @DynamicPropertySource
     static void configurarMySql(DynamicPropertyRegistry registry) {
+        registry.add("spring.flyway.url", MYSQL::getJdbcUrl);
+        registry.add("spring.flyway.user", MYSQL::getUsername);
+        registry.add("spring.flyway.password", MYSQL::getPassword);
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);
         registry.add("spring.datasource.driver-class-name", () -> "com.mysql.cj.jdbc.Driver");
         registry.add("spring.jpa.database-platform", () -> "org.hibernate.dialect.MySQLDialect");
-        registry.add("spring.jpa.hibernate.ddl-auto", () -> "create-drop");
+        registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
     }
 
     @Autowired
@@ -119,6 +122,7 @@ class RendimientoReportesMySqlIT {
     }
 
     private void sembrarDatosRealistas() {
+        jdbc.update("DELETE FROM rol");
         jdbc.update("INSERT INTO rol (id_rol, nombre_rol, activo) VALUES (1, 'GERENTE', 1)");
         jdbc.update("""
                 INSERT INTO usuario (id_usuario, id_rol, nombre_completo, usuario_login, contrasena_hash, estado, activo)

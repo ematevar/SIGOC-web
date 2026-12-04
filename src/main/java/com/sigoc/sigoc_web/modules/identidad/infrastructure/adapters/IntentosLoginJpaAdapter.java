@@ -39,17 +39,8 @@ public class IntentosLoginJpaAdapter implements IntentosLoginPort {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public int registrarFallo(String clave) {
         String key = normalizar(clave);
-        IntentoLoginEntity e = repo.findById(key).orElseGet(() -> {
-            IntentoLoginEntity nuevo = new IntentoLoginEntity();
-            nuevo.setClaveLogin(key);
-            nuevo.setFallos(0);
-            return nuevo;
-        });
-        int total = e.getFallos() + 1;
-        e.setFallos(total);
-        e.setActualizadoEl(LocalDateTime.now(ZoneOffset.UTC));
-        repo.save(e);
-        return total;
+        repo.incrementar(key);
+        return repo.findById(key).orElseThrow().getFallos();
     }
 
     @Override

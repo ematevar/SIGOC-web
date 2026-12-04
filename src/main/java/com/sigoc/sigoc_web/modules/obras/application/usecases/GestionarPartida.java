@@ -7,7 +7,7 @@ import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
 import com.sigoc.sigoc_web.modules.obras.domain.models.PartidaMaterial;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarPartidaUseCase;
-import com.sigoc.sigoc_web.modules.obras.domain.ports.out.ConsultaObraPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.BloqueoObraPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaMaterialPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;
@@ -30,10 +30,10 @@ public class GestionarPartida implements GestionarPartidaUseCase {
     private final PartidaPort partidaPort;
     private final ConsultaMaterialPresupuestable materialPresupuestable;
     private final ConsultaDependenciasPartida dependencias;
-    private final ConsultaObraPort obraPort;
+    private final BloqueoObraPort obraPort;
     private final PartidaMaterialPort partidaMaterialPort;
 
-    public GestionarPartida(PartidaPort partidaPort, ConsultaObraPort obraPort, PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable) {
+    public GestionarPartida(PartidaPort partidaPort, BloqueoObraPort obraPort, PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable) {
         this.partidaPort = partidaPort;
         this.materialPresupuestable = materialPresupuestable;
         this.dependencias = dependencias;
@@ -55,7 +55,7 @@ public class GestionarPartida implements GestionarPartidaUseCase {
         if (idObra == null || idObra <= 0) {
             throw new ReglaNegocioException("El campo id_obra debe ser mayor que cero.");
         }
-        Obra obra = obraPort.findById(idObra).orElse(null);
+        Obra obra = obraPort.findByIdParaActualizar(idObra).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("Solo se pueden registrar o editar partidas en una obra activa (RF-04).");
         }
@@ -84,6 +84,7 @@ public class GestionarPartida implements GestionarPartidaUseCase {
             partida = partidaPort.findById(idPartida)
                     .filter(Partida::isActivo)
                     .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la partida."));
+            if (!idObra.equals(partida.getIdObra())) exigirObraOperable(partida.getIdObra());
             if (dependencias.tieneMovimientos(idPartida)) {
                 if (!idObra.equals(partida.getIdObra())) {
                     throw new ReglaNegocioException(
@@ -121,9 +122,10 @@ public class GestionarPartida implements GestionarPartidaUseCase {
         if (idPartida == null || idPartida <= 0) {
             throw new ReglaNegocioException("Selecciona una partida válida.");
         }
-        partidaPort.findById(idPartida)
+        Partida existente = partidaPort.findById(idPartida)
                 .filter(Partida::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la partida."));
+        exigirObraOperable(existente.getIdObra());
         if (dependencias.tieneMovimientos(idPartida)) {
             throw new ReglaNegocioException(
                     "No se puede eliminar una partida que ya registra avances, consumos o producción.");
@@ -156,7 +158,7 @@ public class GestionarPartida implements GestionarPartidaUseCase {
         Partida partida = partidaPort.findById(idPartida)
                 .filter(Partida::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la partida."));
-        Obra obra = obraPort.findById(partida.getIdObra()).orElse(null);
+        Obra obra = obraPort.findByIdParaActualizar(partida.getIdObra()).orElse(null);
         if (obra == null || !obra.isOperable()) {
             throw new ReglaNegocioException("Solo se puede presupuestar materiales en partidas de una obra activa.");
         }
@@ -172,9 +174,16 @@ public class GestionarPartida implements GestionarPartidaUseCase {
         if (idPartidaMaterial == null || idPartidaMaterial <= 0) {
             throw new ReglaNegocioException("Selecciona un registro válido.");
         }
-        partidaMaterialPort.findById(idPartidaMaterial)
+        PartidaMaterial existente = partidaMaterialPort.findById(idPartidaMaterial)
                 .filter(PartidaMaterial::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró el material presupuestado."));
+        Partida padre = partidaPort.findById(existente.getIdPartida())
+                .filter(Partida::isActivo).orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la partida."));
+        exigirObraOperable(padre.getIdObra());
         partidaMaterialPort.desactivar(idPartidaMaterial);
+    }
+    private void exigirObraOperable(Integer idObra) {
+        Obra obra = obraPort.findByIdParaActualizar(idObra).orElse(null);
+        if (obra == null || !obra.isOperable()) throw new ReglaNegocioException("La obra está cerrada o inactiva.");
     }
 }

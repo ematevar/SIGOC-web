@@ -1,10 +1,11 @@
+import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 export function crearVistaAuditoria({api,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta}){
 /**
  * CU-25: Vista de solo lectura de la bitácora de auditoría inmutable (exclusiva de GERENTE).
  */
 async function renderAuditoria() {
     if(!esVistaActual())return;
-    moduleContainer.innerHTML = `
+    montarHtmlSeguro(moduleContainer, `
         <div class="card">
             <h3 style="margin-top:0;">Bitácora de Auditoría Inmutable (CU-25)</h3>
             <p style="font-size:13px;color:var(--muted);margin-top:0;">
@@ -52,7 +53,7 @@ async function renderAuditoria() {
                 </table>
             </div>
         </div>
-    `;
+    `);
 
     const cargar = async () => {
         const accion = document.getElementById('audFiltroAccion').value;
@@ -62,10 +63,10 @@ async function renderAuditoria() {
         const eventos = await api(`/api/auditoria?${qs.toString()}`);
         const tbody = document.getElementById('tbodyAuditoria');
         if (!eventos || eventos.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7">Sin eventos registrados para el filtro seleccionado.</td></tr>';
+            montarHtmlSeguro(tbody, '<tr><td colspan="7">Sin eventos registrados para el filtro seleccionado.</td></tr>');
             return;
         }
-        tbody.innerHTML = eventos.map(e => `
+        montarHtmlSeguro(tbody, eventos.map(e => `
             <tr>
                 <td>${esc(String(e.fechaHora || '').replace('T', ' '))}</td>
                 <td>${esc(e.usuarioLogin)}</td>
@@ -75,7 +76,7 @@ async function renderAuditoria() {
                 <td>${esc(e.resultado)}</td>
                 <td>${esc(e.detalle)}</td>
             </tr>
-        `).join('');
+        `).join(''));
     };
 
     document.getElementById('btnFiltrarAuditoria').addEventListener('click', () => {

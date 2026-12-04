@@ -73,7 +73,7 @@ public class GestionarValorizacion implements GestionarValorizacionUseCase {
                 .map(v -> v.getSubtotal() != null && v.getSubtotal().compareTo(BigDecimal.ZERO) > 0
                         ? v.getSubtotal() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (subtotalPrevio.add(calc.subtotal()).compareTo(obra.getPresupuestoTotal().add(new BigDecimal("0.05"))) > 0) {
+        if (subtotalPrevio.add(calc.subtotal()).compareTo(obra.getPresupuestoTotal()) > 0) {
             throw new ReglaNegocioException(
                     "El acumulado valorizado (sin IGV) excedería el presupuesto contractual de la obra (RN-22).");
         }

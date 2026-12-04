@@ -7,9 +7,8 @@
 
 CREATE
 DATABASE IF NOT EXISTS sigoc_db
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE
-sigoc_db;
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sigoc_db;
 
 CREATE TABLE IF NOT EXISTS rol
 (
@@ -28,7 +27,7 @@ CREATE TABLE IF NOT EXISTS rol
     1
 ) NOT NULL DEFAULT 1,
     fecha_borrado DATETIME NULL
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS usuario
 (
@@ -64,7 +63,7 @@ CREATE TABLE IF NOT EXISTS usuario
 (
     id_rol
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS obra
 (
@@ -113,7 +112,7 @@ CREATE TABLE IF NOT EXISTS obra
     >=
     fecha_inicio_plan
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS partida
 (
@@ -171,7 +170,7 @@ CREATE TABLE IF NOT EXISTS partida
     <=
     100
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS avance_partida
 (
@@ -231,7 +230,7 @@ CREATE TABLE IF NOT EXISTS avance_partida
     id_partida,
     fecha_reporte
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS material
 (
@@ -283,7 +282,7 @@ CREATE TABLE IF NOT EXISTS material
     >=
     0
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS partida_material
 (
@@ -335,7 +334,7 @@ CREATE TABLE IF NOT EXISTS partida_material
     id_partida,
     id_material
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS proveedor
 (
@@ -366,7 +365,7 @@ CREATE TABLE IF NOT EXISTS proveedor
     1
 ) NOT NULL DEFAULT 1,
     fecha_borrado DATETIME NULL
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS compra_material
 (
@@ -416,7 +415,7 @@ CREATE TABLE IF NOT EXISTS compra_material
     id_proveedor,
     numero_comprobante
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS detalle_compra
 (
@@ -479,7 +478,7 @@ CREATE TABLE IF NOT EXISTS detalle_compra
     subtotal >
     0
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS consumo_material
 (
@@ -543,7 +542,7 @@ CREATE TABLE IF NOT EXISTS consumo_material
     id_material,
     fecha_consumo
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS empleado
 (
@@ -581,7 +580,7 @@ CREATE TABLE IF NOT EXISTS empleado
     jornal_diario >
     0
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS asistencia
 (
@@ -635,7 +634,7 @@ CREATE TABLE IF NOT EXISTS asistencia
     id_obra,
     fecha
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS produccion_empleado
 (
@@ -686,7 +685,7 @@ CREATE TABLE IF NOT EXISTS produccion_empleado
     cantidad_producida >
     0
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cierre_planilla
 (
@@ -745,7 +744,7 @@ CREATE TABLE IF NOT EXISTS cierre_planilla
     >=
     fecha_inicio_periodo
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS ingreso
 (
@@ -789,7 +788,7 @@ CREATE TABLE IF NOT EXISTS ingreso
     monto >
     0
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS egreso
 (
@@ -858,4 +857,4 @@ CREATE TABLE IF NOT EXISTS egreso
     id_obra,
     fecha
 )
-    ) ENGINE=InnoDB;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

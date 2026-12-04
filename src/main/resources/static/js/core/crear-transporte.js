@@ -1,5 +1,6 @@
 /** Transporte HTTP configurable, sin referencias a DOM ni sesion global. */
 export function crearApi({fetchImpl,leerCsrf=()=>'',sesionExpirada=()=>{}}){
+let expirada=false;
 return async function api(url, options = {}) {
     const opts = { credentials: 'same-origin', ...options };
     const headers = { ...(opts.headers || {}) };
@@ -14,7 +15,7 @@ return async function api(url, options = {}) {
     opts.headers = headers;
     const res = await fetchImpl(url, opts);
     if (res.status === 401) {
-        sesionExpirada();
+        if (!expirada) { expirada=true; sesionExpirada(); }
         throw new Error('Sesión expirada.');
     }
     if (res.status === 204) return null;

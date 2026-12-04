@@ -43,3 +43,11 @@ test('serializar un comando no modifica las opciones del llamador', async () => 
     assert.strictEqual(options.headers, headers);
     assert.deepEqual(headers, {'X-Traza': 'f3'});
 });
+
+test('varios 401 simultáneos rechazan cada petición y notifican una sola expiración', async () => {
+    const {crearApi}=await transporte;let redirecciones=0;
+    const api=crearApi({fetchImpl:async()=>({status:401}),sesionExpirada:()=>redirecciones++});
+    const resultados=await Promise.allSettled([api('/uno'),api('/dos'),api('/tres')]);
+    assert.equal(redirecciones,1);
+    for(const r of resultados){assert.equal(r.status,'rejected');assert.match(r.reason.message,/Sesión expirada/);}
+});

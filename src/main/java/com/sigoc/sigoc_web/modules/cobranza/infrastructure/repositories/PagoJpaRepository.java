@@ -10,6 +10,8 @@ import java.util.Optional;
 
 @Repository
 public interface PagoJpaRepository extends JpaRepository<PagoEntity, Integer> {
+    boolean existsByIdObraAndActivoTrue(Integer idObra);
+
 
     List<PagoEntity> findByActivoTrueOrderByIdPagoDesc();
 
@@ -21,4 +23,7 @@ public interface PagoJpaRepository extends JpaRepository<PagoEntity, Integer> {
 
     List<PagoEntity> findByIdComprobanteAndEstadoAndActivoTrueAndFechaPagoGreaterThanEqualOrderByFechaPagoAsc(
             Integer idComprobante, String estado, LocalDateTime desde);
+
+    List<PagoEntity> findByIdComprobanteAndClaveOrigenAndEstadoAndActivoTrueAndFechaPagoGreaterThanEqualOrderByFechaPagoAsc(
+            Integer idComprobante, String claveOrigen, String estado, LocalDateTime desde);
 }
