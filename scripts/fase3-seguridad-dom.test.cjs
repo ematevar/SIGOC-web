@@ -72,3 +72,38 @@ test('el sanitizador servido coincide con la dependencia fijada en el lockfile',
     assert.equal(leer(path.join(root,'js/core/vendor/purify.es.mjs')),leer(path.join(__dirname,'node_modules/dompurify/dist/purify.es.mjs')));
     assert.ok(fs.existsSync(path.join(root,'js/core/vendor/DOMPurify-LICENSE')));
 });
+
+test('CAPTCHA monta solo PNG binario y rechaza URLs y contenido ejecutable',async()=>{
+    let payload;
+    const server=http.createServer((req,res)=>{
+        if(req.url==='/api/auth/captcha'){
+            res.setHeader('Content-Type','application/json');res.end(JSON.stringify({imagenDataUri:payload}));return;
+        }
+        if(req.url==='/js/login.js'){
+            res.setHeader('Content-Type','text/javascript');res.end(fs.readFileSync(path.join(root,'js/login.js')));return;
+        }
+        res.setHeader('Content-Type','text/html');
+        res.end('<!doctype html><div id="captchaDisplay"></div><input id="captchaInput"><button id="btnRefreshCaptcha"></button><form id="loginForm"></form><div id="loginError"></div><script src="/js/login.js"></script>');
+    });
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    let browser;
+    try{
+        browser=await chromium.launch(process.platform==='win32'?{channel:'msedge',headless:true}:{headless:true});
+        const page=await browser.newPage();
+        payload=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=2;c.height=2;return c.toDataURL('image/png');});
+        const base='http://127.0.0.1:'+server.address().port;
+        await page.goto(base);
+        await page.waitForFunction(()=>document.querySelector('#captchaDisplay img')?.naturalWidth===2);
+        assert.match(await page.locator('#captchaDisplay img').getAttribute('src'),/^blob:/);
+        for(const ataque of ['javascript:window.xss=1','data:text/html,<script>window.xss=1</script>',
+                'data:image/png;base64,'+Buffer.from('<svg onload="window.xss=1"></svg>').toString('base64')]){
+            payload=ataque;
+            await page.click('#btnRefreshCaptcha');
+            await page.waitForFunction(()=>document.getElementById('captchaDisplay').textContent==='ERR');
+            assert.equal(await page.locator('#captchaDisplay img').count(),0);
+            assert.equal(await page.evaluate(()=>window.xss||0),0);
+        }
+    }finally{
+        if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));
+    }
+});
