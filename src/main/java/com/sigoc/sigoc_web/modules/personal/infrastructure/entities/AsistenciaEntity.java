@@ -1,7 +1,10 @@
 package com.sigoc.sigoc_web.modules.personal.infrastructure.entities;
 
+import com.sigoc.sigoc_web.modules.personal.domain.models.MetodoMarcacion;
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -46,6 +49,25 @@ public class AsistenciaEntity extends EntidadAuditable {
     @Column(name = "fecha_borrado")
     @lombok.Getter @lombok.Setter
     private LocalDateTime fechaBorrado;
+
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'MANUAL'")
+    @Column(name = "metodo_entrada", nullable = false, length = 10, columnDefinition = "varchar(10)")
+    @lombok.Getter @lombok.Setter
+    private MetodoMarcacion metodoEntrada = MetodoMarcacion.MANUAL;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "metodo_salida", length = 10, columnDefinition = "varchar(10)")
+    @lombok.Getter @lombok.Setter
+    private MetodoMarcacion metodoSalida;
+
+    @Column(name = "confianza_entrada", precision = 5, scale = 4)
+    @lombok.Getter @lombok.Setter
+    private BigDecimal confianzaEntrada;
+
+    @Column(name = "confianza_salida", precision = 5, scale = 4)
+    @lombok.Getter @lombok.Setter
+    private BigDecimal confianzaSalida;
 
     public AsistenciaEntity() {
     }

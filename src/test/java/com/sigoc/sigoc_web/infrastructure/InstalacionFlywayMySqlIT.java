@@ -36,10 +36,10 @@ class InstalacionFlywayMySqlIT {
     @Test void instalacionRealFlywayValidaJpaYCollations() {
         assertEquals("validate", env.getProperty("spring.jpa.hibernate.ddl-auto"));
         assertTrue(jdbc.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1", Integer.class) >= 2);
-        assertEquals(25, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME<>'flyway_schema_history'", Integer.class));
+        assertEquals(26, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME<>'flyway_schema_history'", Integer.class));
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME<>'flyway_schema_history' AND TABLE_COLLATION<>'utf8mb4_unicode_ci'", Integer.class));
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME<>'flyway_schema_history' AND CHARACTER_SET_NAME IS NOT NULL AND COLLATION_NAME NOT IN ('utf8mb4_unicode_ci','utf8mb4_bin','ascii_bin')", Integer.class));
-        System.out.println("[GATE-1] Flyway aplicado; Hibernate validate; 25 tablas; collations verificadas");
+        System.out.println("[GATE-1] Flyway aplicado; Hibernate validate; 26 tablas; collations verificadas");
     }
     @Test void cliYFixtureLimpianHistoriaCompletaSinHuerfanos() throws Exception {
         var hasher = new com.sigoc.sigoc_web.modules.identidad.infrastructure.adapters.Pbkdf2PasswordHasherAdapter();

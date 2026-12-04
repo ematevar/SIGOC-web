@@ -2,6 +2,7 @@ package com.sigoc.sigoc_web.modules.personal.infrastructure.controllers.dto;
 
 import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
 import com.sigoc.sigoc_web.modules.personal.domain.models.Empleado;
+import com.sigoc.sigoc_web.modules.personal.domain.models.MetodoMarcacion;
 import com.sigoc.sigoc_web.modules.personal.domain.models.ProduccionEmpleado;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -79,7 +80,11 @@ public final class PersonalDtos {
             LocalDate fecha,
             LocalTime horaEntrada,
             LocalTime horaSalida,
-            String estado
+            String estado,
+            MetodoMarcacion metodoEntrada,
+            MetodoMarcacion metodoSalida,
+            BigDecimal confianzaEntrada,
+            BigDecimal confianzaSalida
     ) {
         public static AsistenciaResponse de(Asistencia a) {
             return new AsistenciaResponse(
@@ -89,7 +94,11 @@ public final class PersonalDtos {
                     a.getFecha(),
                     a.getHoraEntrada(),
                     a.getHoraSalida(),
-                    a.getEstado()
+                    a.getEstado(),
+                    a.getMetodoEntrada(),
+                    a.getMetodoSalida(),
+                    a.getConfianzaEntrada(),
+                    a.getConfianzaSalida()
             );
         }
     }

@@ -37,6 +37,8 @@ public final class PoliticaAcceso {
         VER_EMPLEADOS(RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR),
         REGISTRAR_ASISTENCIA(RolSistema.RESIDENTE),
         VER_ASISTENCIA(RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR),
+        ENROLAR_ROSTRO(RolSistema.GERENTE, RolSistema.RESIDENTE),
+        MARCAR_ASISTENCIA_FACIAL(RolSistema.RESIDENTE),
         REGISTRAR_PRODUCCION(RolSistema.RESIDENTE),
         VER_PRODUCCION(RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR),
 

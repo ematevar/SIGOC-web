@@ -209,6 +209,7 @@ async function navegar(page, label) {
             }
         });
         await require('./fase3-flujos.cjs')({browser, base, escenario, nuevaPagina, login, navegar, listo});
+  await require('./fase4-flujos.cjs')({browser,base,escenario,nuevaPagina,login,navegar,listo});
         assert.deepEqual(informe.page_errors, []);
         assert.deepEqual(informe.api_errors, []);
         assert.ok(informe.assets.length > 0);

@@ -65,7 +65,7 @@ loginForm.addEventListener('submit', async (e) => {
             await cargarCaptcha();
             return;
         }
-        window.location.href = '/';
+        window.location.href = new URLSearchParams(window.location.search).get('destino') === 'marcar-asistencia' ? '/marcar-asistencia' : '/';
     } catch {
         loginError.textContent = 'Error de conexión con el servidor.';
         loginError.classList.remove('hidden');

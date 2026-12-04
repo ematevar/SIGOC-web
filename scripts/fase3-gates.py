@@ -42,6 +42,9 @@ esperados = {*['navegacion_' + rol + '_cache_fria_y_caliente' for rol in
              'incertidumbre_durante_callback_oculta_cobro_y_no_reintenta',
              'usuarios_ADMIN_alta_y_estado_sin_doble_manejador',
              'clave_inicial_obligatoria_y_logout_204', 'sesion_expirada_redirige_desde_el_transporte_401'}
+fase4={'fase4_'+n for n in ['enrolamiento_facial_con_consentimiento','marcacion_facial_entrada','marcacion_facial_salida','coincidencia_dudosa_confirmacion_1a1','rostro_desconocido_y_respaldo_manual','responsive_movil_360x800','responsive_laptop_1366x768','responsive_monitor_2560x1440']}
+esperados |= fase4
+esperados.add('fase4_terminal_autorizado_obra_aislada_y_cierre')
 actual = [x['name'] for x in browser['scenarios']]
 r['browser'] = {'version': browser.get('browser_version'), 'scenarios': browser['scenarios'], 'tests': len(actual),
                 'browser_closed': browser.get('browser_closed'), 'page_errors': browser.get('page_errors'),
@@ -80,9 +83,12 @@ checks = {'frontend_all_passed': js.returncode == 0 and r['frontend']['tests'] >
           'durable_capture_mysql_executed': any(
               s['name'].endswith('.CapturaDurableMySqlIT') and s['tests'] >= 29 and all(
                   s[k] == 0 for k in ['failures', 'errors', 'skipped']) for s in r['failsafe']['suites'])}
+checks['biometria_migration_mysql_executed'] = any(s['name'].endswith('.MigracionBiometriaMySqlIT') and s['tests'] >= 1 and all(s[k] == 0 for k in ['failures','errors','skipped']) for s in r['failsafe']['suites'])
+checks['biometria_opencv_models_exercised'] = any(s['name'].endswith('.MotorFacialOpenCvAdapterTest') and s['tests'] >= 1 and all(s[k] == 0 for k in ['failures','errors','skipped']) for s in r['surefire']['suites'])
+checks['terminal_security_exercised'] = any(s['name'].endswith('.TerminalAsistenciaSeguridadTest') and s['tests'] >= 7 and all(s[k] == 0 for k in ['failures','errors','skipped']) for s in r['surefire']['suites'])
 r['fase3_checks'] = checks;
 r['passed'] = r['passed'] and all(checks.values());
-r['scope'] = 'FASE-3 completa: G0–G7; navegador real + Spring/MySQL aislados; flujo externo unico con tentativas obligatorias y recuperacion autenticada.'
+r['scope'] = 'FASE-3 G0–G7 + integracion facial y terminal /marcar-asistencia; navegador real y MySQL aislado; validacion biometrica con personas pendiente; flujo externo unico.'
 r['head'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
 text = json.dumps(r, ensure_ascii=False, indent=2) + '\n'
 if args.output: args.output.parent.mkdir(parents=True, exist_ok=True);args.output.write_text(text, encoding='utf8')

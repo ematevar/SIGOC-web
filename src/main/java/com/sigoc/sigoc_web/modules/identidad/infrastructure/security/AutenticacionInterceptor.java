@@ -37,14 +37,34 @@ public class AutenticacionInterceptor implements HandlerInterceptor {
     public static final String HEADER_CSRF = "X-CSRF-TOKEN";
 
     private final ConsultaUsuarioSesionPort usuarioPort;
+    private final java.time.Clock clock;
+    private static final Set<String> RUTAS_TERMINAL = Set.of("GET /api/terminal-asistencia", "POST /api/terminal-asistencia/retos", "POST /api/terminal-asistencia/marcar", "POST /api/terminal-asistencia/cerrar");
 
     public AutenticacionInterceptor(ConsultaUsuarioSesionPort usuarioPort) {
+        this(usuarioPort, java.time.Clock.systemUTC());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AutenticacionInterceptor(ConsultaUsuarioSesionPort usuarioPort, java.time.Clock clock) {
         this.usuarioPort = usuarioPort;
+        this.clock = clock;
     }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String ruta = request.getRequestURI().substring(request.getContextPath().length());
+        var terminal = SesionHttp.terminal(request);
+        if (terminal != null) {
+            if (!clock.instant().isBefore(terminal.expiraEn())) {
+                SesionHttp.invalidar(request);
+                escribirError(response, HttpStatus.UNAUTHORIZED, "La autorización del terminal venció. Solicita al residente que lo habilite nuevamente.");
+                return false;
+            }
+            if (!RUTAS_TERMINAL.contains(request.getMethod().toUpperCase()+" "+ruta)) {
+                escribirError(response, HttpStatus.FORBIDDEN, "Este terminal solo permite marcar asistencia. Cierra el terminal para iniciar otra sesión.");
+                return false;
+            }
+        }
         if (RUTAS_PUBLICAS.contains(ruta) || ruta.startsWith(PREFIJO_PUBLICO) || "OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }

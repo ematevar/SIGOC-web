@@ -3,6 +3,7 @@ package com.sigoc.sigoc_web.modules.personal.application.usecases;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.modules.personal.domain.models.Asistencia;
 import com.sigoc.sigoc_web.modules.personal.domain.models.Empleado;
+import com.sigoc.sigoc_web.modules.personal.domain.models.MetodoMarcacion;
 import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.personal.domain.ports.in.GestionarAsistenciaUseCase;
@@ -14,6 +15,7 @@ import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -80,23 +82,49 @@ public class GestionarAsistencia implements GestionarAsistenciaUseCase {
         if (empleado == null) {
             throw new ReglaNegocioException("El trabajador seleccionado no existe o está inactivo (RF-10).");
         }
-        if ((empleado.getFechaIngreso() != null && fecha.isBefore(empleado.getFechaIngreso()))
-                || (obra.getFechaInicioPlan() != null && fecha.isBefore(obra.getFechaInicioPlan()))
-                || (obra.getFechaFinPlan() != null && fecha.isAfter(obra.getFechaFinPlan()))) {
-            throw new ReglaNegocioException("La asistencia debe estar dentro de la vigencia laboral y del cronograma de obra.");
-        }
+        ReglasVigenciaAsistencia.verificar(empleado, obra, fecha);
         if (asistenciaPort.estaEnPeriodoCerrado(idObra, fecha)) {
             throw new ReglaNegocioException(
                     "No se puede registrar ni modificar asistencia en un periodo de planilla ya cerrado (RF-14).");
         }
-        if (asistenciaPort.findActivaByEmpleadoObraYFecha(idEmpleado, idObra, fecha).isPresent()) {
-            throw new ReglaNegocioException(
-                    "Ya existe asistencia registrada para este trabajador, obra y fecha (RF-11).");
+        Asistencia existente = asistenciaPort.findActivaByEmpleadoObraYFecha(idEmpleado, idObra, fecha).orElse(null);
+        if (existente != null) {
+            if (!tieneMarcaFacial(existente)) {
+                throw new ReglaNegocioException(
+                        "Ya existe asistencia registrada para este trabajador, obra y fecha (RF-11).");
+            }
+            return corregirMarcaFacial(existente, entradaFinal, salidaFinal, estNorm);
         }
 
         Asistencia nueva = new Asistencia(null, idEmpleado, idObra, fecha, entradaFinal, salidaFinal,
                 estNorm, true, null);
         return asistenciaPort.guardar(nueva);
+    }
+
+    private static boolean tieneMarcaFacial(Asistencia a) {
+        return a.getMetodoEntrada() == MetodoMarcacion.FACIAL || a.getMetodoSalida() == MetodoMarcacion.FACIAL;
+    }
+
+    /** Edición manual de una marca facial: cada hora que cambia pasa a MANUAL y pierde su confianza. */
+    private Asistencia corregirMarcaFacial(Asistencia a, LocalTime entrada, LocalTime salida, String estado) {
+        if (!mismaHora(a.getHoraEntrada(), entrada)) {
+            a.setHoraEntrada(entrada);
+            a.setMetodoEntrada(MetodoMarcacion.MANUAL);
+            a.setConfianzaEntrada(null);
+        }
+        if (!mismaHora(a.getHoraSalida(), salida)) {
+            a.setHoraSalida(salida);
+            a.setMetodoSalida(salida != null ? MetodoMarcacion.MANUAL : null);
+            a.setConfianzaSalida(null);
+        }
+        a.setEstado(estado);
+        return asistenciaPort.guardar(a);
+    }
+
+    /** El formulario manual trabaja con minutos; la marca facial guarda segundos. */
+    private static boolean mismaHora(LocalTime a, LocalTime b) {
+        return a == null || b == null ? a == b
+                : a.truncatedTo(ChronoUnit.MINUTES).equals(b.truncatedTo(ChronoUnit.MINUTES));
     }
 
     @Override
