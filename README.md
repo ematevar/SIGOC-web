@@ -62,6 +62,16 @@ mínimo (almacén y gerencia) y las obras con plazo vencido (gerencia). Cada per
 su propia cuenta con el botón **Avisos Telegram**. Sin `MS_NOTIFICACIONES_URL` y
 `NOTIFICACIONES_CLAVE_INTERNA` la función queda deshabilitada.
 
+## Reportes inteligentes
+
+En **Reportes**, gerencia y contabilidad tienen 5 análisis: riesgo de atraso, abastecimiento,
+anomalías, flujo de caja y personal. Los modelos viven en
+[ms-analitica](ms-analitica/README.md) y la lluvia pronosticada sale de la API pública
+[Open-Meteo](https://open-meteo.com/) (CC BY 4.0, uso no comercial). Se ubica por el nombre de
+la ciudad escrito al final de la ubicación de la obra. **El riesgo de atraso se entrena con
+datos sintéticos y es solo orientativo.** Sin `MS_ANALITICA_URL` y `ANALITICA_CLAVE_INTERNA`
+la función queda deshabilitada.
+
 ## Reconocimiento facial
 
 | Variable | Valores | Notas |

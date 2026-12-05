@@ -247,3 +247,13 @@ GitHub Actions y Docker cuando el archivo está en la rama principal.
   10 minutos y solo se guarda su hash. Se rechazan grupos y se envía texto plano.
 - Los avisos no incluyen montos ni datos personales; salen de SIGOC hacia Telegram.
 - La URL de la API de Telegram contiene el token: el adaptador nunca registra la excepción original.
+
+## Reportes inteligentes y API externa
+
+- `ms-analitica` exige `X-Api-Key`, no publica puertos, corre sin root, no tiene base de datos
+  y recibe solo identificadores y números (sin nombres ni DNI).
+- Los reportes requieren el permiso de reportes (GERENTE y CONTADOR), solo leen y tienen un
+  límite de 30 solicitudes por minuto y origen.
+- A Open-Meteo solo se envía el nombre de una ciudad y sus coordenadas, nunca la dirección
+  completa. La URL base es fija por configuración; si falla, el reporte sigue sin clima.
+- Los resultados son orientativos: no deben usarse solos para decidir sobre una persona.
