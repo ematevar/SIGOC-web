@@ -49,6 +49,12 @@ Consulta [la instalación limpia y la transición por BD sombra](docs/instalacio
 No ejecutes los scripts históricos como una cadena de instalación.
 Configura las credenciales de MySQL en `.env` según `.env.example`.
 
+## Lectura de facturas con IA
+
+El microservicio [ms-inteligencia](ms-inteligencia/README.md) lee la foto o el PDF de una
+factura con Gemini y SIGOC lo presenta como propuesta de compra en la vista **Compras**.
+Es opcional: sin configuración, la compra se registra a mano como siempre.
+
 ## Reconocimiento facial
 
 | Variable | Valores | Notas |

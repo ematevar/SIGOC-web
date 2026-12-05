@@ -124,3 +124,20 @@ y reglas de arquitectura.
 
 La imagen de la factura se envía a Google (Gemini) para leerla. Debe mencionarse en la
 documentación del sistema. La llave de Gemini solo vive en este servicio, nunca en SIGOC.
+
+## Integración con SIGOC
+
+SIGOC llama al servicio desde `POST /api/ia/facturas/lecturas` (rol ALMACENERO, máximo
+2 MB y 10 solicitudes por minuto y origen) y muestra la propuesta en **Compras**. No
+registra nada: la persona revisa y usa el registro de compras normal.
+
+Variables:
+
+| Dónde | Variable |
+|---|---|
+| `.env` de SIGOC | `MS_INTELIGENCIA_URL=http://localhost:8085` y `SERVICIO_CLAVE_INTERNA` |
+| `ms-inteligencia/.env` | `GEMINI_API_KEY` y la misma `SERVICIO_CLAVE_INTERNA` |
+
+Con Docker Compose la URL la fija `compose.yaml`, el puerto no se publica y la clave
+interna se toma del `.env` de la raíz. La llave de Gemini no se entrega a SIGOC.
+Por defecto el servicio solo escucha en `127.0.0.1`.
