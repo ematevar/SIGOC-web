@@ -17,6 +17,7 @@ services:
       SIGOC_BIOMETRIA_MOTOR: opencv
       MS_INTELIGENCIA_URL: "http://ms-inteligencia:8085"
       MS_NOTIFICACIONES_URL: "http://ms-notificaciones:8086"
+      MS_ANALITICA_URL: "http://ms-analitica:8087"
       SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-seguro}"
       PORT: "10000"
       SERVER_PORT: "10000"
@@ -61,6 +62,14 @@ services:
       NOTIFICACIONES_CLAVE_INTERNA: "${NOTIFICACIONES_CLAVE_INTERNA:-}"
     volumes:
       - notificaciones-datos:/app/data
+    restart: unless-stopped
+
+  # Modelos de los reportes inteligentes. Sin puertos publicados y sin base de datos.
+  ms-analitica:
+    build:
+      context: ./ms-analitica
+    environment:
+      ANALITICA_CLAVE_INTERNA: "${ANALITICA_CLAVE_INTERNA:-}"
     restart: unless-stopped
 
 volumes:

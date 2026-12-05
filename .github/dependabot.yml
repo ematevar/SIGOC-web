@@ -33,3 +33,11 @@ updates:
     directory: "/ms-notificaciones"
     schedule:
       interval: weekly
+  - package-ecosystem: maven
+    directory: "/ms-analitica"
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: "/ms-analitica"
+    schedule:
+      interval: weekly
