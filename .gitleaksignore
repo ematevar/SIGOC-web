@@ -1,0 +1,3 @@
+# Falsos positivos: hashes SHA-256 del inventario en docs/fase-0/baseline.json
+ffb3f7cc2fdec814a24f54afb0adeda0966c0a48:docs/fase-0/baseline.json:generic-api-key:1447
+ffb3f7cc2fdec814a24f54afb0adeda0966c0a48:docs/fase-0/baseline.json:sumologic-access-token:1450
