@@ -26,4 +26,5 @@ models
 
 # Otro contexto de construcción; además puede contener su propio .env.
 ms-inteligencia
+ms-notificaciones
 **/.env

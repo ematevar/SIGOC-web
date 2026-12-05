@@ -101,3 +101,21 @@ jobs:
         run: |
           chmod +x ./mvnw
           ./mvnw verify --batch-mode
+
+  ms-notificaciones:
+    name: Probar ms-notificaciones
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      - name: Compilar y probar
+        working-directory: ms-notificaciones
+        run: |
+          chmod +x ./mvnw
+          ./mvnw verify --batch-mode

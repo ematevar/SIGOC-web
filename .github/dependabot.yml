@@ -25,3 +25,11 @@ updates:
     directory: "/ms-inteligencia"
     schedule:
       interval: weekly
+  - package-ecosystem: maven
+    directory: "/ms-notificaciones"
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: "/ms-notificaciones"
+    schedule:
+      interval: weekly
