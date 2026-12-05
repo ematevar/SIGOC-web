@@ -65,6 +65,7 @@ POST /api/empleados/{id}/rostro
 POST /api/finanzas/egresos
 POST /api/finanzas/ingresos
 POST /api/finanzas/planillas/cerrar
+POST /api/ia/facturas/lecturas
 POST /api/materiales
 POST /api/obras
 POST /api/obras/{id}/cerrar

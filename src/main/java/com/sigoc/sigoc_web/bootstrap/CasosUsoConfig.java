@@ -281,6 +281,14 @@ public class CasosUsoConfig {
                 new GestionarCompra(compraPort, proveedorPort, obraPort, materialPort, registroFinanciero, clock), txManager);
     }
 
+    /** Sin proxy transaccional: la llamada a la IA no debe retener una transacción. */
+    @Bean
+    public com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.in.LeerFacturaUseCase leerFacturaUseCase(
+            com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.LectorFacturaPort lector, ProveedorPort proveedorPort,
+            com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CatalogoMaterialPort catalogo) {
+        return new com.sigoc.sigoc_web.modules.abastecimiento.application.usecases.LeerFacturaCompra(lector, proveedorPort, catalogo);
+    }
+
     @Bean
     public GestionarConsumoUseCase gestionarConsumoUseCase(ConsumoPort consumoPort, StockMaterialPort materialPort,
                                                            ConsultaPartidasApi partidaPort, ConsultaObrasApi obraPort, Clock clock,
