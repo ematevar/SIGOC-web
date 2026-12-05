@@ -1,5 +1,6 @@
 import {montarHtmlSeguro} from './core/dom-seguro.js?v=fase3';
 import {crearRegistro} from './registro.js?v=fase3';
+import {iniciarAvisosTelegram} from './capabilities/notificaciones/telegram.js?v=fase3';
 import {crearVistasObras} from './capabilities/obras/vistas.js?v=fase3';
 import {crearVistaClientes} from './capabilities/clientes/vista.js?v=fase3';
 import {crearVistasAbastecimiento} from './capabilities/abastecimiento/vistas.js?v=fase3';
@@ -429,6 +430,7 @@ document.addEventListener?.('keydown', e => {
 });
 globalThis.window?.matchMedia?.('(max-width: 900px)').addEventListener?.('change', () => alternarMenu(false));
 btnCancelarClave.onclick = () => modalClave.classList.add('hidden');
+iniciarAvisosTelegram({ api, documento: document, alAbrir: () => alternarMenu(false) });
 
 document.getElementById('formClave').onsubmit = async (e) => {
     e.preventDefault();
