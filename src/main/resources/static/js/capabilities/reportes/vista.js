@@ -1,5 +1,6 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 import {crearGraficos} from './graficos.js?v=fase3';
+import {montarReportesInteligentes} from './inteligentes.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistaReportes({api,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta}){
 const {renderReporteSvg}=crearGraficos({esc});
@@ -39,6 +40,29 @@ async function renderReportes() {
         <div class="card">
             <h3 id="rpTitulo">Resultado del Reporte</h3>
             <div class="table-wrap"><table id="rpTabla"></table></div>
+        </div>
+        <div class="card">
+            <h3>Reportes inteligentes</h3>
+            <div class="form-grid">
+                <div class="form-group"><label for="riTipo">Análisis</label>
+                    <select id="riTipo">
+                        <option value="RIESGO_ATRASO">Riesgo de atraso por obra</option>
+                        <option value="ABASTECIMIENTO">Abastecimiento y compra sugerida</option>
+                        <option value="ANOMALIAS">Anomalías de compras y consumos</option>
+                        <option value="FLUJO_CAJA">Flujo de caja proyectado</option>
+                        <option value="PERSONAL">Personal: casos a verificar</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" id="riGenerar" class="btn btn-primary">Analizar</button>
+                    <button type="button" id="riPDF" class="btn btn-secondary">PDF</button>
+                    <button type="button" id="riXLSX" class="btn btn-success">Excel</button>
+                    <button type="button" id="riCSV" class="btn btn-secondary">CSV</button>
+                </div>
+            </div>
+            <p id="riEstado" role="status"></p>
+            <ul id="riNotas"></ul>
+            <div class="table-wrap"><table id="riTabla"></table></div>
         </div>`);
 
     function queryParams() {
@@ -73,6 +97,8 @@ async function renderReportes() {
         p.set('formato', b.dataset.exp);
         window.location.href = `/api/reportes/exportar?${p.toString()}`;
     });
+    montarReportesInteligentes({api, documento: document, mostrarAlerta,
+        descargar: url => { window.location.href = url; }});
     await cargarReporte();
 }
 
