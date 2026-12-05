@@ -235,3 +235,15 @@ git config core.hooksPath .githooks
 
 Dependabot (`.github/dependabot.yml`) propone actualizaciones semanales de Maven, npm,
 GitHub Actions y Docker cuando el archivo está en la rama principal.
+
+## Microservicios de IA y notificaciones
+
+- Ambos exigen una clave interna (`X-Api-Key`), no publican puertos en Compose y corren sin root.
+  SIGOC solo les envía la clave por HTTPS, salvo en localhost o en la red interna de contenedores.
+- La llave de Gemini y el token de Telegram viven solo en el `.env` de su microservicio.
+- La factura se envía a Google para leerla; la pantalla lo avisa. No se guarda en SIGOC.
+- Lecturas con IA y acciones de Telegram: 10 solicitudes por minuto y origen.
+- Vínculo de Telegram: el destinatario sale de la sesión; el enlace es de un solo uso, vence en
+  10 minutos y solo se guarda su hash. Se rechazan grupos y se envía texto plano.
+- Los avisos no incluyen montos ni datos personales; salen de SIGOC hacia Telegram.
+- La URL de la API de Telegram contiene el token: el adaptador nunca registra la excepción original.

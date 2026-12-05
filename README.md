@@ -55,6 +55,13 @@ El microservicio [ms-inteligencia](ms-inteligencia/README.md) lee la foto o el P
 factura con Gemini y SIGOC lo presenta como propuesta de compra en la vista **Compras**.
 Es opcional: sin configuración, la compra se registra a mano como siempre.
 
+## Avisos por Telegram
+
+El microservicio [ms-notificaciones](ms-notificaciones/README.md) envía a Telegram el stock
+mínimo (almacén y gerencia) y las obras con plazo vencido (gerencia). Cada persona vincula
+su propia cuenta con el botón **Avisos Telegram**. Sin `MS_NOTIFICACIONES_URL` y
+`NOTIFICACIONES_CLAVE_INTERNA` la función queda deshabilitada.
+
 ## Reconocimiento facial
 
 | Variable | Valores | Notas |
