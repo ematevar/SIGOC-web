@@ -37,6 +37,8 @@ GET /api/proveedores
 GET /api/public/pagos/{codigoPago}
 GET /api/public/pagos/{codigoPago}/pdf
 GET /api/reportes
+GET /api/reportes-inteligentes
+GET /api/reportes-inteligentes/exportar
 GET /api/reportes/exportar
 GET /api/roles
 GET /api/terminal-asistencia

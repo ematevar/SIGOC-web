@@ -130,6 +130,16 @@ import java.time.ZoneId;
 @Configuration
 @org.springframework.scheduling.annotation.EnableScheduling
 public class CasosUsoConfig {
+    /** Sin proxy transaccional: llama a servicios externos y cada consulta abre su propia lectura. */
+    @Bean
+    public com.sigoc.sigoc_web.read.reportes.api.GenerarReporteInteligenteUseCase generarReporteInteligenteUseCase(
+            com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosAnaliticaPort datos,
+            com.sigoc.sigoc_web.read.reportes.domain.ports.out.ModelosAnaliticosPort modelos,
+            com.sigoc.sigoc_web.read.reportes.domain.ports.out.ClimaPort clima,
+            ExportadorReportePort exportador, Clock clock){
+        return new com.sigoc.sigoc_web.read.reportes.application.usecases.GestionarReporteInteligente(datos,modelos,clima,exportador,clock);
+    }
+
     @Bean
     public com.sigoc.sigoc_web.support.notificaciones.api.VinculoAvisosUseCase vinculoAvisosUseCase(
             com.sigoc.sigoc_web.support.notificaciones.domain.ports.out.MensajeriaPort mensajeria){
