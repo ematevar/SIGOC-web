@@ -1,4 +1,5 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
+import {prepararArchivo,aplicarPropuesta} from './factura-ia.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistasAbastecimiento({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta,cargarAlertasStock}){
 async function renderMateriales() {
@@ -129,6 +130,12 @@ async function renderCompras() {
         ${puedeEscribir ? `
         <div class="card">
             <h3>Registrar Compra de Material (RF-07)</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>Leer factura con IA (foto o PDF, máx. 2 MB)</label><input id="coArchivoIa" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+                <div class="form-group"><button type="button" id="btnLeerFactura" class="btn btn-secondary">Leer y proponer</button></div>
+            </div>
+            <small>El archivo se envía a Google (Gemini) para leerlo. Revisa todos los datos antes de registrar.</small>
+            <div id="coAvisosIa" class="alert alert-warning hidden" style="margin:10px 0;"></div>
             <form id="formCompra">
                 <div class="form-grid">
                     <div class="form-group"><label>Proveedor</label><select id="coProv">${proveedores.map(p => `<option value="${p.idProveedor}">${esc(p.razonSocial)}</option>`).join('')}</select></div>
@@ -176,7 +183,7 @@ async function renderCompras() {
         });
         document.getElementById('coTotalTxt').textContent = `Total Compra: S/ ${total.toFixed(2)}`;
     }
-    function agregarFilaCompra() {
+    function agregarFilaCompra(leido) {
         const tr = document.createElement('tr');
         montarHtmlSeguro(tr, `
             <td><select class="ci-mat">${matOpciones}</select><small class="ci-ref" style="display:block;color:var(--muted,#64748b);margin-top:4px;"></small></td>
@@ -197,6 +204,7 @@ async function renderCompras() {
         actualizarRefMat();
         tr.querySelector('.ci-cant').oninput = recalcularTotalCompra;
         tr.querySelector('.ci-precio').oninput = recalcularTotalCompra;
+        if (leido) aplicarPropuesta.fila(tr, leido, document);
         tr.querySelector('.ci-del').onclick = () => {
             if (tbItems.querySelectorAll('tr').length > 1) {
                 tr.remove();
@@ -207,7 +215,24 @@ async function renderCompras() {
         recalcularTotalCompra();
     }
     agregarFilaCompra();
-    document.getElementById('btnAddItemCompra').onclick = agregarFilaCompra;
+    document.getElementById('btnAddItemCompra').onclick = () => agregarFilaCompra();
+    const btnLeer = document.getElementById('btnLeerFactura');
+    btnLeer.onclick = async () => {
+        const archivo = document.getElementById('coArchivoIa').files[0];
+        if (!archivo) return mostrarAlerta('Elige la foto o el PDF de la factura.', 'error');
+        btnLeer.disabled = true;
+        btnLeer.textContent = 'Leyendo…';
+        try {
+            const cuerpo = new FormData();
+            cuerpo.append('archivo', await prepararArchivo(archivo));
+            const propuesta = await api('/api/ia/facturas/lecturas', { method: 'POST', body: cuerpo });
+            if (!esVistaActual()) return;
+            aplicarPropuesta.formulario(propuesta, document, tbItems, agregarFilaCompra);
+            recalcularTotalCompra();
+            mostrarAlerta('Propuesta cargada. Revísala antes de registrar la compra.');
+        } catch (err) { mostrarAlerta(err.message, 'error'); }
+        finally { btnLeer.disabled = false; btnLeer.textContent = 'Leer y proponer'; }
+    };
 
     document.getElementById('formCompra').onsubmit = async (e) => {
         e.preventDefault();
