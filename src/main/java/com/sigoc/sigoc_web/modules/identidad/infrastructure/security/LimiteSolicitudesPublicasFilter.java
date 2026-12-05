@@ -46,8 +46,10 @@ public final class LimiteSolicitudesPublicasFilter extends OncePerRequestFilter 
             throws ServletException,IOException {
         String ruta=request.getRequestURI().substring(request.getContextPath().length());
         boolean auth=ruta.equals("/api/auth/login")||ruta.equals("/api/auth/captcha");
-        if((auth||ruta.startsWith("/api/public/"))
-                &&!permitir(request.getRemoteAddr()+"|"+(auth?"auth":"pago"),auth?120:60)){
+        // Cada lectura con IA consume cuota externa: límite más estricto.
+        boolean ia=ruta.startsWith("/api/ia/");
+        if((auth||ia||ruta.startsWith("/api/public/"))
+                &&!permitir(request.getRemoteAddr()+"|"+(auth?"auth":ia?"ia":"pago"),auth?120:ia?10:60)){
             response.setStatus(429);response.setHeader("Retry-After","60");
             response.setContentType("application/json");response.setCharacterEncoding("UTF-8");
             response.getWriter().write("{\"mensaje\":\"Demasiadas solicitudes desde este origen. Espera un minuto.\"}");
