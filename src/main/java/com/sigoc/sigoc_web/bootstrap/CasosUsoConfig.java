@@ -128,7 +128,34 @@ import java.time.ZoneId;
  * libres de dependencias de Spring/Jakarta.
  */
 @Configuration
+@org.springframework.scheduling.annotation.EnableScheduling
 public class CasosUsoConfig {
+    @Bean
+    public com.sigoc.sigoc_web.support.notificaciones.api.VinculoAvisosUseCase vinculoAvisosUseCase(
+            com.sigoc.sigoc_web.support.notificaciones.domain.ports.out.MensajeriaPort mensajeria){
+        return new com.sigoc.sigoc_web.support.notificaciones.application.GestionarVinculoAvisos(mensajeria);
+    }
+
+    @Bean
+    public com.sigoc.sigoc_web.support.notificaciones.api.AvisosOperativosUseCase avisosOperativosUseCase(
+            com.sigoc.sigoc_web.support.notificaciones.domain.ports.out.MensajeriaPort mensajeria,
+            com.sigoc.sigoc_web.modules.identidad.domain.ports.out.AdministracionUsuariosPort usuarios,
+            com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.CatalogoMaterialPort materiales,
+            com.sigoc.sigoc_web.modules.obras.domain.ports.out.AdministracionObraPort obras,
+            Clock clock){
+        com.sigoc.sigoc_web.modules.identidad.api.ConsultaDestinatariosApi destinatarios=roles->usuarios.findAll().stream()
+                .filter(u->u.isActivo() && !u.isRequiereCambioClave()
+                        && com.sigoc.sigoc_web.domain.models.RolSistema.desde(u.getRol()).filter(roles::contains).isPresent())
+                .map(u->u.getIdUsuario()).toList();
+        com.sigoc.sigoc_web.modules.abastecimiento.api.ConsultaAlertasStockApi stock=()->materiales.findAlertasStockMinimo().stream()
+                .map(m->new com.sigoc.sigoc_web.modules.abastecimiento.api.ConsultaAlertasStockApi.AlertaStock(
+                        m.getIdMaterial(),m.getNombre(),m.getStockActual(),m.getStockMinimo(),m.getUnidadMedida())).toList();
+        com.sigoc.sigoc_web.modules.obras.api.ConsultaObrasActivasApi activas=()->obras.findAllActivas().stream()
+                .map(x->new com.sigoc.sigoc_web.modules.obras.api.ObraVista(x.getIdObra(),x.getIdCliente(),x.getNombre(),x.getCliente(),
+                        x.getPresupuestoTotal(),x.getFechaInicioPlan(),x.getFechaFinPlan(),x.getEstado(),x.isActivo(),x.isOperable())).toList();
+        return new com.sigoc.sigoc_web.support.notificaciones.application.EmitirAvisosOperativos(mensajeria,destinatarios,stock,activas,clock);
+    }
+
     @Bean
     public ConsultaAvanceValorizableApi consultaAvanceValorizable(PartidaPort partidas,AvancePartidaPort avances){return new com.sigoc.sigoc_web.modules.obras.application.ConsultaAvanceValorizable(partidas,avances);}
 

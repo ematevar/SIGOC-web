@@ -2,6 +2,7 @@ DELETE /api/clientes/{id}
 DELETE /api/empleados/{id}
 DELETE /api/empleados/{id}/rostro
 DELETE /api/materiales/{id}
+DELETE /api/notificaciones/vinculo
 DELETE /api/obras/{id}
 DELETE /api/partidas/materiales/{idPartidaMaterial}
 DELETE /api/partidas/{id}
@@ -25,6 +26,7 @@ GET /api/finanzas/planillas
 GET /api/finanzas/planillas/preview
 GET /api/materiales
 GET /api/materiales/alertas
+GET /api/notificaciones/vinculo
 GET /api/obras
 GET /api/pagos
 GET /api/pagos/capturas/pendientes
@@ -67,6 +69,8 @@ POST /api/finanzas/ingresos
 POST /api/finanzas/planillas/cerrar
 POST /api/ia/facturas/lecturas
 POST /api/materiales
+POST /api/notificaciones/vinculo
+POST /api/notificaciones/vinculo/prueba
 POST /api/obras
 POST /api/obras/{id}/cerrar
 POST /api/pagos

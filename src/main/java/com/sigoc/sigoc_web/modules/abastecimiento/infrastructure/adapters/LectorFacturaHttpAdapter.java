@@ -2,6 +2,7 @@ package com.sigoc.sigoc_web.modules.abastecimiento.infrastructure.adapters;
 
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.models.LecturaFactura;
 import com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.LectorFacturaPort;
+import com.sigoc.sigoc_web.shared.kernel.OrigenInterno;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ServicioNoDisponibleException;
 import org.slf4j.Logger;
@@ -16,7 +17,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
-import java.net.URI;
 import java.time.Duration;
 
 /** Cliente del contrato v1 de ms-inteligencia. La llave de Gemini nunca vive en SIGOC. */
@@ -38,23 +38,11 @@ public class LectorFacturaHttpAdapter implements LectorFacturaPort {
             this.http = null;
             return;
         }
-        validarOrigen(base);
+        OrigenInterno.validar(base, "MS_INTELIGENCIA_URL");
         var tiempos = new SimpleClientHttpRequestFactory();
         tiempos.setConnectTimeout(Duration.ofSeconds(5));
         tiempos.setReadTimeout(Duration.ofSeconds(Math.max(5, timeoutSegundos)));
         this.http = RestClient.builder().baseUrl(base).requestFactory(tiempos).build();
-    }
-
-    /** La clave interna no puede viajar sin cifrar fuera de la máquina o de la red de contenedores. */
-    private static void validarOrigen(String base) {
-        URI uri = URI.create(base);
-        String host = uri.getHost();
-        boolean local = host != null && (host.equals("localhost") || host.equals("127.0.0.1") || !host.contains("."));
-        if (host == null || uri.getUserInfo() != null
-                || !("https".equals(uri.getScheme()) || ("http".equals(uri.getScheme()) && local))) {
-            throw new IllegalArgumentException(
-                    "MS_INTELIGENCIA_URL debe usar HTTPS, salvo en localhost o en la red interna de contenedores.");
-        }
     }
 
     @Override
