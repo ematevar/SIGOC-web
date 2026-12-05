@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.modules.cobranza.infrastructure.controllers;
 
+import jakarta.validation.constraints.Size;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarComprobanteUseCase;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarValorizacionUseCase;
@@ -62,9 +63,9 @@ public class ValorizacionController {
     @ResponseStatus(HttpStatus.CREATED)
     public ComprobanteResponse emitirComprobante(UsuarioSesion actor,
                                                  @PathVariable Integer idValorizacion,
-                                                 @RequestBody(required = false) EmitirComprobanteRequest body,
-                                                 @RequestParam(required = false) String tipoComprobante,
-                                                 @RequestParam(required = false) String serieNumero) {
+                                                 @Valid @RequestBody(required = false) EmitirComprobanteRequest body,
+                                                 @RequestParam(required = false) @Size(max = 30) String tipoComprobante,
+                                                 @RequestParam(required = false) @Size(max = 25) String serieNumero) {
         String tipo = body != null ? body.tipoComprobante() : tipoComprobante;
         String serie = body != null ? body.serieNumero() : serieNumero;
         return ComprobanteResponse.de(gestionarComprobante.emitir(actor, idValorizacion, tipo, serie));

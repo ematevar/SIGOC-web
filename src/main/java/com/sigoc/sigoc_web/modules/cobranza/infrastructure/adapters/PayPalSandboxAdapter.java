@@ -2,6 +2,8 @@ package com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters;
 
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PasarelaPagoExternaPort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -21,6 +23,8 @@ import java.util.Map;
  */
 @Component
 public class PayPalSandboxAdapter implements PasarelaPagoExternaPort {
+
+    private static final Logger LOG = LoggerFactory.getLogger(PayPalSandboxAdapter.class);
 
     private final RestClient restClient;
     private final String clientId;
@@ -91,7 +95,8 @@ public class PayPalSandboxAdapter implements PasarelaPagoExternaPort {
             String approvalUrl = extraerLinkAprobacion(resp.get("links"));
             return new OrdenExterna(id, status, approvalUrl);
         } catch (RestClientException ex) {
-            throw new ReglaNegocioException("Error al crear orden en PayPal Sandbox: " + ex.getMessage());
+            LOG.warn("PayPal rechazó la creación de la orden", ex);
+            throw new ReglaNegocioException("No se pudo crear la orden en PayPal. Inténtalo nuevamente.");
         }
     }
 
@@ -196,7 +201,8 @@ public class PayPalSandboxAdapter implements PasarelaPagoExternaPort {
             }
             return resp.get("access_token").toString();
         } catch (RestClientException ex) {
-            throw new ReglaNegocioException("Error de autenticación con PayPal Sandbox: " + ex.getMessage());
+            LOG.warn("PayPal rechazó la autenticación del servidor", ex);
+            throw new ReglaNegocioException("El pago con PayPal no está disponible en este momento.");
         }
     }
 

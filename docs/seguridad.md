@@ -134,14 +134,12 @@ despliegue elegido. Las pruebas locales no certifican un proxy externo.
 
 ## Cuenta MySQL compartida y secreto histórico
 
-El propietario ha decidido conservar por ahora la contraseña compartida y
-solicita retirar el secreto del historial en un trabajo separado. Esa limpieza
-todavía no se ejecuta en este PR y no invalida copias anteriores de la contraseña.
-No se declara cerrado el riesgo de la credencial expuesta ni se cambian accesos
-de otros proyectos. Para un despliegue productivo, sigue pendiente resolver esa
-exposición y utilizar cuentas exclusivas con privilegios mínimos.
+La contraseña que figuró en el historial fue rotada en el servidor en diciembre
+de 2026. Siguen pendientes las cuentas exclusivas con privilegios mínimos: la
+aplicación no debe conectarse como `root`. La configuración privada vive en
+`.env`, nunca en Git.
 
-Si se autoriza posteriormente, la rotación requiere coordinar a los consumidores:
+Para completar la separación de cuentas, coordina a los consumidores:
 
 1. Identificar las aplicaciones y personas que la utilizan y acordar el corte.
 2. Preparar credenciales exclusivas de SIGOC con el script
@@ -217,3 +215,23 @@ La recuperación está disponible mediante API autenticada con el permiso
 PROCESAR_PAGO (CONTADOR), sesión revalidada, CSRF y evidencia de hasta 2 MB.
 Se conserva auditoría y versión esperada. No se añadió una pantalla de gestión;
 el contrato HTTP y el procedimiento están en el runbook actualizado.
+
+## Cabeceras, secretos y dependencias
+
+`CabecerasSeguridadFilter` envía en todas las respuestas Content-Security-Policy,
+`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Permissions-Policy`;
+las rutas `/api/**` añaden `Cache-Control: no-store`. HSTS sólo se envía por HTTPS con
+el perfil `prod` (`sigoc.web.hsts-segundos`). Los scripts deben servirse como archivos
+del propio origen: la política bloquea scripts y manejadores en línea. Los estilos en
+línea permanecen permitidos porque las vistas usan atributos `style`.
+
+El flujo `seguridad.yml` busca secretos con gitleaks en cada push y pull request.
+Para revisar antes de cada commit, instala gitleaks y activa el hook una vez por clon:
+
+```powershell
+winget install Gitleaks.Gitleaks
+git config core.hooksPath .githooks
+```
+
+Dependabot (`.github/dependabot.yml`) propone actualizaciones semanales de Maven, npm,
+GitHub Actions y Docker cuando el archivo está en la rama principal.
