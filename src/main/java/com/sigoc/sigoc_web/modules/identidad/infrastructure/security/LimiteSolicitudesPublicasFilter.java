@@ -48,8 +48,10 @@ public final class LimiteSolicitudesPublicasFilter extends OncePerRequestFilter 
         boolean auth=ruta.equals("/api/auth/login")||ruta.equals("/api/auth/captcha");
         // Cada lectura con IA consume cuota externa: límite más estricto.
         boolean ia=ruta.startsWith("/api/ia/");
-        if((auth||ia||ruta.startsWith("/api/public/"))
-                &&!permitir(request.getRemoteAddr()+"|"+(auth?"auth":ia?"ia":"pago"),auth?120:ia?10:60)){
+        // Generar enlaces o enviar pruebas por Telegram tambien consume cuota externa.
+        boolean avisos=ruta.startsWith("/api/notificaciones/")&&"POST".equals(request.getMethod());
+        if((auth||ia||avisos||ruta.startsWith("/api/public/"))
+                &&!permitir(request.getRemoteAddr()+"|"+(auth?"auth":ia?"ia":avisos?"avisos":"pago"),auth?120:ia||avisos?10:60)){
             response.setStatus(429);response.setHeader("Retry-After","60");
             response.setContentType("application/json");response.setCharacterEncoding("UTF-8");
             response.getWriter().write("{\"mensaje\":\"Demasiadas solicitudes desde este origen. Espera un minuto.\"}");
