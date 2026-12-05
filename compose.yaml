@@ -15,6 +15,7 @@ services:
       DB_MIGRATOR_PASSWORD: "${DB_MIGRATOR_PASSWORD:-${DB_PASSWORD}}"
       SIGOC_BIOMETRIA_CLAVE: "${SIGOC_BIOMETRIA_CLAVE:-}"
       SIGOC_BIOMETRIA_MOTOR: opencv
+      MS_INTELIGENCIA_URL: "http://ms-inteligencia:8085"
       SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-seguro}"
       PORT: "10000"
       SERVER_PORT: "10000"
@@ -34,3 +35,14 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     stop_grace_period: 30s
+
+  # Sin puertos publicados: solo SIGOC lo alcanza por la red interna.
+  ms-inteligencia:
+    build:
+      context: ./ms-inteligencia
+    env_file:
+      # Aquí vive GEMINI_API_KEY; SIGOC no la recibe.
+      - path: ./ms-inteligencia/.env
+        required: false
+    environment:
+      SERVICIO_CLAVE_INTERNA: "${SERVICIO_CLAVE_INTERNA:-}"

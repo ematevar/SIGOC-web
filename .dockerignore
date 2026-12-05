@@ -23,3 +23,7 @@ secrets/
 .local/tls/
 
 models
+
+# Otro contexto de construcción; además puede contener su propio .env.
+ms-inteligencia
+**/.env
