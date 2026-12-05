@@ -50,8 +50,11 @@ public final class LimiteSolicitudesPublicasFilter extends OncePerRequestFilter 
         boolean ia=ruta.startsWith("/api/ia/");
         // Generar enlaces o enviar pruebas por Telegram tambien consume cuota externa.
         boolean avisos=ruta.startsWith("/api/notificaciones/")&&"POST".equals(request.getMethod());
-        if((auth||ia||avisos||ruta.startsWith("/api/public/"))
-                &&!permitir(request.getRemoteAddr()+"|"+(auth?"auth":ia?"ia":avisos?"avisos":"pago"),auth?120:ia||avisos?10:60)){
+        // Cada reporte inteligente consulta modelos y la API de clima.
+        boolean analitica=ruta.startsWith("/api/reportes-inteligentes");
+        if((auth||ia||avisos||analitica||ruta.startsWith("/api/public/"))
+                &&!permitir(request.getRemoteAddr()+"|"+(auth?"auth":ia?"ia":avisos?"avisos":analitica?"analitica":"pago"),
+                auth?120:ia||avisos?10:analitica?30:60)){
             response.setStatus(429);response.setHeader("Retry-After","60");
             response.setContentType("application/json");response.setCharacterEncoding("UTF-8");
             response.getWriter().write("{\"mensaje\":\"Demasiadas solicitudes desde este origen. Espera un minuto.\"}");
