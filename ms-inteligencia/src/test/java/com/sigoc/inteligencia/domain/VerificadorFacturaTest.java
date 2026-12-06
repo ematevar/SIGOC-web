@@ -39,6 +39,16 @@ class VerificadorFacturaTest {
     }
 
     @Test
+    void avisaSiLaMonedaEstaAusenteOEnBlanco() {
+        for (String moneda : new String[]{null, "", " "}) {
+            var f = new FacturaLeida("20131312955", "Proveedor", "FACTURA", "F001-1", HOY, moneda,
+                    List.of(item("Cemento", "1", "10", "10")), BigDecimal.TEN, null, BigDecimal.TEN, null);
+            assertThat(verificador.verificar(f, HOY).advertencias())
+                    .contains("No se pudo leer la moneda del comprobante.");
+        }
+    }
+
+    @Test
     void rucConDigitoVerificadorIncorrectoGeneraAdvertencia() {
         var f = factura("20131312956", "F001-1", HOY, List.of(item("Arena", "1", "10", "10")), "10", "1.80", "11.80");
 

@@ -1,6 +1,8 @@
 package com.sigoc.notificaciones.application.service;
 
 import com.sigoc.notificaciones.application.port.MensajeriaPort;
+import com.sigoc.notificaciones.application.port.BandejaTelegramPort.Comando;
+import com.sigoc.notificaciones.application.port.BandejaTelegramPort.Mensaje;
 import com.sigoc.notificaciones.application.port.RepositorioPort;
 import org.springframework.stereotype.Service;
 
@@ -56,23 +58,32 @@ public class VinculoService {
     }
 
     /** Solo atiende chats privados: en un grupo, los avisos quedarían a la vista de terceros. */
-    public void procesar(MensajeriaPort.Actualizacion actualizacion) {
+    public static Mensaje preparar(MensajeriaPort.Actualizacion actualizacion) {
         if (!actualizacion.privado() || actualizacion.texto() == null) {
-            return;
+            return new Mensaje(actualizacion.id(), actualizacion.chatId(), Comando.IGNORAR, null);
         }
         String texto = actualizacion.texto().strip();
         if (texto.startsWith("/start ")) {
-            boolean ok = repositorio.consumirToken(hash(texto.substring(7).strip()),
-                    actualizacion.chatId(), reloj.instant()).isPresent();
-            mensajeria.enviar(actualizacion.chatId(), ok
-                    ? "Cuenta de SIGOC vinculada. Envía /stop para dejar de recibir avisos."
-                    : "El enlace no es válido o venció. Genera uno nuevo desde SIGOC.");
-        } else if (texto.equals("/stop")) {
-            repositorio.eliminarChat(actualizacion.chatId());
-            mensajeria.enviar(actualizacion.chatId(), "Ya no recibirás avisos de SIGOC en este chat.");
-        } else {
-            mensajeria.enviar(actualizacion.chatId(), "Para vincular tu cuenta, usa el enlace que genera SIGOC.");
+            return new Mensaje(actualizacion.id(), actualizacion.chatId(), Comando.VINCULAR,
+                    hash(texto.substring(7).strip()));
         }
+        return new Mensaje(actualizacion.id(), actualizacion.chatId(),
+                texto.equals("/stop") ? Comando.DESVINCULAR : Comando.AYUDA, null);
+    }
+
+    /** Solo se invoca dentro de la transacción de ProcesarTelegramService. */
+    String aplicar(Mensaje mensaje) {
+        return switch (mensaje.comando()) {
+            case IGNORAR -> null;
+            case AYUDA -> "Para vincular tu cuenta, usa el enlace que genera SIGOC.";
+            case VINCULAR -> repositorio.consumirToken(mensaje.tokenHash(), mensaje.chatId(), reloj.instant()).isPresent()
+                    ? "Cuenta de SIGOC vinculada. Envía /stop para dejar de recibir avisos."
+                    : "El enlace no es válido o venció. Genera uno nuevo desde SIGOC.";
+            case DESVINCULAR -> {
+                repositorio.eliminarChat(mensaje.chatId());
+                yield "Ya no recibirás avisos de SIGOC en este chat.";
+            }
+        };
     }
 
     private static String hash(String token) {

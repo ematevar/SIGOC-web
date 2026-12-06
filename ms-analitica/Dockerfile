@@ -5,11 +5,14 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:21-jre
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 sigoc \
     && useradd --system --uid 10001 --gid sigoc --no-create-home --shell /usr/sbin/nologin sigoc
 WORKDIR /app
 COPY --chown=10001:10001 --from=build /app/target/*.jar app.jar
 ENV SERVER_ADDRESS=0.0.0.0
 EXPOSE 8087
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 CMD curl -fsS --max-time 4 http://localhost:8087/actuator/health || exit 1
 USER 10001:10001
 ENTRYPOINT ["java", "-jar", "app.jar"]

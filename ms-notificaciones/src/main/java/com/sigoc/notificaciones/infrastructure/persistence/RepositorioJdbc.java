@@ -87,6 +87,13 @@ public class RepositorioJdbc implements RepositorioPort {
     }
 
     @Override
+    public boolean reservarIntento(long id, int intentosEsperados, Instant ahora, Instant recuperarDesde) {
+        return jdbc.update("UPDATE envio SET intentos=intentos+1,proximo_intento=? "
+                        + "WHERE id=? AND estado='PENDIENTE' AND intentos=? AND intentos<5 AND proximo_intento<=?",
+                marca(recuperarDesde), id, intentosEsperados, marca(ahora)) == 1;
+    }
+
+    @Override
     public void marcar(long id, String estado, int intentos, Instant proximoIntento) {
         jdbc.update("UPDATE envio SET estado=?, intentos=?, proximo_intento=? WHERE id=?",
                 estado, intentos, marca(proximoIntento), id);

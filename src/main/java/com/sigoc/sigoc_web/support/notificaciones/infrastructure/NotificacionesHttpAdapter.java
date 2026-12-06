@@ -7,7 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import jakarta.annotation.PreDestroy;
+import java.net.http.HttpClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -26,6 +28,7 @@ public class NotificacionesHttpAdapter implements MensajeriaPort {
     private static final String NO_DISPONIBLE = "Los avisos por Telegram no están disponibles en este momento.";
 
     private final RestClient http;
+    private final HttpClient transporte;
     private final String clave;
 
     public NotificacionesHttpAdapter(@Value("${sigoc.notificaciones.url:}") String url,
@@ -34,11 +37,12 @@ public class NotificacionesHttpAdapter implements MensajeriaPort {
         String base = url == null ? "" : url.trim();
         if (base.isEmpty() || this.clave.isEmpty()) {
             this.http = null;
+            this.transporte = null;
             return;
         }
         OrigenInterno.validar(base, "MS_NOTIFICACIONES_URL");
-        var tiempos = new SimpleClientHttpRequestFactory();
-        tiempos.setConnectTimeout(Duration.ofSeconds(3));
+        this.transporte = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+        var tiempos = new JdkClientHttpRequestFactory(transporte);
         tiempos.setReadTimeout(Duration.ofSeconds(15));
         this.http = RestClient.builder().baseUrl(base).requestFactory(tiempos).build();
     }
@@ -47,6 +51,11 @@ public class NotificacionesHttpAdapter implements MensajeriaPort {
     }
 
     private record Encolados(int encolados) {
+    }
+
+    @PreDestroy
+    public void cerrar() {
+        if (transporte != null) transporte.shutdownNow();
     }
 
     @Override

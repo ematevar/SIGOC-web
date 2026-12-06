@@ -10,7 +10,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import jakarta.annotation.PreDestroy;
+import java.net.http.HttpClient;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
@@ -27,6 +29,7 @@ public class LectorFacturaHttpAdapter implements LectorFacturaPort {
     private static final String NO_DISPONIBLE = "La lectura con IA no está disponible. Registra la compra a mano.";
 
     private final RestClient http;
+    private final HttpClient transporte;
     private final String clave;
 
     public LectorFacturaHttpAdapter(@Value("${sigoc.ia.url:}") String url,
@@ -36,13 +39,19 @@ public class LectorFacturaHttpAdapter implements LectorFacturaPort {
         String base = url == null ? "" : url.trim();
         if (base.isEmpty() || this.clave.isEmpty()) {
             this.http = null;
+            this.transporte = null;
             return;
         }
         OrigenInterno.validar(base, "MS_INTELIGENCIA_URL");
-        var tiempos = new SimpleClientHttpRequestFactory();
-        tiempos.setConnectTimeout(Duration.ofSeconds(5));
-        tiempos.setReadTimeout(Duration.ofSeconds(Math.max(5, timeoutSegundos)));
+        this.transporte = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+        var tiempos = new JdkClientHttpRequestFactory(transporte);
+        tiempos.setReadTimeout(Duration.ofSeconds(Math.max(5, Math.min(90, timeoutSegundos))));
         this.http = RestClient.builder().baseUrl(base).requestFactory(tiempos).build();
+    }
+
+    @PreDestroy
+    public void cerrar() {
+        if (transporte != null) transporte.shutdownNow();
     }
 
     @Override

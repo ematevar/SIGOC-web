@@ -1,6 +1,9 @@
 package com.sigoc.notificaciones;
 
 import com.sigoc.notificaciones.application.port.MensajeriaPort;
+import com.sigoc.notificaciones.application.port.BandejaTelegramPort;
+import com.sigoc.notificaciones.infrastructure.persistence.RepositorioJdbc;
+import com.sigoc.notificaciones.application.service.ProcesarTelegramService;
 import com.sigoc.notificaciones.application.service.EnvioService;
 import com.sigoc.notificaciones.application.service.VinculoService;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,9 +14,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Duration;
+import java.time.Clock;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,12 +39,19 @@ class NotificacionesServicioTest {
     @Autowired VinculoService vinculos;
     @Autowired EnvioService envios;
     @Autowired JdbcTemplate jdbc;
+    @Autowired BandejaTelegramPort bandeja;
+    @Autowired ProcesarTelegramService procesador;
+    @MockitoSpyBean RepositorioJdbc repositorio;
     @MockitoBean MensajeriaPort mensajeria;
+    private long siguiente;
 
     @BeforeEach
     void limpiar() {
         jdbc.update("DELETE FROM envio");
         jdbc.update("DELETE FROM vinculo");
+        jdbc.update("DELETE FROM telegram_entrada");
+        jdbc.update("UPDATE telegram_cursor SET siguiente=0");
+        siguiente = 0;
         when(mensajeria.configurada()).thenReturn(true);
         when(mensajeria.nombreBot()).thenReturn("sigoc_bot");
         when(mensajeria.enviar(anyLong(), anyString())).thenReturn(MensajeriaPort.Resultado.ENVIADO);
@@ -52,7 +64,9 @@ class NotificacionesServicioTest {
     }
 
     private void recibir(long chat, boolean privado, String texto) {
-        vinculos.procesar(new MensajeriaPort.Actualizacion(1, chat, privado, texto));
+        bandeja.guardar(List.of(VinculoService.preparar(
+                new MensajeriaPort.Actualizacion(siguiente++, chat, privado, texto))));
+        procesador.procesarSiguiente();
     }
 
     @Test
@@ -110,7 +124,47 @@ class NotificacionesServicioTest {
     }
 
     @Test
+    void unReinicioNoReiniciaIntentosYUnAcusePerdidoPuedeRepetirElAviso() {
+        recibir(100, true, "/start " + enlace("usuario:1"));
+        envios.encolar(List.of("usuario:1"), "caida", "aviso");
+        doThrow(new IllegalStateException("Caída después de que Telegram aceptó"))
+                .when(repositorio).marcar(anyLong(), eq("ENVIADO"), anyInt(), any());
+        assertThrows(IllegalStateException.class, envios::despachar);
+        assertEquals(1, jdbc.queryForObject("SELECT intentos FROM envio", Integer.class));
+        var reiniciado = new EnvioService(repositorio, mensajeria, Clock.systemUTC());
+        reiniciado.despachar();
+        verify(mensajeria, times(1)).enviar(100, "aviso"); // La reserva impide repetir inmediatamente.
+
+        jdbc.update("UPDATE envio SET proximo_intento=TIMESTAMP '2000-01-01 00:00:00'");
+        doCallRealMethod().when(repositorio).marcar(anyLong(), eq("ENVIADO"), anyInt(), any());
+        reiniciado.despachar();
+        verify(mensajeria, times(2)).enviar(100, "aviso"); // La entrega no es exactamente una vez.
+        assertEquals(2, jdbc.queryForObject("SELECT intentos FROM envio", Integer.class));
+        assertEquals("ENVIADO", jdbc.queryForObject("SELECT estado FROM envio", String.class));
+    }
+
+    @Test
+    void inclusoLasCaidasDespuesDelEnvioAgotanElLimiteDeCincoIntentos() {
+        recibir(100, true, "/start " + enlace("usuario:1"));
+        envios.encolar(List.of("usuario:1"), "caidas", "aviso");
+        doThrow(new IllegalStateException()).when(repositorio).marcar(anyLong(), eq("ENVIADO"), anyInt(), any());
+        for (int i = 0; i < 5; i++) {
+            jdbc.update("UPDATE envio SET proximo_intento=TIMESTAMP '2000-01-01 00:00:00'");
+            assertThrows(IllegalStateException.class, () -> new EnvioService(repositorio, mensajeria, Clock.systemUTC()).despachar());
+        }
+        jdbc.update("UPDATE envio SET proximo_intento=TIMESTAMP '2000-01-01 00:00:00'");
+        envios.despachar();
+        verify(mensajeria, times(5)).enviar(100, "aviso");
+        assertEquals("FALLIDO", jdbc.queryForObject("SELECT estado FROM envio", String.class));
+        assertEquals(5, jdbc.queryForObject("SELECT intentos FROM envio", Integer.class));
+    }
+
+    @Test
     void todoExigeClaveYLaEntradaSeValida() throws Exception {
+        mvc.perform(get("/actuator/metrics")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/actuator/metrics/sigoc.notificaciones.envios")
+                        .header("X-Api-Key", "clave-de-prueba").param("tag", "estado:FALLIDO"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.measurements[0].value").value(0));
         mvc.perform(get("/api/v1/vinculos/usuario:1")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/vinculos/usuario:1").header("X-Api-Key", "otra")).andExpect(status().isUnauthorized());
         mvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());

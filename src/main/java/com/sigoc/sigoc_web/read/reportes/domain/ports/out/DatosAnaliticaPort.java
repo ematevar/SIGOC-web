@@ -19,6 +19,9 @@ public interface DatosAnaliticaPort {
 
     List<Persona> personal(LocalDate desde, LocalDate hasta);
 
+    /** Una fila por trabajador y partida, sin sumar unidades ni tareas distintas. */
+    List<ProduccionPersona> produccionPersonal(LocalDate desde, LocalDate hasta);
+
     /** @param asistencia fracción de asistencias válidas, o nulo si no hay registros */
     record AvanceObra(int idObra, String nombre, String ubicacion, LocalDate inicio, LocalDate fin,
                       double avancePct, Double asistencia) {
@@ -38,7 +41,10 @@ public interface DatosAnaliticaPort {
     record Movimiento(boolean ingreso, LocalDate fecha, double monto) {
     }
 
-    record Persona(int idEmpleado, String nombre, String cargo, int registros, int asistencias,
-                   double produccion, int diasConProduccion) {
+    record Persona(int idEmpleado, String nombre, String cargo, int registros, int asistencias) {
+    }
+
+    record ProduccionPersona(int idEmpleado, int idPartida, String partida, String unidad,
+                             double cantidad, int dias) {
     }
 }

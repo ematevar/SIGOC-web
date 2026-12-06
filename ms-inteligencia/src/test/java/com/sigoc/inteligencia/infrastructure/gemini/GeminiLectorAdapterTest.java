@@ -15,6 +15,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.Duration;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -52,6 +56,50 @@ class GeminiLectorAdapterTest {
 
         assertThat(f.total()).isEqualByComparingTo(BigDecimal.TEN);
         gemini.verify();
+    }
+
+    @Test
+    void laEsperaDelReintentoNoPuedeExcederElPresupuestoTotal() {
+        RestClient.Builder builder = RestClient.builder();
+        var servidor = MockRestServiceServer.bindTo(builder).build();
+        var limitado = new GeminiLectorAdapter(new GeminiProperties("prueba", "gemini-3.5-flash", "https://gemini.prueba", 5),
+                JsonMapper.builder().build(), builder, 6000);
+        servidor.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        org.junit.jupiter.api.Assertions.assertTimeout(Duration.ofSeconds(2), () ->
+                assertThatThrownBy(() -> limitado.leerFactura(Documento.de(JPG, 100)))
+                        .isInstanceOf(LectorNoDisponibleException.class));
+        servidor.verify();
+    }
+
+    @Test
+    void unaRespuestaLentaDelProveedorSeCancelaAunqueSigaEnviandoBytes() throws Exception {
+        var servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var ejecutor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor();
+        servidor.setExecutor(ejecutor);
+        servidor.createContext("/", x -> {
+            try {
+                x.getRequestBody().readAllBytes();
+                byte[] cuerpo = respuestaConTexto("{\"esComprobante\":true,\"items\":[],\"total\":10}")
+                        .getBytes(StandardCharsets.UTF_8);
+                x.getResponseHeaders().add("Content-Type", "application/json");
+                x.sendResponseHeaders(200, cuerpo.length);
+                for (byte b : cuerpo) {
+                    x.getResponseBody().write(b); x.getResponseBody().flush(); Thread.sleep(100);
+                }
+            } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            finally { x.close(); }
+        });
+        servidor.start();
+        var limitado = new GeminiLectorAdapter(new GeminiProperties("prueba", "gemini-3.5-flash",
+                "http://127.0.0.1:" + servidor.getAddress().getPort(), 5), JsonMapper.builder().build());
+        try {
+            org.junit.jupiter.api.Assertions.assertTimeout(Duration.ofSeconds(8), () ->
+                    assertThatThrownBy(() -> limitado.leerFactura(Documento.de(JPG, 100)))
+                            .isInstanceOf(LectorNoDisponibleException.class));
+        } finally {
+            limitado.cerrar(); servidor.stop(0); ejecutor.shutdownNow();
+            org.junit.jupiter.api.Assertions.assertTrue(ejecutor.awaitTermination(3, java.util.concurrent.TimeUnit.SECONDS));
+        }
     }
 
     @Test

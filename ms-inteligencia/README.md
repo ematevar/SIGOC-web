@@ -141,3 +141,17 @@ Variables:
 Con Docker Compose la URL la fija `compose.yaml`, el puerto no se publica y la clave
 interna se toma del `.env` de la raíz. La llave de Gemini no se entrega a SIGOC.
 Por defecto el servicio solo escucha en `127.0.0.1`.
+
+## Esperas y recuperación del proveedor
+
+`GEMINI_TIMEOUT_SEGUNDOS` es un presupuesto total por lectura (40 segundos por defecto,
+limitado a 5–60 segundos). Incluye el primer intento, la pausa y el único reintento permitido
+ante HTTP 500/503. Una pérdida de conexión o un timeout no disparan reenvíos automáticos.
+La espera de lectura se cancela incluso si el cuerpo llega por fragmentos; la interrupción
+impide iniciar el segundo intento. El cliente HTTP se cancela al cerrar el servicio.
+
+SIGOC espera como máximo 90 segundos al servicio de lectura (la configuración no puede
+ampliar ese límite); el servicio de avisos tiene un límite de 15 segundos por solicitud.
+Estos límites HTTP incluyen conexión y cuerpo, no el procesamiento local del documento.
+Ante una caída se devuelve un error controlado y se conserva la alternativa de registrar
+la compra manualmente. Ninguna lectura ni reintento registra una compra por sí mismo.

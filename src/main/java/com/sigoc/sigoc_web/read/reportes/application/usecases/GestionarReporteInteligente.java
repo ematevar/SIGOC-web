@@ -6,6 +6,7 @@ import com.sigoc.sigoc_web.read.reportes.api.GenerarReporteInteligenteUseCase;
 import com.sigoc.sigoc_web.read.reportes.api.Reporte;
 import com.sigoc.sigoc_web.read.reportes.api.TipoReporteInteligente;
 import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ClimaPort;
+import com.sigoc.sigoc_web.read.reportes.domain.ports.out.PlazoConsulta;
 import com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosAnaliticaPort;
 import com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosAnaliticaPort.*;
 import com.sigoc.sigoc_web.read.reportes.domain.ports.out.ExportadorReportePort;
@@ -15,6 +16,9 @@ import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.util.function.LongSupplier;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.ServicioNoDisponibleException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
@@ -36,9 +40,20 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
     private final ClimaPort clima;
     private final ExportadorReportePort exportador;
     private final Clock reloj;
+    private final Duration tiempoMaximo;
+    private final LongSupplier nanosegundos;
 
     public GestionarReporteInteligente(DatosAnaliticaPort datos, ModelosAnaliticosPort modelos, ClimaPort clima,
                                        ExportadorReportePort exportador, Clock reloj) {
+        this(datos, modelos, clima, exportador, reloj, Duration.ofSeconds(30), System::nanoTime);
+    }
+
+    public GestionarReporteInteligente(DatosAnaliticaPort datos, ModelosAnaliticosPort modelos, ClimaPort clima,
+                                       ExportadorReportePort exportador, Clock reloj, Duration tiempoMaximo,
+                                       LongSupplier nanosegundos) {
+        if (tiempoMaximo.isZero() || tiempoMaximo.isNegative()) throw new IllegalArgumentException("Plazo inválido");
+        this.tiempoMaximo = tiempoMaximo;
+        this.nanosegundos = nanosegundos;
         this.datos = datos;
         this.modelos = modelos;
         this.clima = clima;
@@ -53,12 +68,13 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
             throw new ReglaNegocioException("Especifica el tipo de reporte.");
         }
         LocalDate hoy = LocalDate.now(reloj);
+        PlazoConsulta plazo = new PlazoConsulta(tiempoMaximo, nanosegundos);
         return switch (tipo) {
-            case RIESGO_ATRASO -> riesgoAtraso(hoy);
-            case ABASTECIMIENTO -> abastecimiento(hoy);
-            case ANOMALIAS -> anomalias(hoy);
-            case FLUJO_CAJA -> flujoCaja(hoy);
-            case PERSONAL -> personal(hoy);
+            case RIESGO_ATRASO -> riesgoAtraso(hoy, plazo);
+            case ABASTECIMIENTO -> abastecimiento(hoy, plazo);
+            case ANOMALIAS -> anomalias(hoy, plazo);
+            case FLUJO_CAJA -> flujoCaja(hoy, plazo);
+            case PERSONAL -> personal(hoy, plazo);
         };
     }
 
@@ -72,43 +88,59 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
 
     // ---------- 1. Riesgo de atraso (Random Forest + clima) ----------
 
-    private Resultado riesgoAtraso(LocalDate hoy) {
+    private Resultado riesgoAtraso(LocalDate hoy, PlazoConsulta plazo) {
         List<AvanceObra> obras = datos.obrasEnCurso(hoy).stream().filter(o -> !hoy.isBefore(o.inicio())).toList();
         Map<Integer, ClimaPort.Pronostico> lluvias = new HashMap<>();
         Map<Integer, double[]> factores = new LinkedHashMap<>();
         List<FactoresObra> pedido = new ArrayList<>();
+        PlazoConsulta plazoClima = new PlazoConsulta(Duration.ofSeconds(5), nanosegundos);
         for (AvanceObra o : obras) {
-            long plazo = Math.max(1, ChronoUnit.DAYS.between(o.inicio(), o.fin()));
-            double tiempo = (double) ChronoUnit.DAYS.between(o.inicio(), hoy) / plazo;
+            long diasPlanificados = Math.max(1, ChronoUnit.DAYS.between(o.inicio(), o.fin()));
+            double tiempo = (double) ChronoUnit.DAYS.between(o.inicio(), hoy) / diasPlanificados;
             double planificado = Math.min(1, tiempo);
             double brecha = Math.max(-1, Math.min(1, planificado - o.avancePct() / 100));
             double asistencia = o.asistencia() == null ? 0.85 : o.asistencia();
-            clima.lluviaProximaSemana(o.ubicacion()).ifPresent(p -> lluvias.put(o.idObra(), p));
+            Duration tiempoClima = plazoClima.restante().compareTo(plazo.restante()) < 0
+                    ? plazoClima.restante() : plazo.restante();
+            if (!tiempoClima.isZero()) {
+                clima.lluviaProximaSemana(o.ubicacion(), tiempoClima).ifPresent(p -> lluvias.put(o.idObra(), p));
+            }
             double lluvia = lluvias.containsKey(o.idObra()) ? lluvias.get(o.idObra()).diasConLluvia() : 0;
             factores.put(o.idObra(), new double[]{planificado, brecha, asistencia, lluvia});
             pedido.add(new FactoresObra(String.valueOf(o.idObra()), Math.min(1.5, tiempo), brecha, asistencia, lluvia));
         }
-        Map<String, Double> probabilidades = pedido.isEmpty() ? Map.of() : modelos.riesgoAtraso(pedido);
+        Map<String, Double> probabilidades = pedido.isEmpty() ? Map.of() : modelos.riesgoAtraso(pedido, restante(plazo));
+        Map<Integer, Double> riesgos = new HashMap<>();
+        for (AvanceObra obra : obras) {
+            Double p = probabilidades == null ? null : probabilidades.get(String.valueOf(obra.idObra()));
+            if (p != null && Double.isFinite(p) && p >= 0 && p <= 1) riesgos.put(obra.idObra(), p);
+        }
         List<List<Object>> filas = new ArrayList<>();
         obras.stream()
                 .sorted(Comparator.comparingDouble((AvanceObra o) ->
-                        probabilidades.getOrDefault(String.valueOf(o.idObra()), 0.0)).reversed())
+                        riesgos.getOrDefault(o.idObra(), Double.POSITIVE_INFINITY)).reversed())
                 .forEach(o -> {
                     double[] f = factores.get(o.idObra());
-                    double p = probabilidades.getOrDefault(String.valueOf(o.idObra()), 0.0);
+                    Double p = riesgos.get(o.idObra());
                     ClimaPort.Pronostico lluvia = lluvias.get(o.idObra());
                     filas.add(List.of(o.nombre(), redondear(f[0] * 100), redondear(o.avancePct()),
                             o.asistencia() == null ? "Sin registros" : redondear(f[2] * 100),
                             lluvia == null ? "Sin datos" : lluvia.diasConLluvia() + " (" + lluvia.lugar() + ")",
-                            redondear(p * 100), p >= 0.66 ? "Alto" : p >= 0.33 ? "Medio" : "Bajo",
-                            recomendar(p, f)));
+                            p == null ? "Sin resultado" : redondear(p * 100),
+                            p == null ? "Sin resultado" : p >= 0.66 ? "Alto" : p >= 0.33 ? "Medio" : "Bajo",
+                            p == null ? "Revisar la obra y reintentar la evaluación; no hay una estimación válida." : recomendar(p, f)));
                 });
-        return new Resultado(new Reporte("Riesgo de atraso (orientativo: datos sintéticos; clima Open-Meteo)",
+        List<String> notas = new ArrayList<>(List.of(
+                "Modelo experimental Random Forest entrenado con datos sintéticos: no es una probabilidad calibrada ni demuestra precisión sobre obras reales.",
+                "Sin registros de asistencia se asume 85 %; sin clima, cero días de lluvia.",
+                "Datos meteorológicos: Open-Meteo.com (CC BY 4.0). Solo se envía el nombre de la ciudad."));
+        if (riesgos.size() < obras.size()) {
+            notas.add("Hay " + (obras.size() - riesgos.size()) + " obras sin resultado válido: se muestran primero y no se clasifican como riesgo bajo.");
+        }
+        return new Resultado(new Reporte("Riesgo de atraso (experimental: datos sintéticos; clima Open-Meteo)",
                 List.of("Obra", "Avance planificado (%)", "Avance ejecutado (%)", "Asistencia 30 días (%)",
                         "Días de lluvia (7 días)", "Riesgo (%)", "Nivel", "Recomendación"), filas),
-                List.of("Modelo Random Forest entrenado con datos sintéticos: orienta, no mide precisión sobre obras reales.",
-                        "Sin registros de asistencia se asume 85 %; sin clima, cero días de lluvia.",
-                        "Datos meteorológicos: Open-Meteo.com (CC BY 4.0). Solo se envía el nombre de la ciudad."));
+                notas);
     }
 
     private static String recomendar(double riesgo, double[] f) {
@@ -121,7 +153,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
 
     // ---------- 2. Abastecimiento (regresión de demanda) ----------
 
-    private Resultado abastecimiento(LocalDate hoy) {
+    private Resultado abastecimiento(LocalDate hoy, PlazoConsulta plazo) {
         LocalDate desde = hoy.minusDays(SEMANAS * 7L - 1);
         Map<Integer, ConsumoStock> materiales = new LinkedHashMap<>();
         Map<Integer, double[]> semanas = new HashMap<>();
@@ -136,7 +168,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
         List<Muestra> series = materiales.keySet().stream()
                 .filter(id -> Arrays.stream(semanas.get(id)).filter(v -> v > 0).count() >= 3)
                 .map(id -> new Muestra(String.valueOf(id), semanas.get(id))).toList();
-        Map<String, Tendencia> tendencias = series.isEmpty() ? Map.of() : modelos.tendencias(series, 4);
+        Map<String, Tendencia> tendencias = series.isEmpty() ? Map.of() : modelos.tendencias(series, 4, restante(plazo));
         List<List<Object>> filas = new ArrayList<>();
         for (ConsumoStock m : materiales.values()) {
             Tendencia t = tendencias.get(String.valueOf(m.idMaterial()));
@@ -165,7 +197,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
 
     // ---------- 3. Anomalías de compras y consumos (Isolation Forest) ----------
 
-    private Resultado anomalias(LocalDate hoy) {
+    private Resultado anomalias(LocalDate hoy, PlazoConsulta plazo) {
         LocalDate desde = hoy.minusDays(180);
         List<List<Object>> filas = new ArrayList<>();
         List<String> notas = new ArrayList<>();
@@ -180,7 +212,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
                         relacion(c.precio(), precio.get(c.idMaterial()))},
                 (c, a) -> List.of("Compra", c.fecha().toString(), c.comprobante(), c.material(),
                         redondear(c.cantidad()), redondear(c.precio()), redondear(a.puntaje() * 100),
-                        a.variable() == 0 ? "Cantidad inusual" : "Precio inusual"));
+                        a.variable() == 0 ? "Cantidad inusual" : "Precio inusual"), plazo);
 
         List<Consumo> consumos = datos.consumos(desde, hoy);
         Map<Integer, Double> cantidadConsumo = medianas(consumos, Consumo::idMaterial, Consumo::cantidad);
@@ -189,7 +221,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
                         c.fecha().getDayOfWeek().getValue() == 7 ? 1 : 0},
                 (c, a) -> List.of("Consumo", c.fecha().toString(), c.obra(), c.material(),
                         redondear(c.cantidad()), "—", redondear(a.puntaje() * 100),
-                        a.variable() == 0 ? "Cantidad inusual" : "Registrado en domingo"));
+                        a.variable() == 0 ? "Cantidad inusual" : "Registrado en domingo"), plazo);
 
         filas.sort(Comparator.comparingDouble((List<Object> f) -> (Double) f.get(6)).reversed());
         return new Resultado(new Reporte("Anomalías de compras y consumos (para revisión)",
@@ -199,7 +231,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
 
     private <T> void agregarAnomalias(List<List<Object>> filas, List<String> notas, String que, List<T> registros,
                                       Function<T, Integer> id, Function<T, double[]> variables,
-                                      java.util.function.BiFunction<T, Anomalia, List<Object>> fila) {
+                                      java.util.function.BiFunction<T, Anomalia, List<Object>> fila, PlazoConsulta plazo) {
         if (registros.size() < MINIMO_REGISTROS) {
             notas.add("Datos insuficientes de " + que + ": hay " + registros.size() + " y se necesitan " + MINIMO_REGISTROS + ".");
             return;
@@ -207,7 +239,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
         Map<String, T> porId = registros.stream()
                 .collect(Collectors.toMap(r -> String.valueOf(id.apply(r)), Function.identity()));
         Anomalias resultado = modelos.anomalias(registros.stream()
-                .map(r -> new Muestra(String.valueOf(id.apply(r)), variables.apply(r))).toList());
+                .map(r -> new Muestra(String.valueOf(id.apply(r)), variables.apply(r))).toList(), restante(plazo));
         for (Anomalia a : resultado.resultados()) {
             T registro = porId.get(a.id());
             if (a.atipico() && registro != null) filas.add(fila.apply(registro, a));
@@ -234,7 +266,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
 
     // ---------- 4. Flujo de caja (regresión) ----------
 
-    private Resultado flujoCaja(LocalDate hoy) {
+    private Resultado flujoCaja(LocalDate hoy, PlazoConsulta plazo) {
         YearMonth actual = YearMonth.from(hoy);
         LocalDate desde = actual.minusMonths(12).atDay(1);
         List<Movimiento> movimientos = datos.movimientosCaja(desde, actual.atDay(1).minusDays(1));
@@ -257,7 +289,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
             notas.add("Datos insuficientes para proyectar: se necesitan al menos 3 meses completos.");
         } else {
             Map<String, Tendencia> t = modelos.tendencias(
-                    List.of(new Muestra("ingresos", ingresos), new Muestra("egresos", egresos)), 3);
+                    List.of(new Muestra("ingresos", ingresos), new Muestra("egresos", egresos)), 3, restante(plazo));
             for (int h = 0; h < 3; h++) {
                 filas.add(filaCaja(actual.plusMonths(h), "Proyectado",
                         t.get("ingresos").pronostico()[h], t.get("egresos").pronostico()[h]));
@@ -275,46 +307,89 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
 
     // ---------- 5. Personal y productividad (Isolation Forest) ----------
 
-    private Resultado personal(LocalDate hoy) {
+    private Resultado personal(LocalDate hoy, PlazoConsulta plazo) {
         List<Persona> personas = datos.personal(hoy.minusDays(60), hoy).stream()
                 .filter(p -> p.registros() > 0).toList();
         List<String> notas = new ArrayList<>();
-        notas.add("Isolation Forest sobre 60 días: asistencia, registros y producción diaria frente a la mediana del cargo.");
+        notas.add("Isolation Forest sobre 60 días: asistencia y registros se evalúan separados de la producción.");
+        notas.add("Producción por día con registro, comparada solo dentro del mismo cargo, partida y unidad; mínimo 8 trabajadores por grupo.");
+        notas.add("No mide rendimiento por hora ni ajusta la complejidad del trabajo. La ausencia de producción no equivale a producción cero.");
         notas.add(REVISAR + " No debe usarse por sí solo para decidir sobre una persona.");
         List<List<Object>> filas = new ArrayList<>();
         if (personas.size() < MINIMO_PERSONAS) {
             notas.add("Datos insuficientes: hay " + personas.size() + " trabajadores con asistencia y se necesitan "
                     + MINIMO_PERSONAS + ".");
         } else {
-            Map<String, Double> porCargo = personas.stream().filter(p -> p.diasConProduccion() > 0)
-                    .collect(Collectors.groupingBy(Persona::cargo)).entrySet().stream()
-                    .collect(Collectors.toMap(Map.Entry::getKey, e -> mediana(e.getValue().stream()
-                            .mapToDouble(p -> p.produccion() / p.diasConProduccion()).toArray())));
             Map<String, Persona> porId = personas.stream()
                     .collect(Collectors.toMap(p -> String.valueOf(p.idEmpleado()), Function.identity()));
             Anomalias resultado = modelos.anomalias(personas.stream().map(p -> new Muestra(
                     String.valueOf(p.idEmpleado()), new double[]{
                     (double) p.asistencias() / p.registros(),
-                    p.diasConProduccion() == 0 ? 0 : relacion(p.produccion() / p.diasConProduccion(), porCargo.get(p.cargo())),
-                    p.registros()})).toList());
+                    p.registros()})).toList(), restante(plazo));
             resultado.resultados().stream().filter(Anomalia::atipico)
                     .sorted(Comparator.comparingDouble(Anomalia::puntaje).reversed())
                     .limit(MAXIMO_HALLAZGOS)
                     .forEach(a -> {
                         Persona p = porId.get(a.id());
                         if (p == null) return;
-                        filas.add(List.of(p.nombre(), p.cargo(), p.registros(),
+                        filas.add(List.of(p.nombre(), p.cargo(), "—", "—", p.registros(),
                                 redondear(100.0 * p.asistencias() / p.registros()),
-                                p.diasConProduccion() == 0 ? "Sin producción"
-                                        : redondear(p.produccion() / p.diasConProduccion()),
+                                "—",
                                 redondear(a.puntaje() * 100),
-                                a.variable() == 0 ? "Asistencia distinta" : a.variable() == 1
-                                        ? "Producción distinta a su cargo" : "Cantidad de registros distinta"));
+                                a.variable() == 0 ? "Asistencia distinta" : "Cantidad de registros distinta"));
                     });
         }
+        agregarProduccionPersonal(personas, datos.produccionPersonal(hoy.minusDays(60), hoy), filas, notas, plazo);
+        filas.sort(Comparator.comparingDouble((List<Object> fila) -> (Double) fila.get(7)).reversed());
         return new Resultado(new Reporte("Personal: casos a verificar",
-                List.of("Trabajador", "Cargo", "Registros", "Asistencia (%)", "Producción por día",
-                        "Puntaje (0-100)", "Motivo"), filas), notas);
+                List.of("Trabajador", "Cargo", "Partida", "Unidad", "Registros", "Asistencia (%)", "Producción por día con registro",
+                        "Puntaje (0-100)", "Motivo"), filas.stream().limit(MAXIMO_HALLAZGOS).toList()), notas);
+    }
+
+    private record GrupoProduccion(String cargo, int idPartida, String unidad) { }
+
+    private void agregarProduccionPersonal(List<Persona> personas, List<ProduccionPersona> producciones,
+                                           List<List<Object>> filas, List<String> notas, PlazoConsulta plazo) {
+        Map<Integer, Persona> porEmpleado = personas.stream()
+                .collect(Collectors.toMap(Persona::idEmpleado, Function.identity()));
+        Map<GrupoProduccion, List<ProduccionPersona>> grupos = producciones.stream()
+                .filter(p -> porEmpleado.containsKey(p.idEmpleado()) && p.dias() > 0
+                        && Double.isFinite(p.cantidad()) && p.cantidad() > 0
+                        && p.unidad() != null && !p.unidad().isBlank())
+                .collect(Collectors.groupingBy(p -> new GrupoProduccion(porEmpleado.get(p.idEmpleado()).cargo(),
+                        p.idPartida(), p.unidad()), LinkedHashMap::new, Collectors.toList()));
+        int insuficientes = 0;
+        for (var entrada : grupos.entrySet()) {
+            List<ProduccionPersona> grupo = entrada.getValue();
+            if (grupo.stream().map(ProduccionPersona::idEmpleado).distinct().count() < MINIMO_PERSONAS) {
+                insuficientes++;
+                continue;
+            }
+            double mediana = mediana(grupo.stream().mapToDouble(p -> p.cantidad() / p.dias()).toArray());
+            Map<String, ProduccionPersona> porId = grupo.stream()
+                    .collect(Collectors.toMap(p -> String.valueOf(p.idEmpleado()), Function.identity()));
+            Anomalias resultado = modelos.anomalias(grupo.stream().map(p -> new Muestra(
+                    String.valueOf(p.idEmpleado()), new double[]{relacion(p.cantidad() / p.dias(), mediana)})).toList(), restante(plazo));
+            for (Anomalia a : resultado.resultados()) {
+                ProduccionPersona produccion = porId.get(a.id());
+                if (!a.atipico() || produccion == null) continue;
+                Persona persona = porEmpleado.get(produccion.idEmpleado());
+                filas.add(List.of(persona.nombre(), persona.cargo(), produccion.partida(), produccion.unidad(),
+                        persona.registros(), redondear(100.0 * persona.asistencias() / persona.registros()),
+                        redondear(produccion.cantidad() / produccion.dias()), redondear(a.puntaje() * 100),
+                        "Producción distinta en el mismo cargo, partida y unidad"));
+            }
+        }
+        if (grupos.isEmpty()) notas.add("Sin producción comparable registrada; no se calculan anomalías de producción.");
+        if (insuficientes > 0) notas.add("Datos insuficientes en " + insuficientes
+                + " grupos de producción: se necesitan al menos 8 trabajadores del mismo cargo, partida y unidad.");
+    }
+
+    private static Duration restante(PlazoConsulta plazo) {
+        Duration restante = plazo.restante();
+        if (restante.isZero()) throw new ServicioNoDisponibleException(
+                "La evaluación agotó su tiempo de espera. Intenta de nuevo más tarde.");
+        return restante;
     }
 
     private static double redondear(double valor) {

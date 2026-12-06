@@ -2,10 +2,17 @@ name: Integración Continua (Build & Test)
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "fix/**", "feat/**", "refactor/**" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -63,6 +70,7 @@ jobs:
       - name: Compilar y ejecutar pruebas unitarias e integración (Surefire + Failsafe)
         run: |
           chmod +x ./mvnw
+          set -o pipefail
           ./mvnw clean verify --batch-mode 2>&1 | tee verify-fase3.log
 
       - name: Verificar gates G0 a G7 de FASE-3
@@ -100,7 +108,17 @@ jobs:
         working-directory: ms-inteligencia
         run: |
           chmod +x ./mvnw
-          ./mvnw verify --batch-mode
+          ./mvnw clean verify --batch-mode
+      - name: Exigir pruebas ejecutadas sin omisiones
+        run: python scripts/operaciones/verificar-pruebas.py ms-inteligencia
+      - name: Conservar resultados del servicio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-ms-inteligencia
+          retention-days: 7
+          path: ms-inteligencia/target/surefire-reports/
+
 
   ms-notificaciones:
     name: Probar ms-notificaciones
@@ -118,7 +136,17 @@ jobs:
         working-directory: ms-notificaciones
         run: |
           chmod +x ./mvnw
-          ./mvnw verify --batch-mode
+          ./mvnw clean verify --batch-mode
+      - name: Exigir pruebas ejecutadas sin omisiones
+        run: python scripts/operaciones/verificar-pruebas.py ms-notificaciones
+      - name: Conservar resultados del servicio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-ms-notificaciones
+          retention-days: 7
+          path: ms-notificaciones/target/surefire-reports/
+
 
   ms-analitica:
     name: Probar ms-analitica
@@ -136,4 +164,60 @@ jobs:
         working-directory: ms-analitica
         run: |
           chmod +x ./mvnw
-          ./mvnw verify --batch-mode
+          ./mvnw clean verify --batch-mode
+      - name: Exigir pruebas ejecutadas sin omisiones
+        run: python scripts/operaciones/verificar-pruebas.py ms-analitica
+      - name: Conservar resultados del servicio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-ms-analitica
+          retention-days: 7
+          path: ms-analitica/target/surefire-reports/
+
+
+  docker-operativo:
+    name: Ensayo Docker y recuperacion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - name: Probar las alertas y el manejo seguro de credenciales
+        run: python -m unittest discover -s scripts/operaciones -p 'test_*.py'
+      - name: Arranque TLS, contratos y respaldo cifrado en entorno desechable
+        run: python scripts/operaciones/ensayo-docker.py
+      - name: Conservar acta y logs depurados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-ensayo-operativo
+          retention-days: 7
+          path: |
+            target/ensayo-operativo.json
+            target/ensayo-operativo.log
+
+  ci-integral:
+    name: CI integral
+    if: always()
+    needs: [test, ms-inteligencia, ms-notificaciones, ms-analitica, docker-operativo]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Exigir todos los controles
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          resultados = json.loads(os.environ['RESULTADOS'])
+          fallidos = [nombre for nombre, estado in resultados.items() if estado['result'] != 'success']
+          if fallidos:
+              print('Controles pendientes o fallidos: ' + ', '.join(fallidos))
+              sys.exit(1)
+          print('Sistema principal, tres servicios y ensayo operativo aprobados.')
+          PY

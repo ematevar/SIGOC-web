@@ -92,3 +92,7 @@ node_modules/
 
 # Modelos faciales descargados (solo la carpeta raíz, no domain/models)
 /models/
+
+# Respaldos cifrados y evidencia local de operación.
+*.sigocbak
+.local/operaciones/

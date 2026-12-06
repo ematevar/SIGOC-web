@@ -31,7 +31,9 @@ public final class VerificadorFactura {
         revisarRuc(f.rucEmisor(), adv);
         revisarSerie(f.serieNumero(), adv);
         revisarFecha(f.fechaEmision(), hoy, adv);
-        if (f.moneda() != null && !MONEDAS.contains(f.moneda())) {
+        if (f.moneda() == null || f.moneda().isBlank()) {
+            adv.add("No se pudo leer la moneda del comprobante.");
+        } else if (!MONEDAS.contains(f.moneda())) {
             adv.add("Moneda no reconocida (" + f.moneda() + "). Debe ser soles o dólares.");
         }
         revisarItems(f.items(), adv);

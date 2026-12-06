@@ -71,12 +71,19 @@ public class AnaliticaJdbcAdapter implements DatosAnaliticaPort {
               (SELECT COUNT(*) FROM asistencia a WHERE a.id_empleado=e.id_empleado AND a.activo=1
                  AND a.fecha BETWEEN ? AND ?) AS registros,
               (SELECT COUNT(*) FROM asistencia a WHERE a.id_empleado=e.id_empleado AND a.activo=1
-                 AND a.fecha BETWEEN ? AND ? AND UPPER(a.estado) IN (%s)) AS asistencias,
-              (SELECT COALESCE(SUM(r.cantidad_producida), 0) FROM produccion_empleado r
-                 WHERE r.id_empleado=e.id_empleado AND r.activo=1 AND r.fecha BETWEEN ? AND ?) AS produccion,
-              (SELECT COUNT(DISTINCT r.fecha) FROM produccion_empleado r
-                 WHERE r.id_empleado=e.id_empleado AND r.activo=1 AND r.fecha BETWEEN ? AND ?) AS dias
+                 AND a.fecha BETWEEN ? AND ? AND UPPER(a.estado) IN (%s)) AS asistencias
             FROM empleado e WHERE e.activo=1 ORDER BY e.id_empleado
+            """;
+
+    private static final String SQL_PRODUCCION_PERSONAL = """
+            SELECT r.id_empleado, p.id_partida, p.nombre, p.unidad_medida,
+                   SUM(r.cantidad_producida), COUNT(DISTINCT r.fecha)
+            FROM produccion_empleado r
+            JOIN empleado e ON e.id_empleado=r.id_empleado AND e.activo=1
+            JOIN partida p ON p.id_partida=r.id_partida AND p.activo=1
+            WHERE r.activo=1 AND r.fecha BETWEEN ? AND ?
+            GROUP BY r.id_empleado, p.id_partida, p.nombre, p.unidad_medida
+            ORDER BY p.id_partida, r.id_empleado
             """;
 
     private final JdbcTemplate jdbc;
@@ -138,9 +145,15 @@ public class AnaliticaJdbcAdapter implements DatosAnaliticaPort {
         Date h = Date.valueOf(hasta);
         List<Object> parametros = new ArrayList<>(List.of(d, h, d, h));
         parametros.addAll(EstadosAsistencia.validos());
-        parametros.addAll(List.of(d, h, d, h));
         return jdbc.query(SQL_PERSONAL.formatted(marcadores()), (rs, n) -> new Persona(rs.getInt(1),
-                rs.getString(2), rs.getString(3), rs.getInt(4), rs.getInt(5), rs.getDouble(6), rs.getInt(7)),
+                rs.getString(2), rs.getString(3), rs.getInt(4), rs.getInt(5)),
                 parametros.toArray());
+    }
+
+    @Override
+    public List<ProduccionPersona> produccionPersonal(LocalDate desde, LocalDate hasta) {
+        return jdbc.query(SQL_PRODUCCION_PERSONAL, (rs, n) -> new ProduccionPersona(rs.getInt(1),
+                rs.getInt(2), rs.getString(3), rs.getString(4), rs.getDouble(5), rs.getInt(6)),
+                Date.valueOf(desde), Date.valueOf(hasta));
     }
 }

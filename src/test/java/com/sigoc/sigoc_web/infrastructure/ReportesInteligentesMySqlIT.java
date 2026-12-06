@@ -74,8 +74,41 @@ class ReportesInteligentesMySqlIT {
         var persona = datos.personal(desde, hoy).getFirst();
         assertEquals(1, persona.registros());
         assertEquals(1, persona.asistencias());
-        assertEquals(12.0, persona.produccion(), 0.001);
-        assertEquals(1, persona.diasConProduccion());
+        var produccion = datos.produccionPersonal(desde, hoy).getFirst();
+        assertEquals(500, produccion.idEmpleado());
+        assertEquals(200, produccion.idPartida());
+        assertEquals("m2", produccion.unidad());
+        assertEquals(12.0, produccion.cantidad(), 0.001);
+        assertEquals(1, produccion.dias());
+    }
+
+    @Test
+    void produccionSeparaPartidasYUnidadesSinMultiplicarAsistencias() {
+        jdbc.update("INSERT INTO partida(id_partida,id_obra,nombre,unidad_medida,metrado_planificado,peso_presupuestal,activo) "
+                + "VALUES(201,100,'Concreto','m3',100,10,1),(202,100,'Otra partida','m2',100,10,1)");
+        jdbc.update("INSERT INTO produccion_empleado(id_empleado,id_partida,fecha,cantidad_producida,activo) "
+                + "VALUES(500,200,?,8,1),(500,200,?,10,1),(500,201,?,3,1),(500,202,?,7,1)",
+                fecha, fecha.minusDays(1), fecha, fecha);
+        jdbc.update("INSERT INTO produccion_empleado(id_empleado,id_partida,fecha,cantidad_producida,activo,fecha_borrado) "
+                + "VALUES(500,201,?,900,0,NOW())", fecha);
+        jdbc.update("INSERT INTO produccion_empleado(id_empleado,id_partida,fecha,cantidad_producida,activo) "
+                + "VALUES(500,201,?,999,1)", fecha.minusDays(100));
+        LocalDate hoy = LocalDate.now(reloj);
+
+        var produccion = datos.produccionPersonal(hoy.minusDays(60), hoy);
+
+        assertEquals(3, produccion.size());
+        assertEquals(30.0, produccion.get(0).cantidad()); // 12 + 8 + 10, solo partida 200.
+        assertEquals(2, produccion.get(0).dias()); // Dos registros del mismo día cuentan un solo día.
+        assertEquals("m3", produccion.get(1).unidad());
+        assertEquals(3.0, produccion.get(1).cantidad());
+        assertEquals(7.0, produccion.get(2).cantidad()); // Misma unidad, distinta partida: no se suma.
+        assertEquals(1, datos.personal(hoy.minusDays(60), hoy).getFirst().registros());
+
+        jdbc.update("UPDATE partida SET activo=0,fecha_borrado=NOW() WHERE id_partida=201");
+        assertEquals(2, datos.produccionPersonal(hoy.minusDays(60), hoy).size());
+        jdbc.update("UPDATE empleado SET activo=0,fecha_borrado=NOW() WHERE id_empleado=500");
+        assertTrue(datos.produccionPersonal(hoy.minusDays(60), hoy).isEmpty());
     }
 
     @Test

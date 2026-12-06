@@ -14,7 +14,7 @@ public record GeminiProperties(String apiKey, String modelo, String baseUrl, int
             throw new IllegalArgumentException("GEMINI_MODELO no es un nombre de modelo válido.");
         }
         baseUrl = baseUrl == null || baseUrl.isBlank() ? "https://generativelanguage.googleapis.com" : baseUrl.trim();
-        timeoutSegundos = Math.max(5, timeoutSegundos);
+        timeoutSegundos = Math.max(5, Math.min(60, timeoutSegundos));
     }
 
     public boolean configurado() {

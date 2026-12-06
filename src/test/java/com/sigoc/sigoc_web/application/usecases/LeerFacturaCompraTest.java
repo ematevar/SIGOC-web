@@ -89,7 +89,22 @@ class LeerFacturaCompraTest {
         var propuesta = caso.leer(ALMACENERO, JPEG);
 
         assertNull(propuesta.items().getFirst().precioUnitario());
-        assertTrue(propuesta.advertencias().stream().anyMatch(a -> a.contains("no está en soles")));
+        assertTrue(propuesta.advertencias().stream().anyMatch(a -> a.contains("no está confirmada en soles")));
+    }
+
+    @Test
+    void noCopiaPreciosSinMonedaExplicitaEnSoles() {
+        catalogo();
+        for (String moneda : new String[]{null, "", " ", "EUR", "PEN?"}) {
+            when(lector.leer(any(), any())).thenReturn(lectura(moneda, "10", "10",
+                    linea("Cemento Portland", "1", "10")));
+
+            var propuesta = caso.leer(ALMACENERO, JPEG);
+
+            assertNull(propuesta.items().getFirst().precioUnitario(), "Moneda: " + moneda);
+            assertTrue(propuesta.advertencias().stream().anyMatch(a -> a.contains("moneda")),
+                    propuesta.advertencias().toString());
+        }
     }
 
     @Test

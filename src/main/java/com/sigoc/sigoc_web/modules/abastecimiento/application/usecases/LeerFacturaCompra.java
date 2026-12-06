@@ -61,9 +61,11 @@ public class LeerFacturaCompra implements LeerFacturaUseCase {
         if (tipo == null) {
             avisos.add("No se reconoció una factura ni una boleta. Revisa el tipo de comprobante.");
         }
-        boolean enSoles = lectura.moneda() == null || "PEN".equals(lectura.moneda());
-        if (!enSoles) {
-            avisos.add("El comprobante no está en soles: los precios no se copian. Ingrésalos convertidos a S/.");
+        boolean enSoles = "PEN".equals(lectura.moneda());
+        if (lectura.moneda() == null || lectura.moneda().isBlank()) {
+            avisos.add("No se pudo reconocer la moneda: los precios no se copian. Verifica el comprobante e ingrésalos en S/.");
+        } else if (!enSoles) {
+            avisos.add("La moneda del comprobante no está confirmada en soles: los precios no se copian. Ingrésalos convertidos a S/.");
         }
 
         List<Material> catalogo = materiales.findAllActivos();

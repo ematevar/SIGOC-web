@@ -40,11 +40,18 @@ public class EnvioService {
             return;
         }
         for (RepositorioPort.Envio envio : repositorio.pendientes(reloj.instant(), 20)) {
+            if (envio.intentos() >= INTENTOS_MAXIMOS) {
+                repositorio.marcar(envio.id(), "FALLIDO", envio.intentos(), reloj.instant());
+                continue;
+            }
             var chat = repositorio.chatDe(envio.sujeto());
             if (chat.isEmpty()) {
                 repositorio.marcar(envio.id(), "DESCARTADO", envio.intentos(), reloj.instant());
                 continue;
             }
+            // No se mantiene una transacción abierta durante HTTP. Una caída conserva el contador.
+            if (!repositorio.reservarIntento(envio.id(), envio.intentos(), reloj.instant(),
+                    reloj.instant().plus(Duration.ofMinutes(2)))) continue;
             MensajeriaPort.Resultado resultado = mensajeria.enviar(chat.get(), envio.texto());
             int intentos = envio.intentos() + 1;
             switch (resultado.estado()) {

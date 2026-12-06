@@ -9,7 +9,9 @@ import com.sigoc.inteligencia.domain.model.ItemFactura;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import jakarta.annotation.PreDestroy;
+import java.net.http.HttpClient;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -75,26 +77,31 @@ public class GeminiLectorAdapter implements LectorDocumentoPort {
 
     private final GeminiProperties props;
     private final RestClient http;
+    private final HttpClient transporte;
     private final JsonMapper json;
     private final long pausaReintentoMs;
 
     public GeminiLectorAdapter(GeminiProperties props, JsonMapper json) {
-        this(props, json, RestClient.builder().requestFactory(conTiempos(props)), 2000);
+        this(props, json, null, 2000);
     }
 
     /** Para pruebas: permite simular a Gemini sin salir a internet. */
     GeminiLectorAdapter(GeminiProperties props, JsonMapper json, RestClient.Builder builder, long pausaReintentoMs) {
         this.props = props;
         this.json = json;
+        this.transporte = builder == null ? HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build() : null;
+        if (builder == null) {
+            var tiempos = new JdkClientHttpRequestFactory(transporte);
+            tiempos.setReadTimeout(Duration.ofSeconds(props.timeoutSegundos()));
+            builder = RestClient.builder().requestFactory(tiempos);
+        }
         this.http = builder.baseUrl(props.baseUrl()).build();
         this.pausaReintentoMs = pausaReintentoMs;
     }
 
-    private static SimpleClientHttpRequestFactory conTiempos(GeminiProperties props) {
-        SimpleClientHttpRequestFactory rf = new SimpleClientHttpRequestFactory();
-        rf.setConnectTimeout(Duration.ofSeconds(10));
-        rf.setReadTimeout(Duration.ofSeconds(props.timeoutSegundos()));
-        return rf;
+    @PreDestroy
+    public void cerrar() {
+        if (transporte != null) transporte.shutdownNow();
     }
 
     @Override
@@ -143,7 +150,7 @@ public class GeminiLectorAdapter implements LectorDocumentoPort {
             throw new LecturaFallidaException("La IA no pudo procesar este archivo. Prueba con una foto más nítida.");
         } catch (ResourceAccessException e) {
             Throwable causa = e.getMostSpecificCause();
-            log.warn("Sin respuesta de Gemini: {} ({})", causa.getClass().getSimpleName(), causa.getMessage());
+            log.warn("Sin respuesta de Gemini: {}", causa.getClass().getSimpleName());
             if (esErrorDeCertificado(e)) {
                 throw new LectorNoDisponibleException(
                         "No se pudo establecer una conexión segura con la IA. Revisa los certificados del servidor.", e);
@@ -151,8 +158,8 @@ public class GeminiLectorAdapter implements LectorDocumentoPort {
             throw new LectorNoDisponibleException("La IA no respondió a tiempo. Intenta de nuevo o registra la compra a mano.", e);
         } catch (RestClientException e) {
             Throwable causa = e.getMostSpecificCause();
-            log.warn("Respuesta de Gemini incompleta: {} ({})", causa.getClass().getSimpleName(), causa.getMessage());
-            if (causa instanceof java.net.SocketTimeoutException) {
+            log.warn("Respuesta de Gemini incompleta: {}", causa.getClass().getSimpleName());
+            if (causa instanceof java.io.IOException) {
                 throw new LectorNoDisponibleException("La IA no respondió a tiempo. Intenta de nuevo o registra la compra a mano.", e);
             }
             throw new LecturaFallidaException("La respuesta de la IA no se pudo interpretar.", e);
@@ -161,21 +168,37 @@ public class GeminiLectorAdapter implements LectorDocumentoPort {
 
     /** Gemini a veces responde 503 por demanda alta: se reintenta una sola vez antes de rendirse. */
     private GeminiDtos.Respuesta enviarConUnReintento(Map<String, Object> cuerpo) {
+        long inicio = System.nanoTime();
         try {
-            return enviar(cuerpo);
+            return enviar(cuerpo, restante(inicio));
         } catch (RestClientResponseException e) {
             int status = e.getStatusCode().value();
             if (status != 503 && status != 500) {
                 throw e;
             }
             log.info("Gemini saturado (HTTP {}); se reintenta una vez", status);
+            if (restante(inicio).toMillis() <= pausaReintentoMs) {
+                throw new ResourceAccessException("Presupuesto de IA agotado");
+            }
             esperar(pausaReintentoMs);
-            return enviar(cuerpo);
+            return enviar(cuerpo, restante(inicio));
         }
     }
 
-    private GeminiDtos.Respuesta enviar(Map<String, Object> cuerpo) {
-        return http.post()
+    private Duration restante(long inicio) {
+        long restante = Duration.ofSeconds(props.timeoutSegundos()).toNanos() - (System.nanoTime() - inicio);
+        if (restante <= 0) throw new ResourceAccessException("Presupuesto de IA agotado");
+        return Duration.ofNanos(restante);
+    }
+
+    private GeminiDtos.Respuesta enviar(Map<String, Object> cuerpo, Duration tiempoMaximo) {
+        RestClient cliente = http;
+        if (transporte != null) {
+            var tiempos = new JdkClientHttpRequestFactory(transporte);
+            tiempos.setReadTimeout(tiempoMaximo);
+            cliente = http.mutate().requestFactory(tiempos).build();
+        }
+        return cliente.post()
                 .uri("/v1beta/models/{modelo}:generateContent", props.modelo())
                 .header("x-goog-api-key", props.apiKey())
                 .contentType(MediaType.APPLICATION_JSON)
@@ -189,6 +212,7 @@ public class GeminiLectorAdapter implements LectorDocumentoPort {
             Thread.sleep(ms);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            throw new ResourceAccessException("Lectura de IA interrumpida");
         }
     }
 

@@ -30,6 +30,18 @@ class ApiTest {
     }
 
     @Test
+    void admiteLaProduccionNormalizadaDeUnGrupoCompatible() throws Exception {
+        String muestras = java.util.stream.IntStream.rangeClosed(1, 8)
+                .mapToObj(i -> "{\"id\":\"" + i + "\",\"valores\":[" + (i == 8 ? Math.log(2) : 0) + "]}")
+                .collect(java.util.stream.Collectors.joining(",", "[", "]"));
+        enviar("/api/v1/anomalias", "{\"muestras\":" + muestras + "}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.suficiente").value(true))
+                .andExpect(jsonPath("$.resultados.length()").value(8))
+                .andExpect(jsonPath("$.resultados[7].id").value("8"))
+                .andExpect(jsonPath("$.resultados[7].puntaje").isNumber());
+    }
+
+    @Test
     void respondeElContratoYRechazaEntradasInvalidas() throws Exception {
         enviar("/api/v1/riesgo-atraso", "{\"muestras\":[{\"id\":\"1\",\"tiempo\":0.5,\"brecha\":0.3,\"asistencia\":0.7,\"lluvia\":4}]}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.resultados[0].id").value("1"))

@@ -29,3 +29,7 @@ ms-inteligencia
 ms-notificaciones
 ms-analitica
 **/.env
+
+.local/
+backups/
+*.sigocbak

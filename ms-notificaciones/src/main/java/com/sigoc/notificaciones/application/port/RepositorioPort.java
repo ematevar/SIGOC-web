@@ -23,6 +23,9 @@ public interface RepositorioPort {
 
     List<Envio> pendientes(Instant ahora, int maximo);
 
+    /** Cuenta el intento antes del HTTP y reserva una espera recuperable tras una caída. */
+    boolean reservarIntento(long id, int intentosEsperados, Instant ahora, Instant recuperarDesde);
+
     void marcar(long id, String estado, int intentos, Instant proximoIntento);
 
     record Envio(long id, String sujeto, String texto, int intentos) {

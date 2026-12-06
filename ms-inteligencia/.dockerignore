@@ -4,3 +4,7 @@ target
 *.log
 .idea
 *.iml
+
+.local/
+backups/
+*.sigocbak
