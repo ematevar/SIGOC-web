@@ -22,8 +22,8 @@ public record DatosQrSunat(
         LocalDate fechaEmision
 ) {
     private static final Pattern RUC = Pattern.compile("\\d{11}");
-    private static final Pattern SERIE = Pattern.compile("[A-Z0-9]{4}");
-    private static final Pattern NUMERO = Pattern.compile("\\d{1,8}");
+    private static final Pattern PATRON_SERIE = Pattern.compile("[A-Z0-9]{4}");
+    private static final Pattern PATRON_NUMERO = Pattern.compile("\\d{1,8}");
     private static final DateTimeFormatter FECHA_PERU = DateTimeFormatter.ofPattern("dd/MM/uuuu");
     private static final int LARGO_MAXIMO = 1000;
 
@@ -39,7 +39,7 @@ public record DatosQrSunat(
         String ruc = p[0].trim();
         String serie = p[2].trim().toUpperCase();
         String numero = p[3].trim();
-        if (!RUC.matcher(ruc).matches() || !SERIE.matcher(serie).matches() || !NUMERO.matcher(numero).matches()) {
+        if (!RUC.matcher(ruc).matches() || !PATRON_SERIE.matcher(serie).matches() || !PATRON_NUMERO.matcher(numero).matches()) {
             return Optional.empty();
         }
         return Optional.of(new DatosQrSunat(ruc, tipo(p[1].trim()), serie, Long.parseLong(numero),

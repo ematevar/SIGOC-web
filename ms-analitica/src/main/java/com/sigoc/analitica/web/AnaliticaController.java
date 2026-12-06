@@ -40,6 +40,13 @@ public class AnaliticaController {
     }
 
     public record Muestra(String id, double[] valores) {
+        public Muestra { valores = valores == null ? null : valores.clone(); }
+        @Override public double[] valores() { return valores == null ? null : valores.clone(); }
+        @Override public boolean equals(Object objeto) {
+            return objeto instanceof Muestra otro && java.util.Objects.equals(id, otro.id) && java.util.Arrays.equals(valores, otro.valores);
+        }
+        @Override public int hashCode() { return java.util.Objects.hash(id, java.util.Arrays.hashCode(valores)); }
+        @Override public String toString() { return "Muestra[" + "id=" + id + ", " + "valores=" + java.util.Arrays.toString(valores) + "]"; }
     }
 
     public record PedidoAnomalias(List<Muestra> muestras) {
@@ -55,6 +62,13 @@ public class AnaliticaController {
     }
 
     public record Pronostico(String id, double pendiente, double[] pronostico) {
+        public Pronostico { pronostico = pronostico == null ? null : pronostico.clone(); }
+        @Override public double[] pronostico() { return pronostico == null ? null : pronostico.clone(); }
+        @Override public boolean equals(Object objeto) {
+            return objeto instanceof Pronostico otro && java.util.Objects.equals(id, otro.id) && Double.compare(pendiente, otro.pendiente) == 0 && java.util.Arrays.equals(pronostico, otro.pronostico);
+        }
+        @Override public int hashCode() { return java.util.Objects.hash(id, pendiente, java.util.Arrays.hashCode(pronostico)); }
+        @Override public String toString() { return "Pronostico[" + "id=" + id + ", " + "pendiente=" + pendiente + ", " + "pronostico=" + java.util.Arrays.toString(pronostico) + "]"; }
     }
 
     public record RespuestaTendencias(List<Pronostico> resultados) {

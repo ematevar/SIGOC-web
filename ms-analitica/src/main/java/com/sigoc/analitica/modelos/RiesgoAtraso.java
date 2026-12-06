@@ -26,7 +26,12 @@ public class RiesgoAtraso {
         return bosque.probabilidad(new double[]{tiempo, brecha, asistencia, lluvia});
     }
 
-    record Datos(double[][] x, boolean[] y) {
+    static final class Datos {
+        private final double[][] x;
+        private final boolean[] y;
+        Datos(double[][] x, boolean[] y) { this.x = x; this.y = y; }
+        double[][] x() { return x; }
+        boolean[] y() { return y; }
     }
 
     static Datos sinteticos(int n, long semilla) {

@@ -129,8 +129,7 @@ public class GeminiLectorAdapter implements LectorDocumentoPort {
         long inicio = System.nanoTime();
         try {
             GeminiDtos.Respuesta r = enviarConUnReintento(cuerpo);
-            log.info("Gemini respondió en {} ms ({} bytes, {})",
-                    (System.nanoTime() - inicio) / 1_000_000, documento.tamanio(), documento.tipo());
+            log.info("Gemini respondió en {} ms", (System.nanoTime() - inicio) / 1_000_000);
             return r;
         } catch (RestClientResponseException e) {
             int status = e.getStatusCode().value();

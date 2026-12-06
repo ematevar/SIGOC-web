@@ -62,7 +62,7 @@ curl.exe -H "X-Api-Key: $k" -F "archivo=@C:\ruta\factura.jpg" http://localhost:8
 
 ## Contrato v1 (lo que usará SIGOC)
 
-`POST /api/v1/facturas/lecturas` · multipart, campo `archivo` (JPG, PNG, WEBP o PDF, máx. 8 MB) · cabecera `X-Api-Key`
+`POST /api/v1/facturas/lecturas` · multipart, campo `archivo` (JPG, PNG, WEBP o PDF, máx. 2 MB) · cabecera `X-Api-Key`
 
 Respuesta 200:
 

@@ -28,7 +28,14 @@ public interface ModelosAnaliticosPort {
     record FactoresObra(String id, double tiempo, double brecha, double asistencia, double lluvia) {
     }
 
-    record Muestra(String id, double[] valores) {
+    public record Muestra(String id, double[] valores) {
+        public Muestra { valores = valores == null ? null : valores.clone(); }
+        @Override public double[] valores() { return valores == null ? null : valores.clone(); }
+        @Override public boolean equals(Object objeto) {
+            return objeto instanceof Muestra otro && java.util.Objects.equals(id, otro.id) && java.util.Arrays.equals(valores, otro.valores);
+        }
+        @Override public int hashCode() { return java.util.Objects.hash(id, java.util.Arrays.hashCode(valores)); }
+        @Override public String toString() { return "Muestra[" + "id=" + id + ", " + "valores=" + java.util.Arrays.toString(valores) + "]"; }
     }
 
     record Anomalias(boolean suficiente, List<Anomalia> resultados) {
@@ -37,6 +44,13 @@ public interface ModelosAnaliticosPort {
     record Anomalia(String id, double puntaje, boolean atipico, int variable) {
     }
 
-    record Tendencia(String id, double pendiente, double[] pronostico) {
+    public record Tendencia(String id, double pendiente, double[] pronostico) {
+        public Tendencia { pronostico = pronostico == null ? null : pronostico.clone(); }
+        @Override public double[] pronostico() { return pronostico == null ? null : pronostico.clone(); }
+        @Override public boolean equals(Object objeto) {
+            return objeto instanceof Tendencia otro && java.util.Objects.equals(id, otro.id) && Double.compare(pendiente, otro.pendiente) == 0 && java.util.Arrays.equals(pronostico, otro.pronostico);
+        }
+        @Override public int hashCode() { return java.util.Objects.hash(id, pendiente, java.util.Arrays.hashCode(pronostico)); }
+        @Override public String toString() { return "Tendencia[" + "id=" + id + ", " + "pendiente=" + pendiente + ", " + "pronostico=" + java.util.Arrays.toString(pronostico) + "]"; }
     }
 }

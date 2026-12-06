@@ -53,7 +53,7 @@ public class ConfiguracionServicio {
 
     @Bean
     LeerFacturaUseCase leerFactura(LectorDocumentoPort lector, LectorQrPort lectorQr, Clock reloj,
-                                   @Value("${inteligencia.documento.max-bytes:8388608}") long maxBytes) {
+                                   @Value("${inteligencia.documento.max-bytes:2097152}") long maxBytes) {
         return new LeerFacturaService(lector, lectorQr, new VerificadorFactura(), new ComparadorQr(), reloj, maxBytes);
     }
 

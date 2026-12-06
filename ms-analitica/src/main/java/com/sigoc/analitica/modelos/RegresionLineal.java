@@ -4,6 +4,13 @@ package com.sigoc.analitica.modelos;
 public final class RegresionLineal {
 
     public record Tendencia(double pendiente, double[] pronostico) {
+        public Tendencia { pronostico = pronostico == null ? null : pronostico.clone(); }
+        @Override public double[] pronostico() { return pronostico == null ? null : pronostico.clone(); }
+        @Override public boolean equals(Object objeto) {
+            return objeto instanceof Tendencia otro && Double.compare(pendiente, otro.pendiente) == 0 && java.util.Arrays.equals(pronostico, otro.pronostico);
+        }
+        @Override public int hashCode() { return java.util.Objects.hash(pendiente, java.util.Arrays.hashCode(pronostico)); }
+        @Override public String toString() { return "Tendencia[" + "pendiente=" + pendiente + ", " + "pronostico=" + java.util.Arrays.toString(pronostico) + "]"; }
     }
 
     private RegresionLineal() {

@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 
-minimos = {'ms-inteligencia': 53, 'ms-notificaciones': 21, 'ms-analitica': 8}
+minimos = {'ms-inteligencia': 53, 'ms-notificaciones': 21, 'ms-analitica': 10}
 servicio = sys.argv[1]
 if servicio not in minimos:
     raise SystemExit('Servicio no reconocido')
