@@ -5,8 +5,16 @@
 `CI integral` depende de la compilación y los gates G0–G7 del sistema principal, de las
 pruebas completas de los tres servicios y del ensayo Docker. Una dependencia cancelada,
 omitida o fallida hace fallar ese control. El análisis de secretos es un control separado.
-Ambos deben ser requeridos por la protección de `main`; el archivo de workflow por sí
-solo no impide que alguien fusione un PR. No usar un bypass para cerrar una entrega.
+CI integral, secretos y SonarCloud deben ser requeridos por la protección de `main`;
+el archivo de workflow por sí solo no impide que alguien fusione un PR. No usar un bypass
+para cerrar una entrega.
+
+En SonarCloud, Administración > General settings > Languages > SQL, el parámetro
+`sonar.plsql.file.suffixes` del proyecto debe ser `pks,tab,pkb`. El valor predeterminado
+incluye `sql` y aplica reglas de Oracle a las migraciones MySQL y H2 de SIGOC. Este ajuste
+no desactiva reglas de Java ni clasifica avisos como falsos positivos. Las migraciones se
+verifican con Flyway y pruebas reales de MySQL/H2; Sonar no debe presentarse como analizador
+de esos dialectos. Conservar este ajuste al recrear o trasladar el proyecto de SonarCloud.
 
 En Windows, con Java 21, Node y Docker disponibles:
 
