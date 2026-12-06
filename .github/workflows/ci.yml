@@ -2,7 +2,7 @@ name: Integración Continua (Build & Test)
 
 on:
   push:
-    branches: [ "main", "fix/**", "feat/**", "refactor/**" ]
+    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
@@ -204,7 +204,7 @@ jobs:
 
   ci-integral:
     name: CI integral
-    if: always()
+    if: ${{ always() && !cancelled() }}
     needs: [test, ms-inteligencia, ms-notificaciones, ms-analitica, docker-operativo]
     runs-on: ubuntu-24.04
     steps:
