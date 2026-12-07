@@ -1,4 +1,4 @@
-export function crearMovimientos({api,esc,hoyIso,mostrarAlerta}){
+export function crearMovimientos({api,esc,hoyIso,mostrarAlerta,puedeImputar=false}){
  function htmlIngresos(obrasOpt,ingresos){return `        <div id="ftab-ing">
             <div class="card">
                 <h3>Registrar Ingreso de Obra</h3>
@@ -56,12 +56,49 @@ export function crearMovimientos({api,esc,hoyIso,mostrarAlerta}){
             <div class="card">
                 <h3>Historial de Egresos</h3>
                 <div class="table-wrap"><table>
-                    <thead><tr><th>ID</th><th>Obra</th><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Monto (S/)</th></tr></thead>
-                    <tbody>${egresos.map(e => `<tr><td>${e.idEgreso}</td><td>#${e.idObra}</td><td>${esc(e.fecha)}</td><td><span class="badge badge-info">${esc(e.tipoEgreso)}</span></td><td>${esc(e.concepto)}</td><td>S/ ${Number(e.monto).toFixed(2)}</td></tr>`).join('')}</tbody>
+                    <thead><tr><th>ID</th><th>Obra</th><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Monto (S/)</th><th>Partida</th></tr></thead>
+                    <tbody>${egresos.map(e => `<tr><td>${e.idEgreso}</td><td>#${e.idObra}</td><td>${esc(e.fecha)}</td><td><span class="badge badge-info">${esc(e.tipoEgreso)}</span></td><td>${esc(e.concepto)}</td><td>S/ ${Number(e.monto).toFixed(2)}</td><td>${e.idPartida?'#'+e.idPartida:'Sin imputar'}</td></tr>`).join('')}</tbody>
                 </table></div>
             </div>
+            ${puedeImputar?`<div class="card"><h3>Imputar costo a una partida</h3><p>Asigna el egreso completo sin cambiar su importe ni generar otro movimiento.</p>
+            <form id="formImputacion" class="form-grid"><div class="form-group"><label for="imEgreso">Egreso</label><select id="imEgreso">${egresos.map(e=>`<option value="${e.idEgreso}" data-obra="${e.idObra}" data-partida="${e.idPartida??''}">#${e.idEgreso} · ${esc(e.concepto)} · S/ ${Number(e.monto).toFixed(2)}</option>`).join('')}</select></div>
+            <div class="form-group"><label for="imPartida">Partida de la misma obra</label><select id="imPartida"><option value="">Sin imputar</option></select></div><button type="submit" class="btn btn-primary">Guardar imputación</button></form><p id="imEstado" role="status"></p></div>`:''}
         </div>`;}
  function enlazarEgresos(renderFinanzas){
+    const imEgreso=document.getElementById('imEgreso');
+    if(imEgreso) {
+        let revision=0;
+        const cargar=async()=>{
+            const actual=++revision;
+            const obra=imEgreso.selectedOptions[0]?.dataset.obra;
+            const select=document.getElementById('imPartida');
+            const guardar=document.querySelector('#formImputacion button');
+            select.disabled=true;guardar.disabled=true;
+            select.replaceChildren(new Option('Cargando partidas…',''));
+            try {
+                const listado=obra?await api(`/api/partidas?idObra=${obra}`):[];
+                if(actual!==revision||!imEgreso.isConnected)return;
+                select.replaceChildren(new Option('Sin imputar',''),...listado.map(p=>new Option(p.nombre,String(p.idPartida))));
+                select.value=imEgreso.selectedOptions[0]?.dataset.partida||'';
+                select.disabled=false;guardar.disabled=!imEgreso.value;
+                document.getElementById('imEstado').textContent='';
+            } catch(error) {
+                if(actual===revision&&imEgreso.isConnected)document.getElementById('imEstado').textContent='No se pudieron cargar las partidas. Vuelve a seleccionar el egreso para reintentar.';
+            }
+        };
+        imEgreso.onchange=()=>cargar().catch(e=>mostrarAlerta(e.message,'error'));
+        cargar().catch(e=>mostrarAlerta(e.message,'error'));
+        document.getElementById('formImputacion').onsubmit=async e=>{
+            e.preventDefault();
+            if(!imEgreso.value||document.getElementById('imPartida').disabled)return;
+            try {
+                const id=document.getElementById('imPartida').value;
+                await api(`/api/finanzas/egresos/${imEgreso.value}/partida`,{method:'PUT',body:{idPartida:id?Number(id):null}});
+                mostrarAlerta('Imputación guardada y auditada.');await renderFinanzas();
+            } catch(error){mostrarAlerta(error.message,'error');}
+        };
+    }
+
     document.getElementById('formEgreso').onsubmit = async (e) => {
         e.preventDefault();
         try {

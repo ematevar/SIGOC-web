@@ -29,14 +29,24 @@ public class GestionarConsumo implements GestionarConsumoUseCase {
     private final ConsultaPartidasApi partidaPort;
     private final ConsultaObrasApi obraPort;
     private final Clock clock;
+    private final com.sigoc.sigoc_web.modules.abastecimiento.api.spi.ConsultaPresupuestoConsumo presupuesto;
+    private final com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.AutorizacionConsumoPort autorizaciones;
+    private final com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort auditoria;
 
     public GestionarConsumo(ConsumoPort consumoPort, StockMaterialPort materialPort,
                             ConsultaPartidasApi partidaPort, ConsultaObrasApi obraPort, Clock clock) {
+        this(consumoPort,materialPort,partidaPort,obraPort,clock,null,null,null);
+    }
+    public GestionarConsumo(ConsumoPort consumoPort, StockMaterialPort materialPort,
+            ConsultaPartidasApi partidaPort, ConsultaObrasApi obraPort, Clock clock,
+            com.sigoc.sigoc_web.modules.abastecimiento.api.spi.ConsultaPresupuestoConsumo presupuesto,
+            com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.AutorizacionConsumoPort autorizaciones,
+            com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort auditoria) {
         this.consumoPort = consumoPort;
         this.materialPort = materialPort;
         this.partidaPort = partidaPort;
         this.obraPort = obraPort;
-        this.clock = clock;
+        this.clock = clock; this.presupuesto=presupuesto; this.autorizaciones=autorizaciones; this.auditoria=auditoria;
     }
 
     @Override
@@ -78,6 +88,18 @@ public class GestionarConsumo implements GestionarConsumoUseCase {
             throw new ReglaNegocioException("Stock insuficiente. Disponible: " + stockDisponible);
         }
 
+        BigDecimal desvio = null;
+        if (presupuesto != null) {
+            var referencia = presupuesto.consultar(idPartida,idMaterial);
+            if (referencia.cantidad() == null || referencia.cantidad().signum() <= 0)
+                throw new ReglaNegocioException("Presupuesta este material en la partida antes de registrar salidas.");
+            BigDecimal total = consumoPort.sumaCantidadPorPartidaYMaterial(idPartida,idMaterial).add(cantBd);
+            BigDecimal limite = referencia.cantidad().max(autorizaciones.limite(idPartida,idMaterial,LocalDate.now(clock)));
+            if (total.compareTo(limite)>0) throw new ReglaNegocioException("La salida excede el presupuesto. Solicita autorización al Gerente.");
+            desvio = total.multiply(new BigDecimal("100")).divide(referencia.cantidad(),2,RoundingMode.HALF_UP).subtract(referencia.avance());
+            if (desvio.signum()>0) auditoria.registrar(com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento.crear(clock,actor,
+                    "ALERTA_DESVIO_CONSUMO","partida",String.valueOf(idPartida),"ALERTA","Material "+idMaterial+": desvío "+desvio+" puntos porcentuales"));
+        }
         ConsumoMaterial consumo = new ConsumoMaterial(
                 null, idPartida, idMaterial, fechaConsumo, cantBd, actor.idUsuario(), true, null);
         ConsumoMaterial guardado = consumoPort.guardar(consumo);
@@ -87,7 +109,7 @@ public class GestionarConsumo implements GestionarConsumoUseCase {
 
         boolean alerta = material.getStockMinimo() != null
                 && nuevoStock.compareTo(material.getStockMinimo()) <= 0;
-        return new ResultadoConsumo(guardado, nuevoStock, alerta);
+        return new ResultadoConsumo(guardado, nuevoStock, alerta, desvio, desvio != null && desvio.signum()>0);
     }
 
     @Override
@@ -95,4 +117,35 @@ public class GestionarConsumo implements GestionarConsumoUseCase {
         PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.VER_CONSUMOS);
         return consumoPort.sumaCantidadPorPartidaYMaterial(idPartida, idMaterial);
     }
+    @Override
+    public long autorizar(UsuarioSesion actor,Integer idPartida,Integer idMaterial,BigDecimal limite,LocalDate validoHasta,String motivo) {
+        PoliticaAcceso.verificar(actor,PoliticaAcceso.Permiso.AUTORIZAR_SOBRECONSUMO);
+        if(limite!=null) limite=limite.setScale(2,RoundingMode.HALF_UP);
+        if(limite==null || limite.signum()<=0 || validoHasta==null || validoHasta.isBefore(LocalDate.now(clock)) || motivo==null || motivo.isBlank() || motivo.length()>300)
+            throw new ReglaNegocioException("Indica un límite acumulado, vigencia y motivo (máximo 300 caracteres).");
+        var partida=partidaPort.findPartida(idPartida).filter(PartidaVista::isActivo).orElseThrow(()->new ReglaNegocioException("Partida inválida."));
+        var obra=obraPort.findById(partida.getIdObra()).orElseThrow(()->new ReglaNegocioException("Obra inválida."));
+        if(!obra.isOperable()) throw new ReglaNegocioException("La obra está cerrada.");
+        materialPort.findByIdParaActualizar(idMaterial).filter(Material::isActivo).orElseThrow(()->new ReglaNegocioException("Material inválido."));
+        var referencia=presupuesto.consultar(idPartida,idMaterial);
+        if(referencia.cantidad()==null || limite.compareTo(referencia.cantidad())<=0) throw new ReglaNegocioException("El límite debe superar un presupuesto existente.");
+        long id=autorizaciones.autorizar(idPartida,idMaterial,limite.setScale(2,RoundingMode.HALF_UP),validoHasta,motivo.trim(),actor.idUsuario());
+        auditoria.registrar(com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento.crear(clock,actor,"AUTORIZAR_SOBRECONSUMO","autorizacion_consumo",String.valueOf(id),"EXITO",
+                "Partida "+idPartida+", material "+idMaterial+", límite "+limite+", vence "+validoHasta+": "+motivo.trim()));
+        return id;
+    }
+
+    @Override
+    public EvaluacionConsumo evaluar(UsuarioSesion actor,Integer idPartida,Integer idMaterial,BigDecimal cantidad) {
+        PoliticaAcceso.verificar(actor,PoliticaAcceso.Permiso.VER_CONSUMOS);
+        if(cantidad==null || cantidad.signum()<0) throw new ReglaNegocioException("Indica una cantidad no negativa.");
+        var referencia=presupuesto.consultar(idPartida,idMaterial);
+        BigDecimal acumulado=consumoPort.sumaCantidadPorPartidaYMaterial(idPartida,idMaterial).add(cantidad);
+        if(referencia.cantidad()==null || referencia.cantidad().signum()<=0)
+            return new EvaluacionConsumo(null,acumulado,null,referencia.avance(),null,BigDecimal.ZERO,true);
+        BigDecimal pct=acumulado.multiply(new BigDecimal("100")).divide(referencia.cantidad(),2,RoundingMode.HALF_UP);
+        BigDecimal limite=referencia.cantidad().max(autorizaciones.limite(idPartida,idMaterial,LocalDate.now(clock)));
+        return new EvaluacionConsumo(referencia.cantidad(),acumulado,pct,referencia.avance(),pct.subtract(referencia.avance()),limite,acumulado.compareTo(limite)>0);
+    }
+
 }

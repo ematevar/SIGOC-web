@@ -50,11 +50,12 @@ public final class FinanzasDtos {
             String concepto,
             BigDecimal monto,
             Integer idCompra,
-            Integer idCierre
+            Integer idCierre,
+            Integer idPartida
     ) {
         public static EgresoResponse de(Egreso e) {
             return new EgresoResponse(e.getIdEgreso(), e.getIdObra(), e.getFecha(), e.getTipoEgreso(),
-                    e.getConcepto(), e.getMonto(), e.getIdCompra(), e.getIdCierre());
+                    e.getConcepto(), e.getMonto(), e.getIdCompra(), e.getIdCierre(), e.getIdPartida());
         }
     }
 

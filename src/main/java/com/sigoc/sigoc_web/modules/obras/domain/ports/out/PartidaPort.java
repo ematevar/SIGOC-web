@@ -12,6 +12,7 @@ public interface PartidaPort {
     List<Partida> findActivasByObra(Integer idObra);
 
     Optional<Partida> findById(Integer idPartida);
+    Optional<Partida> findByIdParaActualizar(Integer idPartida);
 
     BigDecimal sumaPesosActivos(Integer idObra, Integer idPartidaExcluir);
 

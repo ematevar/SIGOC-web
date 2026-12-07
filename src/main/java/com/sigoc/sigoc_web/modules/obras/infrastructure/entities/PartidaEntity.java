@@ -15,6 +15,9 @@ public class PartidaEntity extends EntidadAuditable {
     @Column(name = "id_partida")
     @lombok.Getter @lombok.Setter
     private Integer idPartida;
+    @Column(name = "critica", nullable = false)
+    @lombok.Getter @lombok.Setter
+    private boolean critica;
 
     @Column(name = "id_obra", nullable = false)
     @lombok.Getter @lombok.Setter

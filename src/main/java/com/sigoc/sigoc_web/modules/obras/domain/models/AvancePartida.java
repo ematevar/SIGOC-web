@@ -10,6 +10,8 @@ public class AvancePartida {
     @lombok.Getter @lombok.Setter
     private Integer idPartida;
     @lombok.Getter @lombok.Setter
+    private BigDecimal metradoEjecutado;
+    @lombok.Getter @lombok.Setter
     private LocalDate fechaReporte;
     @lombok.Getter @lombok.Setter
     private BigDecimal porcentajeAvance;

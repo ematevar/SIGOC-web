@@ -25,7 +25,13 @@ public class AnaliticaJdbcAdapter implements DatosAnaliticaPort {
                    ORDER BY a.fecha_reporte DESC, a.id_avance DESC LIMIT 1), 0)) / 100.0, 0)
                  FROM partida p WHERE p.id_obra=o.id_obra AND p.activo=1) AS avance,
               (SELECT AVG(CASE WHEN UPPER(s.estado) IN (%s) THEN 1.0 ELSE 0.0 END) FROM asistencia s
-                 WHERE s.id_obra=o.id_obra AND s.activo=1 AND s.fecha BETWEEN ? AND ?) AS asistencia
+                 WHERE s.id_obra=o.id_obra AND s.activo=1 AND s.fecha BETWEEN ? AND ?) AS asistencia,
+              (SELECT COALESCE(SUM(p.peso_presupuestal * CASE WHEN p.fecha_inicio_plan IS NULL OR p.fecha_fin_plan IS NULL THEN 0
+                  ELSE LEAST(1.0,GREATEST(0.0,(DATEDIFF(?,p.fecha_inicio_plan)+1.0)/(DATEDIFF(p.fecha_fin_plan,p.fecha_inicio_plan)+1.0))) END),0)
+                 FROM partida p WHERE p.id_obra=o.id_obra AND p.activo=1) AS planificado,
+              (SELECT COUNT(*)>0 AND SUM(p.peso_presupuestal)=100
+                  AND SUM(p.fecha_inicio_plan IS NULL OR p.fecha_fin_plan IS NULL)=0
+                 FROM partida p WHERE p.id_obra=o.id_obra AND p.activo=1) AS plan_completo
             FROM obra o
             WHERE o.activo=1 AND UPPER(o.estado) NOT IN ('FINALIZADA', 'INACTIVA', 'CERRADA')
             ORDER BY o.id_obra
@@ -103,11 +109,12 @@ public class AnaliticaJdbcAdapter implements DatosAnaliticaPort {
         parametros.addAll(EstadosAsistencia.validos());
         parametros.add(Date.valueOf(hoy.minusDays(30)));
         parametros.add(Date.valueOf(hoy));
+        parametros.add(Date.valueOf(hoy));
         return jdbc.query(SQL_OBRAS.formatted(marcadores()), (rs, n) -> {
             double asistencia = rs.getDouble(7);
             Double valor = rs.wasNull() ? null : asistencia;
             return new AvanceObra(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getDate(4).toLocalDate(),
-                    rs.getDate(5).toLocalDate(), rs.getDouble(6), valor);
+                    rs.getDate(5).toLocalDate(), rs.getDouble(6), valor, rs.getDouble(8), rs.getBoolean(9));
         }, parametros.toArray());
     }
 

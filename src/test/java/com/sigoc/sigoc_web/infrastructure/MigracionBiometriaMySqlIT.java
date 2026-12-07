@@ -21,7 +21,7 @@ class MigracionBiometriaMySqlIT {
    jdbc.update("INSERT INTO partida(id_partida,id_obra,nombre,unidad_medida,metrado_planificado,peso_presupuestal,activo) VALUES(1,1,'Partida anterior','m2',10,100,1)");
    jdbc.update("INSERT INTO asistencia(id_empleado,id_obra,fecha,hora_entrada,hora_salida,estado,activo) VALUES(1,1,'2026-12-01','08:00:00','17:00:00','PRESENTE',1)");
    var flyway=Flyway.configure().dataSource(fuente).load();
-   assertEquals(2,flyway.migrate().migrationsExecuted);
+   assertEquals(6,flyway.migrate().migrationsExecuted);
    assertNull(jdbc.queryForObject("SELECT fecha_inicio_plan FROM partida WHERE id_partida=1",java.sql.Date.class));
    assertNull(jdbc.queryForObject("SELECT fecha_fin_plan FROM partida WHERE id_partida=1",java.sql.Date.class));
    assertEquals("MANUAL",jdbc.queryForObject("SELECT metodo_entrada FROM asistencia",String.class));

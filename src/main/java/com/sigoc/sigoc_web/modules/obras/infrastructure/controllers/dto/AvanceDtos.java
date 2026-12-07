@@ -14,7 +14,8 @@ public final class AvanceDtos {
     public record RegistrarAvanceRequest(
             @NotNull Integer idPartida,
             @NotNull LocalDate fechaReporte,
-            @NotNull BigDecimal porcentajeAvance,
+            BigDecimal porcentajeAvance,
+            BigDecimal metradoEjecutado,
             String observaciones
     ) {
     }
@@ -25,7 +26,8 @@ public final class AvanceDtos {
             LocalDate fechaReporte,
             BigDecimal porcentajeAvance,
             String observaciones,
-            Integer idUsuario
+            Integer idUsuario,
+            BigDecimal metradoEjecutado
     ) {
         public static AvanceResponse de(AvancePartida a) {
             return new AvanceResponse(
@@ -34,7 +36,8 @@ public final class AvanceDtos {
                     a.getFechaReporte(),
                     a.getPorcentajeAvance(),
                     a.getObservaciones(),
-                    a.getIdUsuario()
+                    a.getIdUsuario(),
+                    a.getMetradoEjecutado()
             );
         }
     }

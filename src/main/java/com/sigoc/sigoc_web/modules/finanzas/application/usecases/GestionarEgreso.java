@@ -23,11 +23,38 @@ public class GestionarEgreso implements GestionarEgresoUseCase {
     private final EgresoPort egresoPort;
     private final BloqueoObrasApi obraPort;
     private final Clock clock;
+    private final com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.ImputacionEgresoPort imputaciones;
+    private final com.sigoc.sigoc_web.modules.obras.api.ConsultaPartidasApi partidas;
+    private final com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort auditoria;
 
     public GestionarEgreso(EgresoPort egresoPort, BloqueoObrasApi obraPort, Clock clock) {
+        this(egresoPort,obraPort,clock,null,null,null);
+    }
+    public GestionarEgreso(EgresoPort egresoPort, BloqueoObrasApi obraPort, Clock clock,
+            com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.ImputacionEgresoPort imputaciones,
+            com.sigoc.sigoc_web.modules.obras.api.ConsultaPartidasApi partidas,
+            com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort auditoria) {
         this.egresoPort = egresoPort;
         this.obraPort = obraPort;
         this.clock = clock;
+        this.imputaciones = imputaciones; this.partidas = partidas; this.auditoria = auditoria;
+    }
+
+    @Override
+    public Egreso imputar(UsuarioSesion actor, Integer idEgreso, Integer idPartida) {
+        PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.GESTIONAR_EGRESOS);
+        Egreso egreso = imputaciones.bloquear(idEgreso).filter(Egreso::isActivo)
+                .orElseThrow(() -> new ReglaNegocioException("El egreso no existe o está inactivo."));
+        if (idPartida != null) {
+            var partida = partidas.findPartida(idPartida).filter(com.sigoc.sigoc_web.modules.obras.api.PartidaVista::isActivo)
+                    .orElseThrow(() -> new ReglaNegocioException("La partida no existe o está inactiva."));
+            if (!egreso.getIdObra().equals(partida.getIdObra())) throw new ReglaNegocioException("La partida pertenece a otra obra.");
+        }
+        Integer anterior = egreso.getIdPartida();
+        Egreso resultado = imputaciones.imputar(idEgreso,idPartida);
+        auditoria.registrar(com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento.crear(clock, actor,
+                "IMPUTAR_EGRESO", "egreso", String.valueOf(idEgreso), "EXITO", "Partida " + anterior + " -> " + idPartida));
+        return resultado;
     }
 
     @Override

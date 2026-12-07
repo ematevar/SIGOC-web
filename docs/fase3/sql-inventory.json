@@ -12,15 +12,17 @@
     "tables": [
       "avance_partida",
       "consumo_material",
-      "produccion_empleado"
+      "produccion_empleado",
+      "egreso"
     ],
-    "sha256_literals_utf8_lf": "1d37d9dd84e8c7f44063797729a32f15474af09599c432c676594030c159b954",
+    "sha256_literals_utf8_lf": "5ab9a929395869f26667e510f30acfd8897e91c212c71ac6cd507940cf6973e0",
     "access": "SELECT",
     "purpose": "Guardas y verificacion 1:1",
     "schema_owners": {
       "avance_partida": "Obras",
       "consumo_material": "Abastecimiento",
-      "produccion_empleado": "Personal"
+      "produccion_empleado": "Personal",
+      "egreso": "Finanzas"
     }
   },
   {
@@ -65,9 +67,9 @@
       "produccion_empleado",
       "valorizacion"
     ],
-    "sha256_literals_utf8_lf": "9e7238abf84559b8551313e6e3e84fbe5df97f43eca7372f196e4bb4fa54efe6",
+    "sha256_literals_utf8_lf": "feb3be979869d6e6019693142039e2bbeac8ba6c13217bba2631ffea77d4652f",
     "access": "SELECT",
-    "purpose": "Cinco reportes; incluye JOIN compra_material-egreso por id_compra",
+    "purpose": "Consultas de reportes, EVM por partidas y cobertura de materiales. Sólo lectura.",
     "schema_owners": {
       "asistencia": "Personal",
       "avance_partida": "Obras",
@@ -115,7 +117,7 @@
       "partida",
       "produccion_empleado"
     ],
-    "sha256_literals_utf8_lf": "184dea9d9e0199f5f1e9f19cb434e419a0b5e64449bcc1a0d454c93b65e8c6f3",
+    "sha256_literals_utf8_lf": "114a0fd5e99017ceafe9917f637176eb74b28884b731656c0cd1fa602a03ef5e",
     "access": "SELECT",
     "purpose": "Lecturas agregadas de los reportes inteligentes",
     "schema_owners": {
@@ -132,5 +134,19 @@
       "partida": "Obras",
       "produccion_empleado": "Personal"
     }
+  },
+  {
+    "file": "src/main/java/com/sigoc/sigoc_web/integration/read/PresupuestoConsumoJdbcAdapter.java",
+    "tables": [
+      "partida_material",
+      "avance_partida"
+    ],
+    "access": "SELECT / FOR UPDATE",
+    "purpose": "Lectura actual del presupuesto y avance para controlar salidas; no modifica tablas de Obras",
+    "schema_owners": {
+      "partida_material": "Obras",
+      "avance_partida": "Obras"
+    },
+    "sha256_literals_utf8_lf": "9bf741ff65ac5c666a3635ec9a6415ad19eab9e7c6376d553d373001c74215f0"
   }
 ]

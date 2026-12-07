@@ -60,12 +60,13 @@ public class AvancePartidaJpaAdapter implements AvancePartidaPort {
         e.setPorcentajeAvance(avance.getPorcentajeAvance());
         e.setObservaciones(avance.getObservaciones());
         e.setIdUsuario(avance.getIdUsuario());
+        e.setMetradoEjecutado(avance.getMetradoEjecutado());
         e.setActivo(avance.isActivo());
         return toModel(repository.saveAndFlush(e));
     }
 
     private AvancePartida toModel(AvancePartidaEntity e) {
-        return new AvancePartida(
+        AvancePartida avance = new AvancePartida(
                 e.getIdAvance(),
                 e.getIdPartida(),
                 e.getFechaReporte(),
@@ -75,5 +76,7 @@ public class AvancePartidaJpaAdapter implements AvancePartidaPort {
                 e.isActivo(),
                 e.getFechaBorrado()
         );
+        avance.setMetradoEjecutado(e.getMetradoEjecutado());
+        return avance;
     }
 }

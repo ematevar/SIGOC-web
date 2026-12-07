@@ -32,6 +32,7 @@ public final class PoliticaAcceso {
         REGISTRAR_AVANCES(RolSistema.RESIDENTE),
         VER_AVANCES(RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR),
         REGISTRAR_CONSUMOS(RolSistema.RESIDENTE),
+        AUTORIZAR_SOBRECONSUMO(RolSistema.GERENTE),
         VER_CONSUMOS(RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.ALMACENERO, RolSistema.CONTADOR),
         GESTIONAR_EMPLEADOS(RolSistema.GERENTE, RolSistema.RESIDENTE),
         VER_EMPLEADOS(RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR),

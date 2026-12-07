@@ -10,17 +10,22 @@ import {crearVistaReportes} from './capabilities/reportes/vista.js?v=fase3';
 import {crearVistaValorizaciones} from './capabilities/cobranza/valorizaciones.js?v=fase3';
 import {crearVistaPagos} from './capabilities/cobranza/pagos.js?v=fase3';
 import {crearVistaAuditoria} from './capabilities/auditoria/vista.js?v=fase3';
+import {montarTableroGerencial} from './capabilities/reportes/tablero.js?v=fase3';
 export async function iniciarAplicacion(core){
 const {sesion,api,sidebarNav,moduleContainer,viewTitle,stockAlertBanner,modalClave,btnCancelarClave,esc,mostrarAlerta,ocultarAlerta}=core;
 let moduloActual='INICIO';
 let revision=0;
-const contexto={api,sesion,moduleContainer,esc,hoyIso:core.hoyIso,mostrarAlerta,cargarAlertasStock};
+const limpiezasVista=new Set();
+let opcionesNavegacion={};
+const alSalir=fn=>{limpiezasVista.add(fn);return ()=>limpiezasVista.delete(fn);};
+const navegar=(id,opciones={})=>{opcionesNavegacion=opciones;return seleccionarModulo(id);};
+const contexto={api,sesion,moduleContainer,esc,hoyIso:core.hoyIso,mostrarAlerta,cargarAlertasStock,alSalir,navegar};
 const crearVistas=ctx=>({...crearVistasObras(ctx),...crearVistaClientes(ctx),...crearVistasAbastecimiento(ctx),...crearVistasPersonal(ctx),...crearVistaFinanzas(ctx),...crearVistaReportes(ctx),...crearVistaValorizaciones(ctx),...crearVistaPagos(ctx),...crearVistaAuditoria(ctx)});
 const vistas=Object.fromEntries(Object.keys(crearVistas(contexto)).map(id=>[id,()=>{
  const actual=revision,esVistaActual=()=>actual===revision;
  const comprobar=()=>{if(!esVistaActual())throw new Error('Vista reemplazada.');};
  const apiVista=async(...args)=>{comprobar();const resultado=await api(...args);comprobar();return resultado;};
- const ctx={...contexto,esVistaActual,api:apiVista,mostrarAlerta:(...args)=>{if(esVistaActual())mostrarAlerta(...args);},
+ const ctx={...contexto,idObraInicial:opcionesNavegacion.idObra,esVistaActual,api:apiVista,mostrarAlerta:(...args)=>{if(esVistaActual())mostrarAlerta(...args);},
   cargarAlertasStock:()=>cargarAlertasStock(actual)};
  return crearVistas(ctx)[id]();
 }]));
@@ -124,6 +129,8 @@ function alternarMenu(abierto) {
 }
 
 async function seleccionarModulo(id) {
+    for(const limpiar of limpiezasVista)limpiar();
+    limpiezasVista.clear();
     const actual=++revision;
     alternarMenu(false);
     moduloActual = id;
@@ -253,6 +260,12 @@ function crearAccesos(titulo, modulos) {
 }
 
 async function renderInicio() {
+    if(sesion.rol==='GERENTE') {
+        const actual=revision;
+        return montarTableroGerencial({api,contenedor:moduleContainer,esc,hoyIso:core.hoyIso,
+            esVistaActual:()=>actual===revision,alSalir,navegar});
+    }
+
     const actual=revision;
     const permitidos = MODULOS.filter(m => m.id !== 'INICIO' && m.roles.includes(sesion.rol));
     const puede = id => permitidos.some(m => m.id === id);

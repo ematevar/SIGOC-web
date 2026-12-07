@@ -14,6 +14,10 @@ import java.time.LocalDate;
  */
 public interface GenerarReporteUseCase {
     @OperacionSoloLectura
+    TableroGerencial tablero(UsuarioSesion actor, Integer idObra, LocalDate corte);
+    @OperacionSoloLectura
+    ComprasRequeridas compras(UsuarioSesion actor, Integer idObra, LocalDate corte);
+    @OperacionSoloLectura
     Reporte generar(UsuarioSesion actor, TipoReporte tipo, Integer idObra, LocalDate desde, LocalDate hasta);
 
     @OperacionSoloLectura

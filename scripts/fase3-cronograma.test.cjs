@@ -42,3 +42,9 @@ test('varios reportes del mismo día conservan el avance acumulado mayor sin dep
     const avances = [80, 20, 50].map(porcentajeAvance => ({idPartida: 1, fechaReporte: '2026-12-05', porcentajeAvance}));
     assert.equal(construirCronograma(obra, [partida], avances, '2026-12-07').filas[0].avance, 80);
 });
+test('formatea etiquetas de dependencia con lag positivo, cero y negativo', async () => {
+    const {etiquetaDependencia} = await modulo;
+    assert.equal(etiquetaDependencia({tipo: 'FS', desfaseDias: 0}), 'FS');
+    assert.equal(etiquetaDependencia({tipo: 'SS', desfaseDias: 2}), 'SS+2');
+    assert.equal(etiquetaDependencia({tipo: 'FF', desfaseDias: -1}), 'FF-1');
+});

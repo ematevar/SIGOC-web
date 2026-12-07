@@ -24,6 +24,7 @@ public interface GestionarPartidaUseCase {
     void eliminar(UsuarioSesion actor, Integer idPartida);
 
     Partida programar(UsuarioSesion actor, Integer idPartida, Integer idObra, LocalDate inicio, LocalDate fin);
+    Partida programar(UsuarioSesion actor, Integer idPartida, Integer idObra, LocalDate inicio, LocalDate fin, Boolean critica);
 
     @OperacionSoloLectura
     List<PartidaMaterial> listarMateriales(UsuarioSesion actor, Integer idPartida);

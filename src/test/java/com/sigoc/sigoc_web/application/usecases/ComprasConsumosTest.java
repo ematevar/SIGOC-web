@@ -240,6 +240,7 @@ class ComprasConsumosTest {
     }
 
     private static final class PartidasFake implements PartidaPort {
+        @Override public java.util.Optional<Partida> findByIdParaActualizar(Integer id) { return findById(id); }
         final Map<Integer, Partida> datos = new LinkedHashMap<>();
         @Override public List<Partida> findAllActivas() { return List.of(); }
         @Override public List<Partida> findActivasByObra(Integer id) { return List.of(); }

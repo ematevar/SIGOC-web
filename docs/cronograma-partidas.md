@@ -26,17 +26,33 @@ permisos de negocio adicionales.
 - «Vencida» significa fin anterior a hoy y avance físico inferior al 100 %.
   «Por vencer» identifica partidas iniciadas que terminan entre hoy y siete días.
 - El porcentaje es el último avance físico registrado hasta hoy. No se supone
-  una distribución lineal del trabajo ni se calcula avance esperado o ruta crítica.
+  una distribución lineal del trabajo ni se deduce avance esperado por tiempo.
+- Las dependencias entre partidas admiten tipos `FS`, `SS`, `FF` y `SF` con
+  desfase en días calendario (positivo, cero o negativo). Ambas partidas deben
+  pertenecer a la misma obra, estar activas y contar con fechas planificadas.
+- No se permiten autodependencias ni ciclos en el grafo. Tampoco se permite
+  retirar las fechas de una partida mientras mantenga dependencias activas.
+- La criticidad (`holguraDias == 0`) se calcula automáticamente mediante CPM
+  sobre días calendario inclusivos. Si las fechas planificadas manualmente
+  violan una precedencia, el visor muestra una alerta de conflicto sin
+  sobrescribir las fechas registradas.
 
 La referencia de fecha de la interfaz usa America/Lima, igual que el resto del
 sistema. Los cálculos de días no dependen de cambios de hora del navegador.
 
 ## Contrato y verificación
 
-`GET /api/partidas?idObra=…` incluye `fechaInicioPlan` y `fechaFinPlan`.
+`GET /api/partidas?idObra=…` incluye `fechaInicioPlan`, `fechaFinPlan` y `critica`.
 `PUT /api/partidas/{id}/programacion` recibe `idObra`, `fechaInicioPlan` y
 `fechaFinPlan`. Exige sesión, CSRF y `GESTIONAR_PARTIDAS`; valida la pertenencia
-de la partida a la obra indicada.
+de la partida a la obra indicada y recalcula la criticidad CPM.
+`GET /api/obras/{idObra}/dependencias`, `GET /api/partidas/{id}/dependencias`,
+`POST /api/obras/{idObra}/dependencias` y
+`DELETE /api/partidas/dependencias/{idDependencia}` gestionan dependencias con
+auditoría (`CREAR_DEPENDENCIA_PARTIDA`, `ELIMINAR_DEPENDENCIA_PARTIDA`).
+`GET /api/avances/obra/{idObra}/cronograma` expone dependencias, holgura en
+días, fechas tempranas/tardías, criticidad CPM, conflicto de precedencia y la
+proyección de fin de obra por propagación de atrasos.
 
 ```powershell
 ./mvnw.cmd test
@@ -48,5 +64,6 @@ Las pruebas de integración usan MySQL efímero de Testcontainers. Las pruebas d
 navegador comprueban guardado, escalas, filtros, permisos y ausencia de desborde
 de la página a 390 y 360 píxeles. Las capturas de prueba quedan en `target/`.
 
-Esta ampliación incorpora planificación visual por partida. No incluye
-dependencias entre partidas, ruta crítica, recursos ni edición por arrastre.
+Esta ampliación incorpora planificación visual por partida, dependencias con
+cálculo automático de ruta crítica (CPM) y propagación de atrasos. No incluye
+recursos ni edición por arrastre.

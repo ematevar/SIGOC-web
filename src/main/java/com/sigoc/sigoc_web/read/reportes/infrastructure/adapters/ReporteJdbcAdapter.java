@@ -22,7 +22,7 @@ import java.util.List;
  */
 @Repository
 @Transactional(readOnly = true)
-public class ReporteJdbcAdapter implements ReporteQueryPort {
+public class ReporteJdbcAdapter implements ReporteQueryPort, com.sigoc.sigoc_web.read.reportes.domain.ports.out.ControlGerencialQueryPort {
 
     private static final String SQL_CONSUMO_MATERIALES = """
             SELECT m.nombre AS material, m.unidad_medida,
@@ -59,11 +59,52 @@ public class ReporteJdbcAdapter implements ReporteQueryPort {
     }
 
     @Override
+    public java.util.List<com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosCobertura> consultarCobertura(int idObra,LocalDate corte) {
+        return jdbcTemplate.query("""
+                SELECT m.id_material,m.nombre,m.unidad_medida,m.stock_actual,m.costo_unitario_ref,
+                COALESCE((SELECT SUM(c.cantidad) FROM consumo_material c WHERE c.id_material=m.id_material
+                    AND c.activo=1 AND c.fecha_consumo BETWEEN ? AND ?),0) consumo7,
+                COALESCE((SELECT SUM(GREATEST(0,pm.cantidad_presupuestada-COALESCE((
+                    SELECT SUM(c2.cantidad) FROM consumo_material c2 WHERE c2.id_partida=p.id_partida
+                    AND c2.id_material=m.id_material AND c2.activo=1 AND c2.fecha_consumo<=?),0)))
+                    FROM partida_material pm JOIN partida p ON p.id_partida=pm.id_partida
+                    JOIN obra o ON o.id_obra=p.id_obra
+                    WHERE pm.id_material=m.id_material AND pm.activo=1 AND p.activo=1 AND o.activo=1
+                    AND o.estado IN ('Planificada','En Ejecución') AND (?=0 OR o.id_obra=?)
+                    AND COALESCE((SELECT a.porcentaje_avance FROM avance_partida a
+                        WHERE a.id_partida=p.id_partida AND a.activo=1 AND a.fecha_reporte<=?
+                        ORDER BY a.fecha_reporte DESC,a.id_avance DESC LIMIT 1),0)<100
+                    AND (p.fecha_inicio_plan<=? OR EXISTS(SELECT 1 FROM avance_partida a2
+                        WHERE a2.id_partida=p.id_partida AND a2.activo=1 AND a2.porcentaje_avance>0 AND a2.fecha_reporte<=?))
+                ),0) demanda
+                FROM material m WHERE m.activo=1 ORDER BY m.id_material
+                """, (rs,n)->new com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosCobertura(
+                    rs.getInt(1),rs.getString(2),rs.getString(3),rs.getBigDecimal(4),rs.getBigDecimal(6),rs.getBigDecimal(7),rs.getBigDecimal(5)),
+                corte.minusDays(6),corte,corte,idObra,idObra,corte,corte.plusDays(14),corte);
+    }
+
+
+    @Override
+    public com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosEvm consultarEvm(int idObra, LocalDate corte) {
+        var obras = jdbcTemplate.query("SELECT id_obra,nombre,presupuesto_total,fecha_inicio_plan,fecha_fin_plan FROM obra WHERE activo=1 AND (?=0 OR id_obra=?) ORDER BY id_obra",
+            (rs,n) -> new com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosEvm.Obra(rs.getInt(1),rs.getString(2),rs.getBigDecimal(3),rs.getDate(4).toLocalDate(),rs.getDate(5).toLocalDate()),idObra,idObra);
+        var partidas = jdbcTemplate.query("SELECT p.id_partida,p.id_obra,p.nombre,p.peso_presupuestal,p.fecha_inicio_plan,p.fecha_fin_plan,p.critica FROM partida p JOIN obra o ON o.id_obra=p.id_obra WHERE p.activo=1 AND o.activo=1 AND (?=0 OR p.id_obra=?)",
+            (rs,n) -> new com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosEvm.Partida(rs.getInt(1),rs.getInt(2),rs.getString(3),rs.getBigDecimal(4),rs.getObject(5,LocalDate.class),rs.getObject(6,LocalDate.class),rs.getBoolean(7)),idObra,idObra);
+        var avances = jdbcTemplate.query("SELECT a.id_avance,a.id_partida,a.fecha_reporte,a.porcentaje_avance FROM avance_partida a JOIN partida p ON p.id_partida=a.id_partida JOIN obra o ON o.id_obra=p.id_obra WHERE a.activo=1 AND p.activo=1 AND o.activo=1 AND a.fecha_reporte<=? AND (?=0 OR p.id_obra=?)",
+            (rs,n) -> new com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosEvm.Avance(rs.getInt(1),rs.getInt(2),rs.getDate(3).toLocalDate(),rs.getBigDecimal(4)),corte,idObra,idObra);
+        var costos = jdbcTemplate.query("SELECT e.id_obra,e.id_partida,e.fecha,e.tipo_egreso,e.monto FROM egreso e JOIN obra o ON o.id_obra=e.id_obra WHERE e.activo=1 AND o.activo=1 AND e.fecha<=? AND (?=0 OR e.id_obra=?)",
+            (rs,n) -> new com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosEvm.Costo(rs.getInt(1),rs.getObject(2,Integer.class),rs.getDate(3).toLocalDate(),rs.getString(4),rs.getBigDecimal(5)),corte,idObra,idObra);
+        return new com.sigoc.sigoc_web.read.reportes.domain.ports.out.DatosEvm(obras,partidas,avances,costos);
+    }
+
+    @Override
     public Reporte consultarCurvaS(Integer idObra, LocalDate desde, LocalDate hasta) {
         String sql = """
                 SELECT o.nombre AS obra, fechas.fecha_reporte,
-                       ROUND(LEAST(100.0, GREATEST(0.0, (DATEDIFF(fechas.fecha_reporte, o.fecha_inicio_plan) * 100.0)
-                             / NULLIF(DATEDIFF(o.fecha_fin_plan, o.fecha_inicio_plan), 0))), 2) AS avance_planificado_pct,
+                       ROUND(SUM(p.peso_presupuestal * CASE
+                           WHEN p.fecha_inicio_plan IS NULL OR p.fecha_fin_plan IS NULL THEN 0
+                           ELSE LEAST(1.0, GREATEST(0.0, (DATEDIFF(fechas.fecha_reporte, p.fecha_inicio_plan)+1.0)
+                             / (DATEDIFF(p.fecha_fin_plan, p.fecha_inicio_plan)+1.0))) END), 2) AS avance_planificado_pct,
                        ROUND(SUM(p.peso_presupuestal * COALESCE((
                            SELECT a.porcentaje_avance FROM avance_partida a
                            WHERE a.id_partida=p.id_partida AND a.activo=1 AND a.fecha_reporte<=fechas.fecha_reporte
@@ -77,6 +118,8 @@ public class ReporteJdbcAdapter implements ReporteQueryPort {
                     WHERE a.activo=1 AND p2.activo=1
                     UNION
                     SELECT id_obra, fecha_inicio_plan AS fecha_reporte FROM obra WHERE activo=1
+                    UNION SELECT id_obra, fecha_inicio_plan FROM partida WHERE activo=1 AND fecha_inicio_plan IS NOT NULL
+                    UNION SELECT id_obra, fecha_fin_plan FROM partida WHERE activo=1 AND fecha_fin_plan IS NOT NULL
                 ) fechas ON fechas.id_obra=o.id_obra
                 WHERE o.activo=1
                   AND (? = 0 OR o.id_obra = ?)

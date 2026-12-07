@@ -42,7 +42,9 @@ public final class ConsumoDtos {
     public record RegistroConsumoResponse(
             ConsumoResponse consumo,
             BigDecimal stockResultante,
-            boolean alertaStockMinimo
+            boolean alertaStockMinimo,
+            BigDecimal desvioPorcentual,
+            boolean alertaSobreconsumo
     ) {
     }
 

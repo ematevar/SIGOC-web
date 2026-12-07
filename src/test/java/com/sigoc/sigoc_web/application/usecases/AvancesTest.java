@@ -87,6 +87,35 @@ class AvancesTest {
         assertEquals(new BigDecimal("35.00"), gestionarAvance.obtenerAvanceObra(gerente, 1));
     }
 
+    @Test void metradoAcumuladoCalculaPorcentajeYRechazaRetrocesosYExcesos() {
+        LocalDate hoy=LocalDate.of(2026,10,15);
+        var r=gestionarAvance.registrarMetrado(residente,2,hoy,new BigDecimal("50"),"medición");
+        assertEquals(new BigDecimal("25.00"),r.avance().getPorcentajeAvance());
+        assertEquals(new BigDecimal("15.00"),r.avanceObra());
+        assertEquals(new BigDecimal("50"),r.avance().getMetradoEjecutado());
+        assertThrows(ReglaNegocioException.class,()->gestionarAvance.registrarMetrado(residente,2,hoy,new BigDecimal("49"),null));
+        assertThrows(ReglaNegocioException.class,()->gestionarAvance.registrarMetrado(residente,2,hoy,new BigDecimal("201"),null));
+        assertThrows(AccesoDenegadoException.class,()->gestionarAvance.registrarMetrado(gerente,2,hoy,new BigDecimal("100"),null));
+    }
+    @Test void proyeccionCriticaImpactaFinSinSumarAtrasosParalelos() {
+        var p1=partidaPort.datos.get(1);p1.setFechaInicioPlan(LocalDate.of(2026,10,1));p1.setFechaFinPlan(LocalDate.of(2026,10,10));
+        var p2=partidaPort.datos.get(2);p2.setFechaInicioPlan(LocalDate.of(2026,10,1));p2.setFechaFinPlan(LocalDate.of(2026,10,5));
+        var r=gestionarAvance.proyectar(gerente,1);
+        assertEquals(15,r.diasImpacto());
+        assertEquals(obraPort.datos.get(1).getFechaFinPlan().plusDays(15),r.fechaFinProyectada());
+        assertTrue(r.partidas().stream().filter(x->x.idPartida()==1).findFirst().orElseThrow().critica());
+        assertFalse(r.partidas().stream().filter(x->x.idPartida()==2).findFirst().orElseThrow().critica());
+        assertEquals(5L,r.partidas().stream().filter(x->x.idPartida()==2).findFirst().orElseThrow().holguraDias());
+    }
+
+    @Test void unaMedicionParcialNoSeRedondeaACompletada() {
+        LocalDate hoy=LocalDate.of(2026,10,15);
+        var parcial=gestionarAvance.registrarMetrado(residente,2,hoy,new BigDecimal("199.9999"),null);
+        assertEquals(new BigDecimal("99.99"),parcial.avance().getPorcentajeAvance());
+        assertThrows(ReglaNegocioException.class,()->gestionarAvance.registrarMetrado(residente,2,hoy,new BigDecimal("199.99999"),null));
+        assertEquals(new BigDecimal("100.00"),gestionarAvance.registrarMetrado(residente,2,hoy,new BigDecimal("200"),null).avance().getPorcentajeAvance());
+    }
+
     private static final class ObrasFake implements ObrasPrueba {
         // Doble unitario sin garantia de bloqueo de BD.
         @Override public Optional<Obra> findByIdParaActualizar(Integer id) { return findById(id); }
@@ -100,6 +129,7 @@ class AvancesTest {
     }
 
     private static final class PartidasFake implements PartidaPort {
+        @Override public java.util.Optional<Partida> findByIdParaActualizar(Integer id) { return findById(id); }
         final Map<Integer, Partida> datos = new LinkedHashMap<>();
         @Override public List<Partida> findAllActivas() { return List.of(); }
         @Override public List<Partida> findActivasByObra(Integer idObra) {

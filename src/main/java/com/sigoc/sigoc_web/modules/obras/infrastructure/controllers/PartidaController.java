@@ -54,7 +54,7 @@ public class PartidaController {
     public PartidaResponse programar(UsuarioSesion actor, @PathVariable Integer id,
                                      @Valid @RequestBody ProgramarPartidaRequest body) {
         return PartidaResponse.de(gestionarPartida.programar(
-                actor, id, body.idObra(), body.fechaInicioPlan(), body.fechaFinPlan()));
+                actor, id, body.idObra(), body.fechaInicioPlan(), body.fechaFinPlan(), body.critica()));
     }
 
     @GetMapping("/{id}/materiales")

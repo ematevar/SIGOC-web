@@ -52,4 +52,11 @@ public class FinanzasController {
                 actor, body.idObra(), body.fecha(), body.concepto(), body.monto()));
     }
 
+    public record ImputacionRequest(Integer idPartida) {}
+    @PutMapping("/egresos/{id}/partida")
+    public EgresoResponse imputar(UsuarioSesion actor, @PathVariable Integer id,
+                                 @RequestBody ImputacionRequest body) {
+        return EgresoResponse.de(gestionarEgreso.imputar(actor,id,body.idPartida()));
+    }
+
 }

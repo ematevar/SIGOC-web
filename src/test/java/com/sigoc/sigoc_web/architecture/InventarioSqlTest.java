@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class InventarioSqlTest {
  @Test void consultasRegistradasConservanLiteralesYNoEscriben() throws Exception {
   var props=new Properties();try(var in=getClass().getResourceAsStream("/fase3/sql-inventory.properties")){assertNotNull(in);props.load(in);}
-  assertEquals(7,props.size());
+  assertEquals(8,props.size());
   var patron=Pattern.compile("\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\])*\"");
   for(String archivo:props.stringPropertyNames()){
    String codigo=Files.readString(Path.of(archivo)).replace("\r\n","\n");var matcher=patron.matcher(codigo);var textos=new ArrayList<String>();while(matcher.find())textos.add(matcher.group());

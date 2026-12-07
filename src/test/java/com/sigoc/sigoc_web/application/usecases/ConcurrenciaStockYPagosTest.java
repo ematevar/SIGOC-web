@@ -85,6 +85,7 @@ class ConcurrenciaStockYPagosTest {
             @Override public void desactivar(Integer id) {}
         };
         PartidaPort partidaPort = new PartidaPort() {
+            @Override public java.util.Optional<Partida> findByIdParaActualizar(Integer id) {return findById(id);}
             @Override public List<Partida> findAllActivas() { return List.of(partida); }
             @Override public List<Partida> findActivasByObra(Integer id) { return List.of(partida); }
             @Override public Optional<Partida> findById(Integer id) { return Optional.of(partida); }

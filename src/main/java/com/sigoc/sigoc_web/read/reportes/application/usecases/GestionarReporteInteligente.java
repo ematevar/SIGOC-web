@@ -97,7 +97,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
         for (AvanceObra o : obras) {
             long diasPlanificados = Math.max(1, ChronoUnit.DAYS.between(o.inicio(), o.fin()));
             double tiempo = (double) ChronoUnit.DAYS.between(o.inicio(), hoy) / diasPlanificados;
-            double planificado = Math.min(1, tiempo);
+            double planificado = o.avancePlanificadoPct() / 100.0;
             double brecha = Math.max(-1, Math.min(1, planificado - o.avancePct() / 100));
             double asistencia = o.asistencia() == null ? 0.85 : o.asistencia();
             Duration tiempoClima = plazoClima.restante().compareTo(plazo.restante()) < 0
@@ -107,7 +107,7 @@ public final class GestionarReporteInteligente implements GenerarReporteIntelige
             }
             double lluvia = lluvias.containsKey(o.idObra()) ? lluvias.get(o.idObra()).diasConLluvia() : 0;
             factores.put(o.idObra(), new double[]{planificado, brecha, asistencia, lluvia});
-            pedido.add(new FactoresObra(String.valueOf(o.idObra()), Math.min(1.5, tiempo), brecha, asistencia, lluvia));
+            if (o.planCompleto()) pedido.add(new FactoresObra(String.valueOf(o.idObra()), Math.min(1.5, tiempo), brecha, asistencia, lluvia));
         }
         Map<String, Double> probabilidades = pedido.isEmpty() ? Map.of() : modelos.riesgoAtraso(pedido, restante(plazo));
         Map<Integer, Double> riesgos = new HashMap<>();

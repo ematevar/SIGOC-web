@@ -20,6 +20,10 @@ public class EgresoEntity extends EntidadAuditable {
     @lombok.Getter @lombok.Setter
     private Integer idObra;
 
+    @Column(name = "id_partida")
+    @lombok.Getter @lombok.Setter
+    private Integer idPartida;
+
     @Column(name = "fecha", nullable = false)
     @lombok.Getter @lombok.Setter
     private LocalDate fecha;

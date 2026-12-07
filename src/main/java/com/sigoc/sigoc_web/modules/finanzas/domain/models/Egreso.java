@@ -10,6 +10,8 @@ public class Egreso {
     @lombok.Getter @lombok.Setter
     private Integer idObra;
     @lombok.Getter @lombok.Setter
+    private Integer idPartida;
+    @lombok.Getter @lombok.Setter
     private LocalDate fecha;
     @lombok.Getter @lombok.Setter
     private String tipoEgreso;

@@ -8,6 +8,8 @@ public class Partida {
     @lombok.Getter @lombok.Setter
     private Integer idPartida;
     @lombok.Getter @lombok.Setter
+    private boolean critica;
+    @lombok.Getter @lombok.Setter
     private Integer idObra;
     @lombok.Getter @lombok.Setter
     private String nombre;

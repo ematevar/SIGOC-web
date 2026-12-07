@@ -30,7 +30,8 @@ public final class PartidaDtos {
             BigDecimal metradoPlanificado,
             BigDecimal pesoPresupuestal,
             LocalDate fechaInicioPlan,
-            LocalDate fechaFinPlan
+            LocalDate fechaFinPlan,
+            boolean critica
     ) {
         public static PartidaResponse de(Partida p) {
             return new PartidaResponse(
@@ -41,7 +42,8 @@ public final class PartidaDtos {
                     p.getMetradoPlanificado(),
                     p.getPesoPresupuestal(),
                     p.getFechaInicioPlan(),
-                    p.getFechaFinPlan()
+                    p.getFechaFinPlan(),
+                    p.isCritica()
             );
         }
     }
@@ -52,7 +54,7 @@ public final class PartidaDtos {
     ) {
     }
 
-    public record ProgramarPartidaRequest(@NotNull Integer idObra, LocalDate fechaInicioPlan, LocalDate fechaFinPlan) {
+    public record ProgramarPartidaRequest(@NotNull Integer idObra, LocalDate fechaInicioPlan, LocalDate fechaFinPlan, Boolean critica) {
     }
 
     public record PartidaMaterialResponse(

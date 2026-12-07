@@ -271,6 +271,7 @@ class FacturacionPagosTest {
     }
 
     private static final class PartidasFake implements PartidaPort {
+        @Override public java.util.Optional<Partida> findByIdParaActualizar(Integer id) { return findById(id); }
         private final List<Partida> datos;
         PartidasFake(int idObra) {
             datos = List.of(

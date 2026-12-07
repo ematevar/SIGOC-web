@@ -4,6 +4,7 @@ DELETE /api/empleados/{id}/rostro
 DELETE /api/materiales/{id}
 DELETE /api/notificaciones/vinculo
 DELETE /api/obras/{id}
+DELETE /api/partidas/dependencias/{idDependencia}
 DELETE /api/partidas/materiales/{idPartidaMaterial}
 DELETE /api/partidas/{id}
 DELETE /api/proveedores/{id}
@@ -14,10 +15,12 @@ GET /api/auth/captcha
 GET /api/auth/sesion
 GET /api/avances
 GET /api/avances/obra/{idObra}
+GET /api/avances/obra/{idObra}/cronograma
 GET /api/clientes
 GET /api/compras
 GET /api/consumos
 GET /api/consumos/acumulado
+GET /api/consumos/desvio
 GET /api/empleados
 GET /api/empleados/rostros
 GET /api/finanzas/egresos
@@ -28,9 +31,11 @@ GET /api/materiales
 GET /api/materiales/alertas
 GET /api/notificaciones/vinculo
 GET /api/obras
+GET /api/obras/{idObra}/dependencias
 GET /api/pagos
 GET /api/pagos/capturas/pendientes
 GET /api/partidas
+GET /api/partidas/{id}/dependencias
 GET /api/partidas/{id}/materiales
 GET /api/produccion
 GET /api/proveedores
@@ -39,7 +44,9 @@ GET /api/public/pagos/{codigoPago}/pdf
 GET /api/reportes
 GET /api/reportes-inteligentes
 GET /api/reportes-inteligentes/exportar
+GET /api/reportes/compras-requeridas
 GET /api/reportes/exportar
+GET /api/reportes/tablero
 GET /api/roles
 GET /api/terminal-asistencia
 GET /api/tipo-cambio
@@ -64,6 +71,7 @@ POST /api/avances
 POST /api/clientes
 POST /api/compras
 POST /api/consumos
+POST /api/consumos/autorizaciones
 POST /api/empleados
 POST /api/empleados/{id}/rostro
 POST /api/finanzas/egresos
@@ -74,6 +82,7 @@ POST /api/materiales
 POST /api/notificaciones/vinculo
 POST /api/notificaciones/vinculo/prueba
 POST /api/obras
+POST /api/obras/{idObra}/dependencias
 POST /api/obras/{id}/cerrar
 POST /api/pagos
 POST /api/pagos/capturas/{idTentativa}/resolver
@@ -94,6 +103,7 @@ POST /api/valorizaciones/comprobantes/{idComprobante}/renovar-enlace
 POST /api/valorizaciones/{idValorizacion}/comprobante
 PUT /api/clientes/{id}
 PUT /api/empleados/{id}
+PUT /api/finanzas/egresos/{id}/partida
 PUT /api/materiales/{id}
 PUT /api/obras/{id}
 PUT /api/partidas/{id}

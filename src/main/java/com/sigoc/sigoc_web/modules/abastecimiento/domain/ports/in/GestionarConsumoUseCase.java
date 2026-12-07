@@ -14,7 +14,8 @@ import java.util.List;
  */
 public interface GestionarConsumoUseCase {
 
-    record ResultadoConsumo(ConsumoMaterial consumo, BigDecimal stockResultante, boolean alertaStockMinimo) {
+    record ResultadoConsumo(ConsumoMaterial consumo, BigDecimal stockResultante, boolean alertaStockMinimo,
+                            BigDecimal desvioPorcentual, boolean alertaSobreconsumo) {
     }
 
     @OperacionSoloLectura
@@ -25,4 +26,12 @@ public interface GestionarConsumoUseCase {
 
     @OperacionSoloLectura
     BigDecimal obtenerAcumulado(UsuarioSesion actor, Integer idPartida, Integer idMaterial);
+
+    long autorizar(UsuarioSesion actor,Integer idPartida,Integer idMaterial,BigDecimal limite,
+                   LocalDate validoHasta,String motivo);
+
+    record EvaluacionConsumo(BigDecimal presupuesto,BigDecimal acumulado,BigDecimal porcentajeConsumido,
+                             BigDecimal avanceFisico,BigDecimal desvio,BigDecimal limite,boolean excede) {}
+    @OperacionSoloLectura
+    EvaluacionConsumo evaluar(UsuarioSesion actor,Integer idPartida,Integer idMaterial,BigDecimal cantidad);
 }

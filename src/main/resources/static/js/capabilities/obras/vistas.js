@@ -1,7 +1,7 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 import {crearVisorCronograma} from './cronograma.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
-export function crearVistasObras({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
+export function crearVistasObras({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta,idObraInicial}){
 async function renderObras() {
     const [obras, clientes] = await Promise.all([
         api('/api/obras'),
@@ -320,7 +320,7 @@ async function renderPartidas() {
 async function renderAvances() {
     const obras = await api('/api/obras');
     const esResidente = sesion.rol === 'RESIDENTE';
-    let idObra = obras[0] ? obras[0].idObra : 0;
+    let idObra = obras.some(o=>o.idObra===idObraInicial)?idObraInicial:(obras[0]?.idObra??0);
 
     if(!esVistaActual())return;
     montarHtmlSeguro(moduleContainer, `
@@ -343,7 +343,9 @@ async function renderAvances() {
             <form id="formAvance" class="form-grid">
                 <div class="form-group"><label>Partida</label><select id="avPartida"></select></div>
                 <div class="form-group"><label>Fecha Reporte</label><input id="avFecha" type="date" value="${hoyIso()}" required></div>
+                <div class="form-group"><label for="avMetodo">Registrar mediante</label><select id="avMetodo"><option value="PORCENTAJE">Porcentaje acumulado</option><option value="METRADO">Metrado ejecutado acumulado</option></select></div>
                 <div class="form-group"><label>% Avance (0 - 100)</label><input id="avPct" type="number" step="0.01" min="0" max="100" required></div>
+                <div class="form-group hidden" id="avMetradoGrupo"><label for="avMetrado">Metrado ejecutado acumulado</label><input id="avMetrado" type="number" min="0" step="0.0001"></div>
                 <div class="form-group"><label>Observaciones</label><input id="avObs"></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Registrar Avance</button></div>
             </form>
@@ -352,12 +354,13 @@ async function renderAvances() {
         <div class="card">
             <h3>Historial de Avances</h3>
             <div class="table-wrap"><table>
-                <thead><tr><th>ID</th><th>Partida</th><th>Fecha</th><th>% Avance</th><th>Observaciones</th></tr></thead>
+                <thead><tr><th>ID</th><th>Partida</th><th>Fecha</th><th>% Avance</th><th>Metrado acumulado</th><th>Observaciones</th></tr></thead>
                 <tbody id="tbAvances"></tbody>
             </table></div>
         </div>`);
 
     let solicitudAvances = 0;
+    document.getElementById('avObra').value=String(idObra);
     const actualizarCronograma = crearVisorCronograma({contenedor: document.getElementById('visorCronograma'),
         api, esc, hoyIso, sesion, esVistaActual, recargar: cargarAvancesObra, mostrarAlerta});
     async function cargarAvancesObra() {
@@ -370,13 +373,14 @@ async function renderAvances() {
         contenedor.setAttribute('aria-busy', 'true');
         contenedor.inert = true;
         try {
-        const [partidas, pond, lista] = await Promise.all([
+        const [partidas, pond, lista, proyeccion] = await Promise.all([
             api(`/api/partidas?idObra=${idObra}`),
             api(`/api/avances/obra/${idObra}`),
-            api(`/api/avances?idObra=${idObra}`)
+            api(`/api/avances?idObra=${idObra}`),
+            api(`/api/avances/obra/${idObra}/cronograma`)
         ]);
         if (!esVistaActual() || solicitud !== solicitudAvances) return;
-        actualizarCronograma(obras.find(o => o.idObra === idObra), partidas, lista);
+        actualizarCronograma(obras.find(o => o.idObra === idObra), partidas, lista, proyeccion);
         const pct = Number(pond.avanceAcumulado || 0);
         document.getElementById('avBar').style.width = `${Math.min(100, pct)}%`;
         document.getElementById('avPctTxt').textContent = `${pct.toFixed(2)}%`;
@@ -393,16 +397,23 @@ async function renderAvances() {
             const avPrevio = lista
                 .filter(a => a.idPartida === idPartida)
                 .reduce((mx, a) => Math.max(mx, Number(a.porcentajeAvance || 0)), 0);
+            const metradoEl=document.getElementById('avMetrado');
+            if(metradoEl) {
+                metradoEl.max=String(par.metradoPlanificado);
+                if(document.getElementById('avMetodo').value==='METRADO'&&metradoEl.value!=='')
+                    document.getElementById('avPct').value=(Number(metradoEl.value)*100/Number(par.metradoPlanificado)).toFixed(2);
+            }
             infoEl.textContent = `Avance acumulado actual: ${avPrevio.toFixed(2)}% — el nuevo porcentaje debe ser mayor o igual · Metrado planificado: ${par.metradoPlanificado} ${par.unidadMedida || ''}`.trim();
         };
         if (avPartida) {
             montarHtmlSeguro(avPartida, partidas.map(p => `<option value="${p.idPartida}">${esc(p.nombre)} (Peso ${p.pesoPresupuestal}%)</option>`).join(''));
             avPartida.onchange = actualizarInfoPartidaAvance;
+            if(document.getElementById('avMetrado'))document.getElementById('avMetrado').oninput=actualizarInfoPartidaAvance;
             actualizarInfoPartidaAvance();
         }
         montarHtmlSeguro(document.getElementById('tbAvances'), lista.map(a => {
             const p = partidas.find(x => x.idPartida === a.idPartida);
-            return `<tr><td>${a.idAvance}</td><td>${esc(p ? p.nombre : a.idPartida)}</td><td>${esc(a.fechaReporte)}</td><td><strong>${a.porcentajeAvance}%</strong></td><td>${esc(a.observaciones)}</td></tr>`;
+            return `<tr><td>${a.idAvance}</td><td>${esc(p ? p.nombre : a.idPartida)}</td><td>${esc(a.fechaReporte)}</td><td><strong>${a.porcentajeAvance}%</strong></td><td>${a.metradoEjecutado==null?'Sin medición directa':`${esc(a.metradoEjecutado)} ${esc(p?.unidadMedida??'')}`}</td><td>${esc(a.observaciones)}</td></tr>`;
         }).join(''));
         } catch (error) {
             if (!esVistaActual() || solicitud !== solicitudAvances) return;
@@ -422,6 +433,14 @@ async function renderAvances() {
         await cargarAvancesObra();
     };
     if (esResidente) {
+        document.getElementById('avMetodo').onchange=e=>{
+            const porMetrado=e.target.value==='METRADO';
+            document.getElementById('avMetradoGrupo').classList.toggle('hidden',!porMetrado);
+            document.getElementById('avMetrado').required=porMetrado;
+            document.getElementById('avPct').required=!porMetrado;
+            document.getElementById('avPct').disabled=porMetrado;
+            document.getElementById('avPartida').dispatchEvent(new Event('change'));
+        };
         document.getElementById('formAvance').onsubmit = async (e) => {
             e.preventDefault();
             try {
@@ -430,7 +449,7 @@ async function renderAvances() {
                     body: {
                         idPartida: Number(document.getElementById('avPartida').value),
                         fechaReporte: document.getElementById('avFecha').value,
-                        porcentajeAvance: Number(document.getElementById('avPct').value),
+                        ...(document.getElementById('avMetodo').value==='METRADO'?{metradoEjecutado:Number(document.getElementById('avMetrado').value)}:{porcentajeAvance:Number(document.getElementById('avPct').value)}),
                         observaciones: document.getElementById('avObs').value.trim()
                     }
                 });

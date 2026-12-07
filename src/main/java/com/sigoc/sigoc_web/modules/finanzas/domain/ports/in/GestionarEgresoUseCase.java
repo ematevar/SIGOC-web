@@ -13,6 +13,7 @@ import java.util.List;
  * CU-15: Registro y consulta de egresos financieros por obra.
  */
 public interface GestionarEgresoUseCase {
+    Egreso imputar(UsuarioSesion actor, Integer idEgreso, Integer idPartida);
     @OperacionSoloLectura
     List<Egreso> listar(UsuarioSesion actor, Integer idObra);
 
