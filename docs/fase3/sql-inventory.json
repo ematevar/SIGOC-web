@@ -98,5 +98,39 @@
     "schema_owners": {
       "material": "Abastecimiento"
     }
+  },
+  {
+    "file": "src/main/java/com/sigoc/sigoc_web/read/reportes/infrastructure/adapters/AnaliticaJdbcAdapter.java",
+    "tables": [
+      "asistencia",
+      "avance_partida",
+      "compra_material",
+      "consumo_material",
+      "detalle_compra",
+      "egreso",
+      "empleado",
+      "ingreso",
+      "material",
+      "obra",
+      "partida",
+      "produccion_empleado"
+    ],
+    "sha256_literals_utf8_lf": "184dea9d9e0199f5f1e9f19cb434e419a0b5e64449bcc1a0d454c93b65e8c6f3",
+    "access": "SELECT",
+    "purpose": "Lecturas agregadas de los reportes inteligentes",
+    "schema_owners": {
+      "asistencia": "Personal",
+      "avance_partida": "Obras",
+      "compra_material": "Abastecimiento",
+      "consumo_material": "Abastecimiento",
+      "detalle_compra": "Abastecimiento",
+      "egreso": "Finanzas",
+      "empleado": "Personal",
+      "ingreso": "Finanzas",
+      "material": "Abastecimiento",
+      "obra": "Obras",
+      "partida": "Obras",
+      "produccion_empleado": "Personal"
+    }
   }
 ]

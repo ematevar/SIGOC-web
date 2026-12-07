@@ -72,7 +72,7 @@ checks = {'frontend_all_passed': js.returncode == 0 and r['frontend']['tests'] >
           'browser_mysql_it_executed': any(
               s['name'].endswith('.NavegadorFase3MySqlIT') and s['tests'] == 1 for s in r['failsafe']['suites']),
           'architecture_nonempty': r['architecture']['tests'] >= 23 and all(n > 0 for n in selectores.values()) and len(
-              propietarios) == 10 and all(v['classes'] > 0 and v['api'] > 0 for v in propietarios.values()),
+              propietarios) == 11 and all(v['classes'] > 0 and v['api'] > 0 for v in propietarios.values()),
            'single_capture_pipeline': 'new ProcesarPagoExterno(' in config and
               '${sigoc.pago.capturas-habilitadas:true}' in config and
               not (root / 'src/main/java/com/sigoc/sigoc_web/modules/cobranza/application/usecases/CapturaExternaConmutada.java').exists() and

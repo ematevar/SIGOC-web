@@ -1,0 +1,12 @@
+#!/bin/sh
+# Bloquea commits con secretos. Activar una vez por clon:
+#   git config core.hooksPath .githooks
+# Requiere gitleaks instalado (Windows: winget install Gitleaks.Gitleaks).
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "pre-commit: gitleaks no está instalado; no se puede revisar si hay secretos." >&2
+    echo "Instálalo con: winget install Gitleaks.Gitleaks" >&2
+    exit 1
+fi
+
+exec gitleaks git --pre-commit --staged --redact --verbose .

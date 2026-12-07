@@ -6,7 +6,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 /** Misma regla para produccion y fixtures adversas; sin excepciones de paquete. */
 public final class ReglasModulares {
     public static final List<String> PROPIETARIOS=List.of("modules.identidad","modules.obras","modules.abastecimiento",
-        "modules.personal","modules.finanzas","modules.cobranza","support.auditoria","support.clientes","support.autorizacion","read.reportes");
+        "modules.personal","modules.finanzas","modules.cobranza","support.auditoria","support.clientes","support.autorizacion","read.reportes","support.notificaciones");
     private ReglasModulares() {}
     public static String propietario(String root,JavaClass tipo) {
         String paquete=tipo.getPackageName();

@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.modules.cobranza.infrastructure.controllers.dto;
 
+import jakarta.validation.constraints.Size;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.in.GestionarValorizacionUseCase.ResumenCalculoValorizacion;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
@@ -69,8 +70,8 @@ public final class FacturacionPagosDtos {
     }
 
     public record EmitirComprobanteRequest(
-            String tipoComprobante,
-            String serieNumero
+            @Size(max = 30) String tipoComprobante,
+            @Size(max = 25) String serieNumero
     ) {
     }
 

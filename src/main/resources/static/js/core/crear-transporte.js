@@ -8,7 +8,8 @@ return async function api(url, options = {}) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && leerCsrf()) {
         headers['X-CSRF-TOKEN'] = leerCsrf();
     }
-    if (opts.body && typeof opts.body !== 'string') {
+    // FormData viaja tal cual: el navegador pone el Content-Type con su separador.
+    if (opts.body && typeof opts.body !== 'string' && !(globalThis.FormData && opts.body instanceof globalThis.FormData)) {
         headers['Content-Type'] = 'application/json';
         opts.body = JSON.stringify(opts.body);
     }

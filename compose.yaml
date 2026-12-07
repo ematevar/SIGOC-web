@@ -15,6 +15,9 @@ services:
       DB_MIGRATOR_PASSWORD: "${DB_MIGRATOR_PASSWORD:-${DB_PASSWORD}}"
       SIGOC_BIOMETRIA_CLAVE: "${SIGOC_BIOMETRIA_CLAVE:-}"
       SIGOC_BIOMETRIA_MOTOR: opencv
+      MS_INTELIGENCIA_URL: "http://ms-inteligencia:8085"
+      MS_NOTIFICACIONES_URL: "http://ms-notificaciones:8086"
+      MS_ANALITICA_URL: "http://ms-analitica:8087"
       SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-seguro}"
       PORT: "10000"
       SERVER_PORT: "10000"
@@ -34,3 +37,40 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     stop_grace_period: 30s
+
+  # Sin puertos publicados: solo SIGOC lo alcanza por la red interna.
+  ms-inteligencia:
+    build:
+      context: ./ms-inteligencia
+    env_file:
+      # Aquí vive GEMINI_API_KEY; SIGOC no la recibe.
+      - path: ./ms-inteligencia/.env
+        required: false
+    environment:
+      SERVICIO_CLAVE_INTERNA: "${SERVICIO_CLAVE_INTERNA:-}"
+
+  # Avisos por Telegram. Sin puertos publicados y con base propia en su volumen.
+  # Solo puede haber una instancia por bot.
+  ms-notificaciones:
+    build:
+      context: ./ms-notificaciones
+    env_file:
+      # Aquí vive TELEGRAM_BOT_TOKEN; SIGOC no lo recibe.
+      - path: ./ms-notificaciones/.env
+        required: false
+    environment:
+      NOTIFICACIONES_CLAVE_INTERNA: "${NOTIFICACIONES_CLAVE_INTERNA:-}"
+    volumes:
+      - notificaciones-datos:/app/data
+    restart: unless-stopped
+
+  # Modelos de los reportes inteligentes. Sin puertos publicados y sin base de datos.
+  ms-analitica:
+    build:
+      context: ./ms-analitica
+    environment:
+      ANALITICA_CLAVE_INTERNA: "${ANALITICA_CLAVE_INTERNA:-}"
+    restart: unless-stopped
+
+volumes:
+  notificaciones-datos:

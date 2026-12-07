@@ -30,7 +30,7 @@ Las decisiones de snapshots y normalizacion estan en
 
 | Módulo | Requisitos | Casos de Uso / Endpoints |
 |---|---|---|
-| Seguridad y Usuarios | RF-01, RF-02, RNF-06, RNF-07 | Login con CAPTCHA de un solo uso, PBKDF2-SHA256 (`PBKDF2$120000$...`), bloqueo tras 5 intentos fallidos, cambio obligatorio de clave inicial, revalidación de sesión contra BD + CSRF y CRUD de usuarios con roles `ADMIN`, `RESIDENTE`, `ALMACENERO`, `CONTADOR` (`/api/auth`, `/api/usuarios`, `/api/roles`) |
+| Seguridad y Usuarios | RF-01, RF-02, RNF-06, RNF-07 | Login con CAPTCHA de un solo uso, PBKDF2-SHA256 (`PBKDF2$600000$...`), bloqueo tras 5 intentos fallidos, cambio obligatorio de clave inicial, revalidación de sesión contra BD + CSRF y CRUD de usuarios con roles `ADMIN`, `RESIDENTE`, `ALMACENERO`, `CONTADOR` (`/api/auth`, `/api/usuarios`, `/api/roles`) |
 | Obras, Partidas y Clientes | RF-03, RF-04 | CRUD Obras con FK `id_cliente`, inmutabilidad de obras finalizadas, Partidas por obra con validación de suma de pesos ≤ 100%, bloqueo de edición de obra/unidad con movimientos y asignación de materiales presupuestados (`/api/obras`, `/api/partidas`, `/api/clientes`) |
 | Avances Físicos | RF-05 | Registro de avances por partida y cálculo ponderado acumulado sobre peso presupuestal (`/api/avances`) |
 | Materiales, Proveedores, Compras y Consumos | RF-06, RF-07, RF-08, RF-09 | Catálogo con alertas de stock mínimo, compras multi-ítem por comprobante con egreso automático `Material`, consumos con bloqueo pesimista de stock (`/api/materiales`, `/api/proveedores`, `/api/compras`, `/api/consumos`) |
@@ -48,6 +48,29 @@ fixtures destructivos están separados en `sql/fixtures/dev`.
 Consulta [la instalación limpia y la transición por BD sombra](docs/instalacion-flyway.md).
 No ejecutes los scripts históricos como una cadena de instalación.
 Configura las credenciales de MySQL en `.env` según `.env.example`.
+
+## Lectura de facturas con IA
+
+El microservicio [ms-inteligencia](ms-inteligencia/README.md) lee la foto o el PDF de una
+factura con Gemini y SIGOC lo presenta como propuesta de compra en la vista **Compras**.
+Es opcional: sin configuración, la compra se registra a mano como siempre.
+
+## Avisos por Telegram
+
+El microservicio [ms-notificaciones](ms-notificaciones/README.md) envía a Telegram el stock
+mínimo (almacén y gerencia) y las obras con plazo vencido (gerencia). Cada persona vincula
+su propia cuenta con el botón **Avisos Telegram**. Sin `MS_NOTIFICACIONES_URL` y
+`NOTIFICACIONES_CLAVE_INTERNA` la función queda deshabilitada.
+
+## Reportes inteligentes
+
+En **Reportes**, gerencia y contabilidad tienen 5 análisis: riesgo de atraso, abastecimiento,
+anomalías, flujo de caja y personal. Los modelos viven en
+[ms-analitica](ms-analitica/README.md) y la lluvia pronosticada sale de la API pública
+[Open-Meteo](https://open-meteo.com/) (CC BY 4.0, uso no comercial). Se ubica por el nombre de
+la ciudad escrito al final de la ubicación de la obra. **El riesgo de atraso se entrena con
+datos sintéticos y es solo orientativo.** Sin `MS_ANALITICA_URL` y `ANALITICA_CLAVE_INTERNA`
+la función queda deshabilitada.
 
 ## Reconocimiento facial
 

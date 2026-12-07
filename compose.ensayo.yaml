@@ -1,0 +1,67 @@
+# Entorno desechable. No importa .env ni usa bases/proveedores reales.
+services:
+  mysql:
+    image: mysql:8.0.36
+    environment:
+      MYSQL_DATABASE: sigoc_ensayo
+      MYSQL_USER: sigoc
+      MYSQL_PASSWORD: "${ENSAYO_DB_PASSWORD:?Solo desde el ejecutor de ensayo}"
+      MYSQL_ROOT_PASSWORD: "${ENSAYO_ROOT_PASSWORD:?Solo desde el ejecutor de ensayo}"
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h127.0.0.1 -uroot --silent']
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    volumes: [mysql-datos:/var/lib/mysql]
+  web:
+    image: "sigoc-ensayo-web:${ENSAYO_TAG:?}"
+    build: .
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/sigoc_ensayo
+      DB_USERNAME: sigoc
+      DB_PASSWORD: "${ENSAYO_DB_PASSWORD}"
+      SIGOC_BIOMETRIA_CLAVE: "${ENSAYO_BIOMETRIA_CLAVE:?}"
+      MS_INTELIGENCIA_URL: http://ms-inteligencia:8085
+      MS_NOTIFICACIONES_URL: http://ms-notificaciones:8086
+      MS_ANALITICA_URL: http://ms-analitica:8087
+      SERVICIO_CLAVE_INTERNA: "${ENSAYO_IA_KEY:?}"
+      NOTIFICACIONES_CLAVE_INTERNA: "${ENSAYO_NOTIFICACIONES_KEY:?}"
+      ANALITICA_CLAVE_INTERNA: "${ENSAYO_ANALITICA_KEY:?}"
+      CLIMA_HABILITADO: 'false'
+      APP_BASE_URL: https://localhost
+      SPRING_PROFILES_ACTIVE: seguro
+      SERVER_SSL_ENABLED: 'true'
+      SERVER_SSL_KEY_STORE: file:/run/sigoc-tls/server.p12
+      SERVER_SSL_KEY_STORE_TYPE: PKCS12
+      SPRING_CONFIG_IMPORT: configtree:/run/sigoc-tls/
+      PORT: '10000'
+    ports: ['127.0.0.1::10000']
+    volumes:
+      - type: bind
+        source: "${ENSAYO_TLS_DIR:?}"
+        target: /run/sigoc-tls
+        read_only: true
+    depends_on:
+      mysql: {condition: service_healthy}
+    stop_grace_period: 30s
+  ms-inteligencia:
+    image: "sigoc-ensayo-inteligencia:${ENSAYO_TAG}"
+    build: ./ms-inteligencia
+    environment:
+      SERVICIO_CLAVE_INTERNA: "${ENSAYO_IA_KEY}"
+  ms-analitica:
+    image: "sigoc-ensayo-analitica:${ENSAYO_TAG}"
+    build: ./ms-analitica
+    environment:
+      ANALITICA_CLAVE_INTERNA: "${ENSAYO_ANALITICA_KEY}"
+  ms-notificaciones:
+    image: "sigoc-ensayo-notificaciones:${ENSAYO_TAG}"
+    build: ./ms-notificaciones
+    environment:
+      NOTIFICACIONES_CLAVE_INTERNA: "${ENSAYO_NOTIFICACIONES_KEY}"
+      NOTIFICACIONES_TELEGRAM_ACTIVO: 'false'
+    volumes: [notificaciones-datos:/app/data]
+    stop_grace_period: 30s
+volumes:
+  mysql-datos:
+  notificaciones-datos:

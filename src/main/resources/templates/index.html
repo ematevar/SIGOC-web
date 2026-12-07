@@ -34,6 +34,7 @@
             <span class="role-pill" th:text="${rolEtiqueta}">Rol</span>
             <div class="user-actions">
                 <button type="button" id="btnAbrirClave" class="btn btn-secondary btn-sm">Cambiar clave</button>
+                <button type="button" id="btnAvisos" class="btn btn-secondary btn-sm">Avisos Telegram</button>
                 <a th:if="${rol == 'RESIDENTE'}" href="/marcar-asistencia" class="btn btn-secondary btn-sm">Habilitar terminal de asistencia</a>
                 <button type="button" id="btnLogout" class="btn btn-danger btn-sm">Cerrar sesión</button>
             </div>
@@ -79,6 +80,22 @@
                 <button type="submit" class="btn btn-primary">Guardar contraseña</button>
             </div>
         </form>
+    </div>
+</div>
+
+<div id="modalAvisos" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalAvisosTitulo">
+        <h3 id="modalAvisosTitulo" class="modal-title">Avisos por Telegram</h3>
+        <p class="modal-desc">Stock mínimo para almacén y gerencia; plazos de obra vencidos para gerencia.</p>
+        <p id="avisosEstado" role="status"></p>
+        <a id="avisosEnlace" class="btn btn-primary hidden" target="_blank" rel="noopener noreferrer">Abrir Telegram</a>
+        <div class="modal-actions">
+            <button type="button" id="btnAvisosCerrar" class="btn btn-secondary">Cerrar</button>
+            <button type="button" id="btnAvisosQuitar" class="btn btn-danger hidden">Desvincular</button>
+            <button type="button" id="btnAvisosPrueba" class="btn btn-secondary hidden">Enviar prueba</button>
+            <button type="button" id="btnAvisosComprobar" class="btn btn-secondary hidden">Comprobar</button>
+            <button type="button" id="btnAvisosVincular" class="btn btn-primary hidden">Vincular</button>
+        </div>
     </div>
 </div>
 
