@@ -97,6 +97,7 @@ PUT /api/empleados/{id}
 PUT /api/materiales/{id}
 PUT /api/obras/{id}
 PUT /api/partidas/{id}
+PUT /api/partidas/{id}/programacion
 PUT /api/proveedores/{id}
 PUT /api/tipo-cambio
 PUT /api/usuarios/{id}

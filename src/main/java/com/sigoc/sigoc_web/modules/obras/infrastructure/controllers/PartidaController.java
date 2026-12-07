@@ -50,6 +50,13 @@ public class PartidaController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/{id}/programacion")
+    public PartidaResponse programar(UsuarioSesion actor, @PathVariable Integer id,
+                                     @Valid @RequestBody ProgramarPartidaRequest body) {
+        return PartidaResponse.de(gestionarPartida.programar(
+                actor, id, body.idObra(), body.fechaInicioPlan(), body.fechaFinPlan()));
+    }
+
     @GetMapping("/{id}/materiales")
     public List<PartidaMaterialResponse> listarMateriales(UsuarioSesion actor, @PathVariable Integer id) {
         return gestionarPartida.listarMateriales(actor, id).stream().map(PartidaMaterialResponse::de).toList();

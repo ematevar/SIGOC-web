@@ -137,6 +137,50 @@ async function navegar(page, label) {
     await listo(page);
 }
 
+async function comprobarCronograma(page, rol) {
+    await page.locator('.gantt-table').waitFor();
+    if (rol === 'CONTADOR') {
+        assert.equal(await page.locator('[data-programar]').count(), 0);
+        return;
+    }
+    await page.locator('[data-programar]').first().click();
+    const inicio = await page.locator('#ganttInicio').getAttribute('min');
+    const fin = await page.locator('#ganttFin').getAttribute('max');
+    await page.locator('#ganttInicio').fill(inicio);
+    await page.locator('#ganttFin').fill(fin);
+    const guardada = page.waitForResponse(r => r.url().includes('/programacion') && r.request().method() === 'PUT');
+    await page.locator('#ganttFormulario button[type="submit"]').click();
+    assert.equal((await guardada).status(), 200);
+    await listo(page);
+    await page.waitForFunction(() => document.querySelector('#ganttResumen')?.textContent.includes('1 programada'));
+    await page.locator('#ganttEscala').selectOption('semana');
+    await page.locator('#ganttFiltro').selectOption('Sin programar');
+    assert.match(await page.locator('#ganttGrafico').innerText(), /No hay partidas con este estado/);
+    await page.locator('#ganttFiltro').selectOption('todas');
+    await page.locator('#ganttHoy').click();
+    if (rol === 'GERENTE') {
+        await page.setViewportSize({width: 1440, height: 1000});
+        await page.screenshot({path: 'target/ui-gantt-desktop.png', fullPage: true});
+        await page.setViewportSize({width: 390, height: 844});
+        await page.waitForFunction(() => document.getElementById('appSidebar').getBoundingClientRect().right <= 0);
+        assert.ok(await page.locator('#ganttFiltro').evaluate(e => e.clientWidth >= 240), 'El filtro debe mostrar completas sus opciones en móvil');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await page.screenshot({path: 'target/ui-gantt-mobile.png', fullPage: true});
+        await page.setViewportSize({width: 360, height: 800});
+        await page.waitForFunction(() => document.getElementById('appSidebar').getBoundingClientRect().right <= 0);
+        assert.ok(await page.locator('#ganttFiltro').evaluate(e => e.clientWidth >= 240), 'El filtro debe conservar espacio a 360px');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        const css = ['sigoc.css', 'cronograma.css'].map(nombre => fs.readFileSync(path.join(__dirname, '../src/main/resources/static/css', nombre), 'utf8')).join('\n');
+        const contenido = await page.evaluate(() => {
+            const copia = document.documentElement.cloneNode(true);
+            copia.querySelectorAll('script,link[rel="stylesheet"]').forEach(e => e.remove());
+            return copia.outerHTML;
+        });
+        fs.writeFileSync('target/gantt-review.html', '<!doctype html>' + contenido.replace('</head>', '<style>' + css + '</style></head>'));
+        await page.setViewportSize({width: 1280, height: 720});
+    }
+}
+
 (async () => {
     try {
         const channel = process.env.SIGOC_BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : undefined);
@@ -169,6 +213,7 @@ async function navegar(page, label) {
                             console.log(rol + ': ' + label);
                             await navegar(page, label);
                             assert.equal(await page.locator('#viewTitle').innerText(), label);
+                            if (!vuelta && await page.locator('#visorCronograma').count()) await comprobarCronograma(page, rol);
                         }
                     }
                 } finally {

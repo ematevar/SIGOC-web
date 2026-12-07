@@ -1,4 +1,5 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
+import {crearVisorCronograma} from './cronograma.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistasObras({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
 async function renderObras() {
@@ -335,6 +336,7 @@ async function renderAvances() {
                 </div>
             </div>
         </div>
+        <section id="visorCronograma" class="card gantt" aria-label="Cronograma de la obra" aria-live="polite"><p>Cargando cronograma…</p></section>
         ${esResidente ? `
         <div class="card">
             <h3>Registrar Avance de Partida (RF-05)</h3>
@@ -355,13 +357,26 @@ async function renderAvances() {
             </table></div>
         </div>`);
 
+    let solicitudAvances = 0;
+    const actualizarCronograma = crearVisorCronograma({contenedor: document.getElementById('visorCronograma'),
+        api, esc, hoyIso, sesion, esVistaActual, recargar: cargarAvancesObra, mostrarAlerta});
     async function cargarAvancesObra() {
-        if (!idObra) return;
+        const solicitud = ++solicitudAvances;
+        const contenedor = document.getElementById('visorCronograma');
+        if (!idObra) {
+            contenedor.textContent = 'No hay obras registradas. Crea una obra y sus partidas para comenzar el cronograma.';
+            return;
+        }
+        contenedor.setAttribute('aria-busy', 'true');
+        contenedor.inert = true;
+        try {
         const [partidas, pond, lista] = await Promise.all([
             api(`/api/partidas?idObra=${idObra}`),
             api(`/api/avances/obra/${idObra}`),
             api(`/api/avances?idObra=${idObra}`)
         ]);
+        if (!esVistaActual() || solicitud !== solicitudAvances) return;
+        actualizarCronograma(obras.find(o => o.idObra === idObra), partidas, lista);
         const pct = Number(pond.avanceAcumulado || 0);
         document.getElementById('avBar').style.width = `${Math.min(100, pct)}%`;
         document.getElementById('avPctTxt').textContent = `${pct.toFixed(2)}%`;
@@ -389,6 +404,17 @@ async function renderAvances() {
             const p = partidas.find(x => x.idPartida === a.idPartida);
             return `<tr><td>${a.idAvance}</td><td>${esc(p ? p.nombre : a.idPartida)}</td><td>${esc(a.fechaReporte)}</td><td><strong>${a.porcentajeAvance}%</strong></td><td>${esc(a.observaciones)}</td></tr>`;
         }).join(''));
+        } catch (error) {
+            if (!esVistaActual() || solicitud !== solicitudAvances) return;
+            montarHtmlSeguro(contenedor, '<p role="alert">No se pudo cargar el cronograma.</p><button type="button" class="btn btn-secondary" id="ganttReintentar">Reintentar</button>');
+            contenedor.querySelector('button').onclick = cargarAvancesObra;
+            mostrarAlerta(error.message, 'error');
+        } finally {
+            if (solicitud === solicitudAvances) {
+                contenedor.removeAttribute('aria-busy');
+                contenedor.inert = false;
+            }
+        }
     }
 
     document.getElementById('avObra').onchange = async (e) => {

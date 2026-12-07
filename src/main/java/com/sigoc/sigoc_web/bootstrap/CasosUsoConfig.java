@@ -278,18 +278,19 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarObraUseCase gestionarObraUseCase(AdministracionObraPort obraPort, ConsultaClientesApi clientePort, ConsultaDependenciasObra dependencias,
-                                                     AuditoriaEventoPort auditoriaPort, Clock clock,
+                                                     AuditoriaEventoPort auditoriaPort, Clock clock, PartidaPort partidaPort,
                                                      PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarObraUseCase.class,
-                new GestionarObra(obraPort, clientePort, dependencias, auditoriaPort, clock), txManager);
+                new GestionarObra(obraPort, clientePort, dependencias, auditoriaPort, clock, partidaPort), txManager);
     }
 
     @Bean
     public GestionarPartidaUseCase gestionarPartidaUseCase(PartidaPort partidaPort, BloqueoObraPort obraPort,
                                                            PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable,
+                                                           AuditoriaEventoPort auditoriaPort, Clock clock,
                                                            PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarPartidaUseCase.class,
-                new GestionarPartida(partidaPort, obraPort, partidaMaterialPort, dependencias, materialPresupuestable), txManager);
+                new GestionarPartida(partidaPort, obraPort, partidaMaterialPort, dependencias, materialPresupuestable, auditoriaPort, clock), txManager);
     }
 
     @Bean

@@ -10,6 +10,7 @@ import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarObraUseCase;
 import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import com.sigoc.sigoc_web.support.clientes.api.ConsultaClientesApi;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.AdministracionObraPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasObra;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
@@ -33,6 +34,7 @@ public class GestionarObra implements GestionarObraUseCase {
     private final ConsultaClientesApi clientePort;
     private final AuditoriaEventoPort auditoriaPort;
     private final Clock clock;
+    private final PartidaPort partidaPort;
 
     public GestionarObra(AdministracionObraPort obraPort, ConsultaClientesApi clientePort, ConsultaDependenciasObra dependencias) {
         this(obraPort, clientePort, dependencias, null, Clock.systemDefaultZone());
@@ -40,11 +42,17 @@ public class GestionarObra implements GestionarObraUseCase {
 
     public GestionarObra(AdministracionObraPort obraPort, ConsultaClientesApi clientePort, ConsultaDependenciasObra dependencias,
                          AuditoriaEventoPort auditoriaPort, Clock clock) {
+        this(obraPort, clientePort, dependencias, auditoriaPort, clock, null);
+    }
+
+    public GestionarObra(AdministracionObraPort obraPort, ConsultaClientesApi clientePort, ConsultaDependenciasObra dependencias,
+                         AuditoriaEventoPort auditoriaPort, Clock clock, PartidaPort partidaPort) {
         this.obraPort = obraPort;
         this.dependencias = dependencias;
         this.clientePort = clientePort;
         this.auditoriaPort = auditoriaPort;
         this.clock = clock != null ? clock : Clock.systemDefaultZone();
+        this.partidaPort = partidaPort;
     }
 
     @Override
@@ -61,24 +69,6 @@ public class GestionarObra implements GestionarObraUseCase {
         PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.GESTIONAR_OBRAS);
         if (nombre == null || nombre.isBlank()) {
             throw new ReglaNegocioException("Completa el campo obligatorio: nombre.");
-        }
-
-        Integer idClienteFinal = idCliente;
-        String nombreClienteRegistrado = cliente == null ? "" : cliente.trim();
-        if (idCliente != null && idCliente > 0) {
-            if (clientePort != null) {
-                ClienteVista cli = clientePort.findById(idCliente)
-                        .filter(ClienteVista::isActivo)
-                        .orElseThrow(() -> new ReglaNegocioException(
-                                "El cliente seleccionado no existe o se encuentra inactivo."));
-                nombreClienteRegistrado = cli.getNombreRazonSocial();
-            }
-        } else {
-            idClienteFinal = null;
-        }
-
-        if (nombreClienteRegistrado.isBlank()) {
-            throw new ReglaNegocioException("Completa el campo obligatorio: cliente.");
         }
 
         BigDecimal presupuestoBd = presupuestoTotal == null
@@ -103,9 +93,32 @@ public class GestionarObra implements GestionarObraUseCase {
                 throw new ReglaNegocioException(
                         "Una obra finalizada no puede modificarse ni reabrirse (RF-03).");
             }
+            if (partidaPort != null && partidaPort.findActivasByObra(idObra).stream().anyMatch(p ->
+                    p.getFechaInicioPlan() != null && (p.getFechaInicioPlan().isBefore(fechaInicioPlan)
+                            || p.getFechaFinPlan().isAfter(fechaFinPlan)))) {
+                throw new ReglaNegocioException("El nuevo período dejaría partidas fuera de la obra. Reprograma primero esas partidas.");
+            }
         } else {
             obra = new Obra();
             obra.setActivo(true);
+        }
+
+        Integer idClienteFinal = idCliente;
+        String nombreClienteRegistrado = cliente == null ? "" : cliente.trim();
+        if (idCliente != null && idCliente > 0) {
+            if (clientePort != null) {
+                ClienteVista cli = clientePort.findById(idCliente)
+                        .filter(ClienteVista::isActivo)
+                        .orElseThrow(() -> new ReglaNegocioException(
+                                "El cliente seleccionado no existe o se encuentra inactivo."));
+                nombreClienteRegistrado = cli.getNombreRazonSocial();
+            }
+        } else {
+            idClienteFinal = null;
+        }
+
+        if (nombreClienteRegistrado.isBlank()) {
+            throw new ReglaNegocioException("Completa el campo obligatorio: cliente.");
         }
 
         if (estado != null && !estado.isBlank()) {

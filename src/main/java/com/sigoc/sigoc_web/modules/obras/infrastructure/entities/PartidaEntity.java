@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "partida")
@@ -34,6 +35,14 @@ public class PartidaEntity extends EntidadAuditable {
     @Column(name = "peso_presupuestal", nullable = false, precision = 5, scale = 2)
     @lombok.Getter @lombok.Setter
     private BigDecimal pesoPresupuestal;
+
+    @Column(name = "fecha_inicio_plan")
+    @lombok.Getter @lombok.Setter
+    private LocalDate fechaInicioPlan;
+
+    @Column(name = "fecha_fin_plan")
+    @lombok.Getter @lombok.Setter
+    private LocalDate fechaFinPlan;
 
     @Column(name = "activo", nullable = false)
     private boolean activo = true;

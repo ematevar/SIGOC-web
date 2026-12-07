@@ -16,6 +16,10 @@ import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import java.util.List;
 import java.util.Locale;
 
@@ -32,13 +36,23 @@ public class GestionarPartida implements GestionarPartidaUseCase {
     private final ConsultaDependenciasPartida dependencias;
     private final BloqueoObraPort obraPort;
     private final PartidaMaterialPort partidaMaterialPort;
+    private final AuditoriaEventoPort auditoriaPort;
+    private final Clock clock;
 
     public GestionarPartida(PartidaPort partidaPort, BloqueoObraPort obraPort, PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable) {
+        this(partidaPort, obraPort, partidaMaterialPort, dependencias, materialPresupuestable, null, Clock.systemDefaultZone());
+    }
+
+    public GestionarPartida(PartidaPort partidaPort, BloqueoObraPort obraPort, PartidaMaterialPort partidaMaterialPort,
+                           ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable,
+                           AuditoriaEventoPort auditoriaPort, Clock clock) {
         this.partidaPort = partidaPort;
         this.materialPresupuestable = materialPresupuestable;
         this.dependencias = dependencias;
         this.obraPort = obraPort;
         this.partidaMaterialPort = partidaMaterialPort;
+        this.auditoriaPort = auditoriaPort;
+        this.clock = clock;
     }
 
     @Override
@@ -113,7 +127,44 @@ public class GestionarPartida implements GestionarPartidaUseCase {
         partida.setUnidadMedida(unidadMedida.trim());
         partida.setMetradoPlanificado(metradoBd);
         partida.setPesoPresupuestal(peso);
+        validarProgramacion(obra, partida.getFechaInicioPlan(), partida.getFechaFinPlan());
         return partidaPort.guardar(partida);
+    }
+
+    @Override
+    public Partida programar(UsuarioSesion actor, Integer idPartida, Integer idObra, LocalDate inicio, LocalDate fin) {
+        PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.GESTIONAR_PARTIDAS);
+        if (idObra == null || idPartida == null) throw new ReglaNegocioException("Selecciona una obra y una partida válidas.");
+        Obra obra = obraPort.findByIdParaActualizar(idObra)
+                .filter(Obra::isOperable)
+                .orElseThrow(() -> new ReglaNegocioException("La obra está cerrada o inactiva."));
+        // El bloqueo de obra precede a la primera lectura de la partida (también en REPEATABLE READ).
+        Partida partida = partidaPort.findById(idPartida).filter(Partida::isActivo)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la partida."));
+        if (!obra.getIdObra().equals(partida.getIdObra())) {
+            throw new ReglaNegocioException("La partida cambió de obra. Vuelve a cargar el cronograma.");
+        }
+        validarProgramacion(obra, inicio, fin);
+        String anterior = partida.getFechaInicioPlan() + " / " + partida.getFechaFinPlan();
+        partida.setFechaInicioPlan(inicio);
+        partida.setFechaFinPlan(fin);
+        Partida guardada = partidaPort.guardar(partida);
+        if (auditoriaPort != null) {
+            auditoriaPort.registrar(AuditoriaEvento.crear(clock, actor, "PROGRAMAR_PARTIDA", "partida",
+                    String.valueOf(idPartida), "EXITO", "Obra " + obra.getIdObra() + ": "
+                    + anterior + " -> " + inicio + " / " + fin));
+        }
+        return guardada;
+    }
+
+    private void validarProgramacion(Obra obra, LocalDate inicio, LocalDate fin) {
+        if (inicio == null && fin == null) return;
+        if (inicio == null || fin == null || fin.isBefore(inicio)) {
+            throw new ReglaNegocioException("Indica ambas fechas; el fin no puede ser anterior al inicio.");
+        }
+        if (inicio.isBefore(obra.getFechaInicioPlan()) || fin.isAfter(obra.getFechaFinPlan())) {
+            throw new ReglaNegocioException("La programación de la partida debe estar dentro del período de la obra.");
+        }
     }
 
     @Override

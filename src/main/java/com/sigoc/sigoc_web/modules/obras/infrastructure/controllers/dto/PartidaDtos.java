@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public final class PartidaDtos {
 
@@ -27,7 +28,9 @@ public final class PartidaDtos {
             String nombre,
             String unidadMedida,
             BigDecimal metradoPlanificado,
-            BigDecimal pesoPresupuestal
+            BigDecimal pesoPresupuestal,
+            LocalDate fechaInicioPlan,
+            LocalDate fechaFinPlan
     ) {
         public static PartidaResponse de(Partida p) {
             return new PartidaResponse(
@@ -36,7 +39,9 @@ public final class PartidaDtos {
                     p.getNombre(),
                     p.getUnidadMedida(),
                     p.getMetradoPlanificado(),
-                    p.getPesoPresupuestal()
+                    p.getPesoPresupuestal(),
+                    p.getFechaInicioPlan(),
+                    p.getFechaFinPlan()
             );
         }
     }
@@ -45,6 +50,9 @@ public final class PartidaDtos {
             @NotNull Integer idMaterial,
             @NotNull BigDecimal cantidadPresupuestada
     ) {
+    }
+
+    public record ProgramarPartidaRequest(@NotNull Integer idObra, LocalDate fechaInicioPlan, LocalDate fechaFinPlan) {
     }
 
     public record PartidaMaterialResponse(

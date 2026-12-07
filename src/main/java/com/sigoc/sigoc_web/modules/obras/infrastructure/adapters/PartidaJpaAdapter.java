@@ -61,6 +61,8 @@ public class PartidaJpaAdapter implements PartidaPort {
         e.setUnidadMedida(partida.getUnidadMedida());
         e.setMetradoPlanificado(partida.getMetradoPlanificado());
         e.setPesoPresupuestal(partida.getPesoPresupuestal());
+        e.setFechaInicioPlan(partida.getFechaInicioPlan());
+        e.setFechaFinPlan(partida.getFechaFinPlan());
         e.setActivo(partida.isActivo());
         return toModel(repository.saveAndFlush(e));
     }
@@ -75,7 +77,7 @@ public class PartidaJpaAdapter implements PartidaPort {
     }
 
     private Partida toModel(PartidaEntity e) {
-        return new Partida(
+        Partida partida = new Partida(
                 e.getIdPartida(),
                 e.getIdObra(),
                 e.getNombre(),
@@ -85,5 +87,8 @@ public class PartidaJpaAdapter implements PartidaPort {
                 e.isActivo(),
                 e.getFechaBorrado()
         );
+        partida.setFechaInicioPlan(e.getFechaInicioPlan());
+        partida.setFechaFinPlan(e.getFechaFinPlan());
+        return partida;
     }
 }
