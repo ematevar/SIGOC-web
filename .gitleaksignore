@@ -1,3 +1,4 @@
-# Falsos positivos: hashes SHA-256 del inventario en docs/fase-0/baseline.json
+# Falsos positivos: hashes SHA-256 del inventario en docs/fase-0/baseline.json y fase3/sql-inventory.properties
 ffb3f7cc2fdec814a24f54afb0adeda0966c0a48:docs/fase-0/baseline.json:generic-api-key:1447
 ffb3f7cc2fdec814a24f54afb0adeda0966c0a48:docs/fase-0/baseline.json:sumologic-access-token:1450
+fad5f1ef404473c83c0d591af303ec5bfc43871c:src/test/resources/fase3/sql-inventory.properties:sumologic-access-token:9
