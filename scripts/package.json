@@ -17,6 +17,6 @@
   "license": "MIT",
   "devDependencies": {
     "dompurify": "3.5.1",
-    "playwright": "1.57.0"
+    "playwright": "1.65.2"
   }
 }
