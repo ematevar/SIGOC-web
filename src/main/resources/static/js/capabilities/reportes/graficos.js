@@ -7,7 +7,7 @@ export function crearGraficos() {
         const filas = reporte.filas ?? [];
         if (!filas.length) return null;
         if (tipo === 'CURVA_S') {
-            const fechas=[...new Set(filas.map(f=>String(f[1])))].sort();
+            const fechas=[...new Set(filas.map(f=>String(f[1])))].sort((a,b)=>a.localeCompare(b));
             const obras=[...new Set(filas.map(f=>String(f[0])))];
             return {...base,xAxis:{type:'category',data:fechas},yAxis:{type:'value',name:'Avance (%)',max:100},
                 series:obras.flatMap(obra=>[2,3].map((col,i)=>({name:obra+' · '+(i?'Ejecutado':'Planificado'),type:'line',showSymbol:false,

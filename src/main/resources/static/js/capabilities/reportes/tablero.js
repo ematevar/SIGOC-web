@@ -14,7 +14,7 @@ export function opcionesSalud(nombre, valor) {
         data:valor==null?[]:[{value:Math.min(2,Math.max(0,valor)),name:nombre}]}]};
 }
 export function opcionesValorGanado(obras) {
-    const fechas=[...new Set(obras.flatMap(o=>o.curva.map(p=>p.fecha)))].sort();
+    const fechas=[...new Set(obras.flatMap(o=>o.curva.map(p=>p.fecha)))].sort((a,b)=>String(a).localeCompare(String(b)));
     const acumulado = (campo,fecha) => obras.reduce((s,o)=>s+Number(o.curva.filter(p=>p.fecha<=fecha).at(-1)?.[campo]??0),0);
     return {tooltip:{...tooltip,trigger:'axis'},legend:{data:['PV','EV','AC'],top:0},
         grid:{left:14,right:20,top:45,bottom:85,containLabel:true},
