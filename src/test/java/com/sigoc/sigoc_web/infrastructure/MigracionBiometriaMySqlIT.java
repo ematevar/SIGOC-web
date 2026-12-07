@@ -18,9 +18,12 @@ class MigracionBiometriaMySqlIT {
    Flyway.configure().dataSource(fuente).target("4").load().migrate();
    jdbc.update("INSERT INTO empleado(id_empleado,nombres_apellidos,dni,cargo,jornal_diario,fecha_ingreso,activo) VALUES(1,'Prueba','12345678','Operario',100,'2026-01-01',1)");
    jdbc.update("INSERT INTO obra(id_obra,nombre,cliente,ubicacion,presupuesto_total,fecha_inicio_plan,fecha_fin_plan,estado,activo) VALUES(1,'Prueba','Cliente','Lima',1000,'2026-01-01','2026-12-31','En Ejecución',1)");
+   jdbc.update("INSERT INTO partida(id_partida,id_obra,nombre,unidad_medida,metrado_planificado,peso_presupuestal,activo) VALUES(1,1,'Partida anterior','m2',10,100,1)");
    jdbc.update("INSERT INTO asistencia(id_empleado,id_obra,fecha,hora_entrada,hora_salida,estado,activo) VALUES(1,1,'2026-12-01','08:00:00','17:00:00','PRESENTE',1)");
    var flyway=Flyway.configure().dataSource(fuente).load();
-   assertEquals(1,flyway.migrate().migrationsExecuted);
+   assertEquals(6,flyway.migrate().migrationsExecuted);
+   assertNull(jdbc.queryForObject("SELECT fecha_inicio_plan FROM partida WHERE id_partida=1",java.sql.Date.class));
+   assertNull(jdbc.queryForObject("SELECT fecha_fin_plan FROM partida WHERE id_partida=1",java.sql.Date.class));
    assertEquals("MANUAL",jdbc.queryForObject("SELECT metodo_entrada FROM asistencia",String.class));
    assertEquals("MANUAL",jdbc.queryForObject("SELECT metodo_salida FROM asistencia",String.class));
    String insertar="INSERT INTO plantilla_facial(id_empleado,embedding_cifrado,modelo,calidad,fecha_consentimiento,activo) VALUES(1,UNHEX(REPEAT('AA',540)),'SFACE-2021DEC',0.9,NOW(),1)";

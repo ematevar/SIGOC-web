@@ -56,8 +56,8 @@ class GestionarReporteInteligenteTest {
     @Test
     void riesgoUsaAvanceAsistenciaYClimaSinEnviarNombres() {
         when(datos.obrasEnCurso(HOY)).thenReturn(List.of(
-                new AvanceObra(4, "Puente", "Arequipa", HOY.minusDays(50), HOY.plusDays(50), 20, 0.6),
-                new AvanceObra(9, "Futura", "Lima", HOY.plusDays(1), HOY.plusDays(30), 0, null)));
+                new AvanceObra(4, "Puente", "Arequipa", HOY.minusDays(50), HOY.plusDays(50), 20, 0.6, 50, true),
+                new AvanceObra(9, "Futura", "Lima", HOY.plusDays(1), HOY.plusDays(30), 0, null, 0, true)));
         when(clima.lluviaProximaSemana(eq("Arequipa"), any())).thenReturn(Optional.of(new ClimaPort.Pronostico("Arequipa", 5)));
         when(modelos.riesgoAtraso(anyList(), any())).thenReturn(Map.of("4", 0.9));
 
@@ -72,9 +72,19 @@ class GestionarReporteInteligenteTest {
     }
 
     @Test
+    void riesgoNoInventaPlanLinealParaObrasSinProgramacionCompleta() {
+        when(datos.obrasEnCurso(HOY)).thenReturn(List.of(new AvanceObra(4,"Sin plan","Lima",HOY.minusDays(50),HOY.plusDays(50),20,null,0,false)));
+        when(clima.lluviaProximaSemana(anyString(),any())).thenReturn(Optional.empty());
+        var r=reportes.generar(gerente,TipoReporteInteligente.RIESGO_ATRASO);
+        assertEquals(0.0,r.reporte().filas().getFirst().get(1));
+        assertEquals("Sin resultado",r.reporte().filas().getFirst().get(6));
+        verifyNoInteractions(modelos);
+    }
+
+    @Test
     void riesgoAusenteOInvalidoNoSePresentaComoBajo() {
         when(datos.obrasEnCurso(HOY)).thenReturn(List.of(
-                new AvanceObra(4, "Puente", "Arequipa", HOY.minusDays(50), HOY.minusDays(1), 20, 0.6)));
+                new AvanceObra(4, "Puente", "Arequipa", HOY.minusDays(50), HOY.minusDays(1), 20, 0.6, 100, true)));
         when(clima.lluviaProximaSemana(anyString(), any())).thenReturn(Optional.empty());
         for (Map<String, Double> respuesta : List.of(Map.<String, Double>of(), Map.of("4", Double.NaN),
                 Map.of("4", -0.1), Map.of("4", 1.1), Map.of("4", Double.POSITIVE_INFINITY))) {
@@ -214,7 +224,7 @@ class GestionarReporteInteligenteTest {
         var acotado = new GestionarReporteInteligente(datos, modelos, clima, mock(ExportadorReportePort.class),
                 Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC), Duration.ofSeconds(6), nanos::get);
         when(datos.obrasEnCurso(HOY)).thenReturn(IntStream.rangeClosed(1, 20).mapToObj(i ->
-                new AvanceObra(i, "Obra " + i, "Lima", HOY.minusDays(10), HOY.plusDays(10), 20, 1.0)).toList());
+                new AvanceObra(i, "Obra " + i, "Lima", HOY.minusDays(10), HOY.plusDays(10), 20, 1.0, 50, true)).toList());
         when(clima.lluviaProximaSemana(anyString(), any())).thenAnswer(i -> {
             nanos.addAndGet(Duration.ofMillis(2500).toNanos());
             return Optional.empty();
@@ -250,7 +260,7 @@ class GestionarReporteInteligenteTest {
     @Test
     void resultadoParcialConservaLosValidosYElCeroExplicito() {
         when(datos.obrasEnCurso(HOY)).thenReturn(IntStream.rangeClosed(1, 3).mapToObj(i ->
-                new AvanceObra(i, "Obra " + i, "Lima", HOY.minusDays(10), HOY.plusDays(10), 20, 1.0)).toList());
+                new AvanceObra(i, "Obra " + i, "Lima", HOY.minusDays(10), HOY.plusDays(10), 20, 1.0, 50, true)).toList());
         when(clima.lluviaProximaSemana(anyString(), any())).thenReturn(Optional.empty());
         when(modelos.riesgoAtraso(anyList(), any())).thenReturn(Map.of("1", 0.0, "2", 0.9));
 

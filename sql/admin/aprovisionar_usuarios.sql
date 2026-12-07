@@ -71,4 +71,6 @@ SET @sigoc_app_password=NULL; SET @sigoc_migrator_password=NULL; SET @crear=NULL
 
 SET @grant=CONCAT('GRANT SELECT,INSERT,UPDATE ON ',@bd,'.`plantilla_facial` TO ''sigoc_app''@''%''');
 PREPARE stmt FROM @grant; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @grant=CONCAT('GRANT SELECT,INSERT,UPDATE ON ',@bd,'.`partida_dependencia` TO ''sigoc_app''@''%''');
+PREPARE stmt FROM @grant; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 SET @grant=NULL;

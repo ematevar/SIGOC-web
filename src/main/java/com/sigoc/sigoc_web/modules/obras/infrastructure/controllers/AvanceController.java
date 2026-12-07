@@ -32,13 +32,21 @@ public class AvanceController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public RegistroAvanceResponse registrar(UsuarioSesion actor, @Valid @RequestBody RegistrarAvanceRequest body) {
-        var resultado = gestionarAvance.registrar(
-                actor, body.idPartida(), body.fechaReporte(), body.porcentajeAvance(), body.observaciones());
+        if (body.metradoEjecutado() != null && body.porcentajeAvance() != null)
+            throw new com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException("Indica metrado o porcentaje, no ambos.");
+        var resultado = body.metradoEjecutado() == null
+                ? gestionarAvance.registrar(actor,body.idPartida(),body.fechaReporte(),body.porcentajeAvance(),body.observaciones())
+                : gestionarAvance.registrarMetrado(actor,body.idPartida(),body.fechaReporte(),body.metradoEjecutado(),body.observaciones());
         return new RegistroAvanceResponse(AvanceResponse.de(resultado.avance()), resultado.avanceObra());
     }
 
     @GetMapping("/obra/{idObra}")
     public AvanceObraResponse avanceObra(UsuarioSesion actor, @PathVariable Integer idObra) {
         return new AvanceObraResponse(idObra, gestionarAvance.obtenerAvanceObra(actor, idObra));
+    }
+
+    @GetMapping("/obra/{idObra}/cronograma")
+    public com.sigoc.sigoc_web.modules.obras.api.ProyeccionCronograma cronograma(UsuarioSesion actor, @PathVariable Integer idObra) {
+        return gestionarAvance.proyectar(actor,idObra);
     }
 }

@@ -302,6 +302,22 @@ async function renderConsumos() {
             </table></div>
         </div>`);
 
+    if(sesion.rol==='GERENTE') {
+        const bloque=document.createElement('section');bloque.className='card';
+        montarHtmlSeguro(bloque,`<h3>Autorizar sobreconsumo</h3><p>El límite es acumulado por partida y material. La autorización tiene vigencia y queda auditada; no registra una salida.</p>
+            <form id="formAutorizacionConsumo" class="form-grid"><div class="form-group"><label for="auPartida">Partida</label><select id="auPartida">${partidasAll.map(p=>`<option value="${p.idPartida}">${esc(p.obraNombre)} · ${esc(p.nombre)}</option>`).join('')}</select></div>
+            <div class="form-group"><label for="auMaterial">Material</label><select id="auMaterial">${materiales.map(m=>`<option value="${m.idMaterial}">${esc(m.nombre)}</option>`).join('')}</select></div>
+            <div class="form-group"><label for="auLimite">Cantidad acumulada máxima autorizada</label><input id="auLimite" type="number" min="0.01" step="0.01" required></div>
+            <div class="form-group"><label for="auVence">Vigente hasta</label><input id="auVence" type="date" min="${hoyIso()}" value="${hoyIso()}" required></div>
+            <div class="form-group"><label for="auMotivo">Motivo</label><input id="auMotivo" maxlength="300" required></div><button class="btn btn-primary" type="submit">Autorizar límite</button></form>`);
+        moduleContainer.append(bloque);
+        bloque.querySelector('form').onsubmit=async e=>{
+            e.preventDefault();try {
+                const res=await api('/api/consumos/autorizaciones',{method:'POST',body:{idPartida:Number(document.getElementById('auPartida').value),idMaterial:Number(document.getElementById('auMaterial').value),limite:Number(document.getElementById('auLimite').value),validoHasta:document.getElementById('auVence').value,motivo:document.getElementById('auMotivo').value.trim()}});
+                mostrarAlerta(`Autorización #${res.idAutorizacion} registrada y auditada.`);
+            }catch(error){mostrarAlerta(error.message,'error');}
+        };
+    }
     if (!esResidente) return;
     const csMatEl = document.getElementById('csMat');
     const csCantEl = document.getElementById('csCant');
@@ -332,6 +348,26 @@ async function renderConsumos() {
         csStockInfo.textContent = txt;
         csStockInfo.className = cls;
     };
+    const desvioInfo=document.createElement('p');desvioInfo.id='csDesvioInfo';desvioInfo.setAttribute('role','status');
+    document.getElementById('formConsumo').after(desvioInfo);
+    let revisionDesvio=0,temporizador;
+    const actualizarDesvio=()=>{
+        clearTimeout(temporizador);const revision=++revisionDesvio;
+        temporizador=setTimeout(async()=>{
+            if(!esVistaActual()||!desvioInfo.isConnected)return;
+            const cantidad=Number(csCantEl.value||0);
+            if(!Number.isFinite(cantidad)||cantidad<0)return;
+            const p=new URLSearchParams({idPartida:document.getElementById('csPartida').value,idMaterial:csMatEl.value,cantidad:String(cantidad)});
+            try {
+                const r=await api(`/api/consumos/desvio?${p}`);
+                if(!esVistaActual()||revision!==revisionDesvio)return;
+                desvioInfo.textContent=r.presupuesto==null?'Sin presupuesto: asigna el material a la partida antes de registrar salidas.':`Consumo proyectado: ${r.porcentajeConsumido}% · Avance físico: ${r.avanceFisico}% · Desvío: ${r.desvio} puntos porcentuales. ${r.excede?'Excede el límite; requiere autorización del Gerente.':''}`;
+            }catch(error){if(esVistaActual()&&revision===revisionDesvio)desvioInfo.textContent=error.message;}
+        },250);
+    };
+    document.getElementById('csPartida').addEventListener('change',actualizarDesvio);
+    csMatEl.addEventListener('change',actualizarDesvio);csCantEl.addEventListener('input',actualizarDesvio);
+    actualizarDesvio();
     csMatEl.onchange = actualizarUnidadConsumo;
     if (csCantEl) csCantEl.oninput = actualizarUnidadConsumo;
     actualizarUnidadConsumo();
@@ -349,8 +385,8 @@ async function renderConsumos() {
                 }
             });
             mostrarAlerta(
-                `Consumo registrado. Stock resultante: ${res.stockResultante}${res.alertaStockMinimo ? ' (ALERTA: bajo mínimo!)' : ''}`,
-                res.alertaStockMinimo ? 'warning' : 'success'
+                `Consumo registrado. Stock resultante: ${res.stockResultante}${res.alertaStockMinimo ? ' (ALERTA: bajo mínimo!)' : ''}${res.desvioPorcentual==null?'':` · Desvío de material: ${res.desvioPorcentual} puntos porcentuales${res.alertaSobreconsumo?' (sobreconsumo temprano)':''}`}`,
+                res.alertaStockMinimo || res.alertaSobreconsumo ? 'warning' : 'success'
             );
             await cargarAlertasStock();
             await renderConsumos();

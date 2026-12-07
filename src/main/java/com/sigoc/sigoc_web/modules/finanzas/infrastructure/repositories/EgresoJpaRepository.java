@@ -8,6 +8,9 @@ import java.util.List;
 
 @Repository
 public interface EgresoJpaRepository extends JpaRepository<EgresoEntity, Integer> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select e from EgresoEntity e where e.idEgreso=:id")
+    java.util.Optional<EgresoEntity> bloquear(Integer id);
     boolean existsByIdObraAndActivoTrue(Integer idObra);
 
 

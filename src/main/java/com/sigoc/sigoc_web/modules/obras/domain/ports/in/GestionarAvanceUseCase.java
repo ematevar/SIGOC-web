@@ -23,6 +23,12 @@ public interface GestionarAvanceUseCase {
     ResultadoAvance registrar(UsuarioSesion actor, Integer idPartida, LocalDate fechaReporte,
                               BigDecimal porcentajeAvance, String observaciones);
 
+    ResultadoAvance registrarMetrado(UsuarioSesion actor, Integer idPartida, LocalDate fechaReporte,
+                                    BigDecimal metradoEjecutado, String observaciones);
+
     @OperacionSoloLectura
     BigDecimal obtenerAvanceObra(UsuarioSesion actor, Integer idObra);
+
+    @OperacionSoloLectura
+    com.sigoc.sigoc_web.modules.obras.api.ProyeccionCronograma proyectar(UsuarioSesion actor, Integer idObra);
 }

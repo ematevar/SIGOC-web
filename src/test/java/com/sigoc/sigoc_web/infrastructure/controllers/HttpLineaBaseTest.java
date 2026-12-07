@@ -151,7 +151,7 @@ class HttpLineaBaseTest {
         mvc.perform(get("/api/finanzas/egresos?idObra=100").session(sesion())).andExpect(status().isOk())
                 .andExpect(content().json("""
                         [{"idEgreso":9,"idObra":100,"fecha":"2026-10-10","tipoEgreso":"Material",
-                        "concepto":"Compra F0","monto":12.30,"idCompra":8,"idCierre":null}]
+                        "concepto":"Compra F0","monto":12.30,"idCompra":8,"idCierre":null,"idPartida":null}]
                         """, JsonCompareMode.STRICT));
     }
 

@@ -1,9 +1,10 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 import {crearGraficos} from './graficos.js?v=fase3';
 import {montarReportesInteligentes} from './inteligentes.js?v=fase3';
+import {montarGrafico} from './motor-graficos.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
-export function crearVistaReportes({api,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta}){
-const {renderReporteSvg}=crearGraficos({esc});
+export function crearVistaReportes({api,moduleContainer,esVistaActual=()=>true,esc,mostrarAlerta,alSalir=()=>{}}){
+const {opcionesReporte}=crearGraficos();
 async function renderReportes() {
     const obras = await api('/api/obras');
     if(!esVistaActual())return;
@@ -35,7 +36,7 @@ async function renderReportes() {
         </div>
         <div id="rpChartCard" class="card">
             <h3 id="rpChartTitulo">Gráfico del Reporte</h3>
-            <div id="rpChart"></div>
+            <div id="rpChart" class="control-chart" role="img" aria-label="Gráfico del reporte"></div>
         </div>
         <div class="card">
             <h3 id="rpTitulo">Resultado del Reporte</h3>
@@ -76,13 +77,22 @@ async function renderReportes() {
         return p;
     }
 
+    let limpiarGrafico=()=>{};
+    alSalir(()=>limpiarGrafico());
+    let revisionReporte=0;
     async function cargarReporte() {
+        const revision=++revisionReporte;
         const p = queryParams();
         const tipo = document.getElementById('rpTipo').value;
         const rep = await api(`/api/reportes?${p.toString()}`);
+        if(!esVistaActual()||revision!==revisionReporte)return;
         document.getElementById('rpTitulo').textContent = rep.titulo;
         document.getElementById('rpChartTitulo').textContent = `Visualización — ${rep.titulo}`;
-        montarHtmlSeguro(document.getElementById('rpChart'), renderReporteSvg(tipo, rep));
+        limpiarGrafico();
+        const grafico=document.getElementById('rpChart');grafico.replaceChildren();
+        const opciones=opcionesReporte(tipo,rep);
+        if(opciones)limpiarGrafico=montarGrafico(grafico,opciones).limpiar;
+        else grafico.textContent='Sin datos para graficar.';
         const thead = `<thead><tr>${rep.columnas.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>`;
         const tbody = `<tbody>${rep.filas.map(f => `<tr>${f.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
         montarHtmlSeguro(document.getElementById('rpTabla'), thead + tbody);

@@ -43,6 +43,12 @@ class CapturaDurableMySqlIT {
     @DynamicPropertySource static void base(DynamicPropertyRegistry r){
         MySqlPropiedadesPrueba.registrar(r, MYSQL);
     }
+    @BeforeAll static void iniciarEvidenciaDeEjecucion() throws java.io.IOException {
+        var directorio = java.nio.file.Path.of("target/fase2-crash");
+        java.nio.file.Files.createDirectories(directorio);
+        // Los logs individuales se conservan; el manifiesto acredita solo esta ejecucion.
+        java.nio.file.Files.writeString(directorio.resolve("procesos.tsv"), "");
+    }
     @Autowired JdbcTemplate jdbc;
     @Autowired Clock clock;
     @Autowired com.sigoc.sigoc_web.modules.cobranza.application.usecases.ConsultaEnlacePagable enlaces;

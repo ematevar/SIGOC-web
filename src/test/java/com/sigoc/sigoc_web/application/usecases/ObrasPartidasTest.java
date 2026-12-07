@@ -192,6 +192,7 @@ class ObrasPartidasTest {
     }
 
     private static final class PartidasEnMemoria implements PartidaPort {
+        @Override public java.util.Optional<Partida> findByIdParaActualizar(Integer id) { return findById(id); }
         final Map<Integer, Partida> datos = new LinkedHashMap<>();
         final Set<Integer> conMovimientos = new HashSet<>();
         int seq = 1;

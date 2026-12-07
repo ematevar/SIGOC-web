@@ -22,13 +22,13 @@ public final class CabecerasSeguridadFilter extends OncePerRequestFilter {
 
     /**
      * Scripts solo desde el propio origen. Los estilos en línea siguen permitidos porque
-     * las vistas usan atributos style; Google Fonts es el único origen externo.
+     * las vistas usan atributos style; las fuentes y gráficos se sirven desde el propio origen.
      */
     static final String POLITICA_CONTENIDO = String.join("; ",
             "default-src 'self'",
             "script-src 'self'",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src 'self' https://fonts.gstatic.com",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self'",
             "img-src 'self' data: blob:",
             "media-src 'self' blob:",
             "connect-src 'self'",

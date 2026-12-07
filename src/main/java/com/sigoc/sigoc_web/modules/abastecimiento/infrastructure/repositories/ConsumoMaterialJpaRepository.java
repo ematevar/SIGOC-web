@@ -15,6 +15,8 @@ public interface ConsumoMaterialJpaRepository extends JpaRepository<ConsumoMater
 
     List<ConsumoMaterialEntity> findByIdPartidaAndActivoTrueOrderByFechaConsumoDescIdConsumoDesc(Integer idPartida);
 
+    @Query(value="SELECT COALESCE(SUM(cantidad),0) FROM consumo_material WHERE id_partida=:idPartida AND id_material=:idMaterial AND activo=1 FOR UPDATE", nativeQuery=true)
+    BigDecimal sumaActual(Integer idPartida,Integer idMaterial);
     @Query("select coalesce(sum(c.cantidad), 0) from ConsumoMaterialEntity c "
             + "where c.idPartida = :idPartida and c.idMaterial = :idMaterial and c.activo = true")
     BigDecimal sumaCantidadPorPartidaYMaterial(Integer idPartida, Integer idMaterial);

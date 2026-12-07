@@ -13,6 +13,7 @@ public class ConsultaDependenciasPartidaSqlAdapter implements ConsultaDependenci
                 SELECT id_partida FROM avance_partida WHERE activo = 1
                 UNION ALL SELECT id_partida FROM consumo_material WHERE activo = 1
                 UNION ALL SELECT id_partida FROM produccion_empleado WHERE activo = 1
+                UNION ALL SELECT id_partida FROM egreso WHERE activo = 1 AND id_partida IS NOT NULL
             ) t WHERE t.id_partida = :idPartida
             """;
 

@@ -30,6 +30,13 @@ public class ReporteController {
         this.generarReporte = generarReporte;
     }
 
+    @GetMapping("/tablero")
+    public com.sigoc.sigoc_web.read.reportes.api.TableroGerencial tablero(UsuarioSesion actor,
+            @RequestParam(required = false) Integer idObra,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaCorte) {
+        return generarReporte.tablero(actor, idObra, fechaCorte);
+    }
+
     @GetMapping
     public Reporte generar(UsuarioSesion actor,
                            @RequestParam String tipo,
@@ -56,5 +63,12 @@ public class ReporteController {
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment().filename(nombreArchivo).build().toString())
                 .body(contenido);
+    }
+
+    @GetMapping("/compras-requeridas")
+    public com.sigoc.sigoc_web.read.reportes.api.ComprasRequeridas compras(UsuarioSesion actor,
+            @RequestParam(required=false) Integer idObra,
+            @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate fechaCorte) {
+        return generarReporte.compras(actor,idObra,fechaCorte);
     }
 }

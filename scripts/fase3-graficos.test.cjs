@@ -1,26 +1,30 @@
-const {test} = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const crypto = require('node:crypto');
-const baseline = require('./fixtures/fase3-graphics-baseline.json');
-const modulo = nombre => import('data:text/javascript;base64,' + Buffer.from(fs.readFileSync(path.join(__dirname, '../src/main/resources/static/js/' + nombre), 'utf8')).toString('base64'));
-
-async function graficos() {
-    const [g, p] = await Promise.all([modulo('capabilities/reportes/graficos.js'), modulo('core/presentacion.js')]);
-    return g.crearGraficos({esc: p.crearPresentacion({getElementById: () => ({})}).esc});
-}
-
-for (const caso of baseline.casos) test('grafico ' + caso.tipo + ' conserva indices, escala y escape de la version publicada', async () => {
-    const {renderReporteSvg} = await graficos();
-    const html = renderReporteSvg(caso.tipo, {filas: caso.filas});
-    assert.equal(crypto.createHash('sha256').update(html).digest('hex'), caso.sha256);
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const cargar=async()=>import('data:text/javascript;base64,'+Buffer.from(fs.readFileSync(path.join(__dirname,'../src/main/resources/static/js/capabilities/reportes/graficos.js'),'utf8')).toString('base64'));
+test('Curva S separa obras, usa fechas ordenadas y mantiene porcentajes',async()=>{
+ const {opcionesReporte}=(await cargar()).crearGraficos();
+ const o=opcionesReporte('CURVA_S',{filas:[['A','2026-12-02',80,60],['A','2026-12-01',50,40],['B','2026-12-01',20,10]]});
+ assert.deepEqual(o.xAxis.data,['2026-12-01','2026-12-02']);assert.equal(o.yAxis.max,100);
+ assert.equal(o.series.length,4);assert.deepEqual(o.series[0].data,[50,80]);assert.deepEqual(o.series[1].data,[40,60]);
 });
-test('los cinco graficos mantienen su estado vacio', async () => {
-    const g = await graficos();
-    for (const caso of baseline.casos) assert.match(g.renderReporteSvg(caso.tipo, {filas: []}), /Sin datos para graficar/);
+test('presupuesto desconocido no se grafica como cero',async()=>{
+ const o=(await cargar()).crearGraficos().opcionesReporte('CONSUMO_MATERIALES',{filas:[['Cemento','bolsa','Sin presupuesto',20]]});
+ assert.deepEqual(o.series[0].data,[null]);assert.deepEqual(o.series[1].data,[20]);
 });
-test('el catalogo de graficos permanece cerrado', async () => {
-    const g = await graficos();
-    assert.equal(g.renderReporteSvg('DESCONOCIDO', {filas: [[1]]}), '');
+test('finanzas usa el egreso consolidado, no sólo material',async()=>{
+ const o=(await cargar()).crearGraficos().opcionesReporte('FINANCIERO',{filas:[['Obra',1000,100,200,50,350,650,65]]});
+ assert.deepEqual(o.series.map(s=>s.data[0]),[1000,350,650]);
+});
+test('cobranza grafica importes y no convierte la fecha ni el saldo en cobro',async()=>{
+ const o=(await cargar()).crearGraficos().opcionesReporte('VALORIZACIONES_COBRANZAS',{filas:[['Obra','N1','Semana',50,1000,'CV01','PAGADA',700,'2026-12-07',300]]});
+ assert.deepEqual(o.series.map(s=>s.data[0]),[1000,700]);
+});
+test('productividad conserva el promedio por asistencia',async()=>{
+ const o=(await cargar()).crearGraficos().opcionesReporte('PERSONAL_PRODUCTIVIDAD',{filas:[['12345678','Trabajador','Operario',4,100,80,20]]});
+ assert.deepEqual(o.series[0].data,[20]);
+});
+test('gráficos vacíos y catálogo cerrado',async()=>{
+ const g=(await cargar()).crearGraficos();assert.equal(g.opcionesReporte('CURVA_S',{filas:[]}),null);
+ assert.equal(g.opcionesReporte('DESCONOCIDO',{filas:[[1]]}),null);
 });

@@ -76,15 +76,18 @@ import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasObra;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasPartida;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;
 import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarAvance;
+import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarDependencia;
 import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarObra;
 import com.sigoc.sigoc_web.modules.obras.application.usecases.GestionarPartida;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarAvanceUseCase;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarDependenciaUseCase;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarObraUseCase;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarPartidaUseCase;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.AdministracionObraPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.AvancePartidaPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.BloqueoObraPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.ConsultaObraPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.DependenciaPartidaPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaMaterialPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
 import com.sigoc.sigoc_web.modules.obras.api.*;
@@ -278,26 +281,39 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarObraUseCase gestionarObraUseCase(AdministracionObraPort obraPort, ConsultaClientesApi clientePort, ConsultaDependenciasObra dependencias,
-                                                     AuditoriaEventoPort auditoriaPort, Clock clock,
+                                                     AuditoriaEventoPort auditoriaPort, Clock clock, PartidaPort partidaPort,
                                                      PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarObraUseCase.class,
-                new GestionarObra(obraPort, clientePort, dependencias, auditoriaPort, clock), txManager);
+                new GestionarObra(obraPort, clientePort, dependencias, auditoriaPort, clock, partidaPort), txManager);
     }
 
     @Bean
     public GestionarPartidaUseCase gestionarPartidaUseCase(PartidaPort partidaPort, BloqueoObraPort obraPort,
                                                            PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable,
+                                                           DependenciaPartidaPort dependenciaPort,
+                                                           AuditoriaEventoPort auditoriaPort, Clock clock,
                                                            PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarPartidaUseCase.class,
-                new GestionarPartida(partidaPort, obraPort, partidaMaterialPort, dependencias, materialPresupuestable), txManager);
+                new GestionarPartida(partidaPort, obraPort, partidaMaterialPort, dependencias, materialPresupuestable, dependenciaPort, auditoriaPort, clock), txManager);
+    }
+
+    @Bean
+    public GestionarDependenciaUseCase gestionarDependenciaUseCase(DependenciaPartidaPort dependenciaPort,
+                                                                   PartidaPort partidaPort,
+                                                                   BloqueoObraPort obraPort,
+                                                                   AuditoriaEventoPort auditoriaPort,
+                                                                   Clock clock,
+                                                                   PlatformTransactionManager txManager) {
+        return TransaccionalProxy.envolver(GestionarDependenciaUseCase.class,
+                new GestionarDependencia(dependenciaPort, partidaPort, obraPort, auditoriaPort, clock), txManager);
     }
 
     @Bean
     public GestionarAvanceUseCase gestionarAvanceUseCase(AvancePartidaPort avancePort, PartidaPort partidaPort,
-                                                         BloqueoObraPort obraPort, Clock clock,
+                                                         BloqueoObraPort obraPort, DependenciaPartidaPort dependenciaPort, Clock clock,
                                                          PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarAvanceUseCase.class,
-                new GestionarAvance(avancePort, partidaPort, obraPort, clock), txManager);
+                new GestionarAvance(avancePort, partidaPort, obraPort, dependenciaPort, clock), txManager);
     }
 
     // ---------- Logística: Materiales, Compras, Consumos y Proveedores (CU-06..CU-09) ----------
@@ -329,9 +345,12 @@ public class CasosUsoConfig {
     @Bean
     public GestionarConsumoUseCase gestionarConsumoUseCase(ConsumoPort consumoPort, StockMaterialPort materialPort,
                                                            ConsultaPartidasApi partidaPort, ConsultaObrasApi obraPort, Clock clock,
-                                                           PlatformTransactionManager txManager) {
+                                                           com.sigoc.sigoc_web.modules.abastecimiento.api.spi.ConsultaPresupuestoConsumo presupuesto,
+            com.sigoc.sigoc_web.modules.abastecimiento.domain.ports.out.AutorizacionConsumoPort autorizaciones,
+            AuditoriaEventoPort auditoria,
+            PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarConsumoUseCase.class,
-                new GestionarConsumo(consumoPort, materialPort, partidaPort, obraPort, clock), txManager);
+                new GestionarConsumo(consumoPort, materialPort, partidaPort, obraPort, clock, presupuesto, autorizaciones, auditoria), txManager);
     }
 
     @Bean
@@ -429,17 +448,21 @@ public class CasosUsoConfig {
 
     @Bean
     public GestionarEgresoUseCase gestionarEgresoUseCase(EgresoPort egresoPort, BloqueoObrasApi obraPort,
-                                                         Clock clock, PlatformTransactionManager txManager) {
+                                                         Clock clock, com.sigoc.sigoc_web.modules.finanzas.domain.ports.out.ImputacionEgresoPort imputaciones,
+            ConsultaPartidasApi partidas, AuditoriaEventoPort auditoria,
+            PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GestionarEgresoUseCase.class,
-                new GestionarEgreso(egresoPort, obraPort, clock), txManager);
+                new GestionarEgreso(egresoPort, obraPort, clock, imputaciones, partidas, auditoria), txManager);
     }
 
     @Bean
     public GenerarReporteUseCase generarReporteUseCase(ReporteQueryPort reporteQueryPort,
                                                        ExportadorReportePort exportadorPort,
-                                                       PlatformTransactionManager txManager) {
+                                                       com.sigoc.sigoc_web.read.reportes.domain.ports.out.ControlGerencialQueryPort control, Clock clock,
+            @org.springframework.beans.factory.annotation.Value("${sigoc.reportes.factor-carga-social:2.10}") java.math.BigDecimal factorCargaSocial,
+            PlatformTransactionManager txManager) {
         return TransaccionalProxy.envolver(GenerarReporteUseCase.class,
-                new GestionarReporte(reporteQueryPort, exportadorPort), txManager);
+                new GestionarReporte(reporteQueryPort, exportadorPort, control, clock, factorCargaSocial), txManager);
     }
 
     // ---------- Valorizaciones, Comprobantes, Tipo de Cambio y Pagos (CU-18..CU-22, CU-24) ----------

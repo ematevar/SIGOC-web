@@ -4,20 +4,28 @@ import com.sigoc.sigoc_web.shared.kernel.exceptions.RecursoNoEncontradoException
 import com.sigoc.sigoc_web.shared.kernel.exceptions.ReglaNegocioException;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Obra;
 import com.sigoc.sigoc_web.modules.obras.domain.models.Partida;
+import com.sigoc.sigoc_web.modules.obras.domain.models.PartidaDependencia;
 import com.sigoc.sigoc_web.modules.obras.domain.models.PartidaMaterial;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.in.GestionarPartidaUseCase;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.BloqueoObraPort;
+import com.sigoc.sigoc_web.modules.obras.domain.ports.out.DependenciaPartidaPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaMaterialPort;
 import com.sigoc.sigoc_web.modules.obras.domain.ports.out.PartidaPort;
+import com.sigoc.sigoc_web.modules.obras.domain.services.CalculoRutaCritica;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaMaterialPresupuestable;
 import com.sigoc.sigoc_web.modules.obras.api.spi.ConsultaDependenciasPartida;
 import com.sigoc.sigoc_web.support.autorizacion.api.PoliticaAcceso;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEvento;
+import com.sigoc.sigoc_web.support.auditoria.api.AuditoriaEventoPort;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * CU-04: Gestión de partidas presupuestales y materiales asignados por partida.
@@ -32,13 +40,31 @@ public class GestionarPartida implements GestionarPartidaUseCase {
     private final ConsultaDependenciasPartida dependencias;
     private final BloqueoObraPort obraPort;
     private final PartidaMaterialPort partidaMaterialPort;
+    private final DependenciaPartidaPort dependenciaPort;
+    private final AuditoriaEventoPort auditoriaPort;
+    private final Clock clock;
 
     public GestionarPartida(PartidaPort partidaPort, BloqueoObraPort obraPort, PartidaMaterialPort partidaMaterialPort, ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable) {
+        this(partidaPort, obraPort, partidaMaterialPort, dependencias, materialPresupuestable, null, null, Clock.systemDefaultZone());
+    }
+
+    public GestionarPartida(PartidaPort partidaPort, BloqueoObraPort obraPort, PartidaMaterialPort partidaMaterialPort,
+                           ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable,
+                           AuditoriaEventoPort auditoriaPort, Clock clock) {
+        this(partidaPort, obraPort, partidaMaterialPort, dependencias, materialPresupuestable, null, auditoriaPort, clock);
+    }
+
+    public GestionarPartida(PartidaPort partidaPort, BloqueoObraPort obraPort, PartidaMaterialPort partidaMaterialPort,
+                           ConsultaDependenciasPartida dependencias, ConsultaMaterialPresupuestable materialPresupuestable,
+                           DependenciaPartidaPort dependenciaPort, AuditoriaEventoPort auditoriaPort, Clock clock) {
         this.partidaPort = partidaPort;
         this.materialPresupuestable = materialPresupuestable;
         this.dependencias = dependencias;
         this.obraPort = obraPort;
         this.partidaMaterialPort = partidaMaterialPort;
+        this.dependenciaPort = dependenciaPort;
+        this.auditoriaPort = auditoriaPort;
+        this.clock = clock;
     }
 
     @Override
@@ -86,6 +112,9 @@ public class GestionarPartida implements GestionarPartidaUseCase {
                     .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la partida."));
             if (!idObra.equals(partida.getIdObra())) exigirObraOperable(partida.getIdObra());
             if (dependencias.tieneMovimientos(idPartida)) {
+                if (metradoBd.compareTo(partida.getMetradoPlanificado()) != 0) {
+                    throw new ReglaNegocioException("No puedes cambiar el metrado planificado de una partida con movimientos; alteraría la base del avance acumulado.");
+                }
                 if (!idObra.equals(partida.getIdObra())) {
                     throw new ReglaNegocioException(
                             "No puedes mover una partida con avances, consumos o producción a otra obra.");
@@ -113,7 +142,71 @@ public class GestionarPartida implements GestionarPartidaUseCase {
         partida.setUnidadMedida(unidadMedida.trim());
         partida.setMetradoPlanificado(metradoBd);
         partida.setPesoPresupuestal(peso);
+        validarProgramacion(obra, partida.getFechaInicioPlan(), partida.getFechaFinPlan());
         return partidaPort.guardar(partida);
+    }
+
+    @Override
+    public Partida programar(UsuarioSesion actor, Integer idPartida, Integer idObra, LocalDate inicio, LocalDate fin) {
+        return programar(actor,idPartida,idObra,inicio,fin,null);
+    }
+    @Override
+    public Partida programar(UsuarioSesion actor, Integer idPartida, Integer idObra, LocalDate inicio, LocalDate fin, Boolean critica) {
+        PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.GESTIONAR_PARTIDAS);
+        if (idObra == null || idPartida == null) throw new ReglaNegocioException("Selecciona una obra y una partida válidas.");
+        Obra obra = obraPort.findByIdParaActualizar(idObra)
+                .filter(Obra::isOperable)
+                .orElseThrow(() -> new ReglaNegocioException("La obra está cerrada o inactiva."));
+        // El bloqueo de obra precede a la primera lectura de la partida (también en REPEATABLE READ).
+        Partida partida = partidaPort.findById(idPartida).filter(Partida::isActivo)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la partida."));
+        if (!obra.getIdObra().equals(partida.getIdObra())) {
+            throw new ReglaNegocioException("La partida cambió de obra. Vuelve a cargar el cronograma.");
+        }
+        validarProgramacion(obra, inicio, fin);
+        if (inicio == null && dependenciaPort != null && dependenciaPort.tieneDependenciasActivas(idPartida)) {
+            throw new ReglaNegocioException("No puedes retirar las fechas de una partida que tiene dependencias activas.");
+        }
+        // El parámetro manual critica se ignora: la criticidad se calcula automáticamente mediante CPM.
+        boolean criticaAnterior = partida.isCritica();
+        String anterior = partida.getFechaInicioPlan() + " / " + partida.getFechaFinPlan();
+        partida.setFechaInicioPlan(inicio);
+        partida.setFechaFinPlan(fin);
+        Partida guardada = partidaPort.guardar(partida);
+
+        List<Partida> partidasObra = partidaPort.findActivasByObra(obra.getIdObra());
+        List<PartidaDependencia> depsObra = dependenciaPort == null ? List.of() : dependenciaPort.findActivasByObra(obra.getIdObra());
+        var cpm = CalculoRutaCritica.calcular(obra.getFechaFinPlan(), partidasObra, depsObra, Map.of());
+        for (Partida p : partidasObra) {
+            var nodo = cpm.nodos().get(p.getIdPartida());
+            boolean criticaCpm = nodo != null && nodo.critica();
+            if (p.isCritica() != criticaCpm) {
+                p.setCritica(criticaCpm);
+                Partida actualizada = partidaPort.guardar(p);
+                if (actualizada.getIdPartida().equals(guardada.getIdPartida())) {
+                    guardada = actualizada;
+                }
+            } else if (p.getIdPartida().equals(guardada.getIdPartida())) {
+                guardada.setCritica(criticaCpm);
+            }
+        }
+
+        if (auditoriaPort != null) {
+            auditoriaPort.registrar(AuditoriaEvento.crear(clock, actor, "PROGRAMAR_PARTIDA", "partida",
+                    String.valueOf(idPartida), "EXITO", "Obra " + obra.getIdObra() + ": "
+                    + anterior + " -> " + inicio + " / " + fin + "; crítica CPM " + criticaAnterior + " -> " + guardada.isCritica()));
+        }
+        return guardada;
+    }
+
+    private void validarProgramacion(Obra obra, LocalDate inicio, LocalDate fin) {
+        if (inicio == null && fin == null) return;
+        if (inicio == null || fin == null || fin.isBefore(inicio)) {
+            throw new ReglaNegocioException("Indica ambas fechas; el fin no puede ser anterior al inicio.");
+        }
+        if (inicio.isBefore(obra.getFechaInicioPlan()) || fin.isAfter(obra.getFechaFinPlan())) {
+            throw new ReglaNegocioException("La programación de la partida debe estar dentro del período de la obra.");
+        }
     }
 
     @Override
@@ -129,6 +222,10 @@ public class GestionarPartida implements GestionarPartidaUseCase {
         if (dependencias.tieneMovimientos(idPartida)) {
             throw new ReglaNegocioException(
                     "No se puede eliminar una partida que ya registra avances, consumos o producción.");
+        }
+        if (dependenciaPort != null && dependenciaPort.tieneDependenciasActivas(idPartida)) {
+            throw new ReglaNegocioException(
+                    "No se puede eliminar una partida que tiene dependencias activas en el cronograma.");
         }
         partidaPort.desactivar(idPartida);
     }

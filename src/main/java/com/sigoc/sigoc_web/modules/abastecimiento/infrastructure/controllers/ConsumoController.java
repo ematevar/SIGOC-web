@@ -35,7 +35,7 @@ public class ConsumoController {
         return new RegistroConsumoResponse(
                 ConsumoResponse.de(res.consumo()),
                 res.stockResultante(),
-                res.alertaStockMinimo()
+                res.alertaStockMinimo(), res.desvioPorcentual(), res.alertaSobreconsumo()
         );
     }
 
@@ -46,4 +46,20 @@ public class ConsumoController {
         return new ConsumoAcumuladoResponse(
                 idPartida, idMaterial, gestionarConsumo.obtenerAcumulado(actor, idPartida, idMaterial));
     }
+    public record AutorizarRequest(@jakarta.validation.constraints.NotNull Integer idPartida,
+            @jakarta.validation.constraints.NotNull Integer idMaterial, @jakarta.validation.constraints.NotNull java.math.BigDecimal limite,
+            @jakarta.validation.constraints.NotNull java.time.LocalDate validoHasta,
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=300) String motivo) {}
+    @PostMapping("/autorizaciones")
+    @ResponseStatus(HttpStatus.CREATED)
+    public java.util.Map<String,Long> autorizar(UsuarioSesion actor,@Valid @RequestBody AutorizarRequest body) {
+        return java.util.Map.of("idAutorizacion",gestionarConsumo.autorizar(actor,body.idPartida(),body.idMaterial(),body.limite(),body.validoHasta(),body.motivo()));
+    }
+
+    @GetMapping("/desvio")
+    public GestionarConsumoUseCase.EvaluacionConsumo evaluar(UsuarioSesion actor,@RequestParam Integer idPartida,
+            @RequestParam Integer idMaterial,@RequestParam java.math.BigDecimal cantidad) {
+        return gestionarConsumo.evaluar(actor,idPartida,idMaterial,cantidad);
+    }
+
 }

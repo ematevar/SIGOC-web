@@ -4,3 +4,6 @@
 *.sh text eol=lf
 
 .githooks/* text eol=lf
+
+# Conservar la integridad de la biblioteca local en Windows y Linux.
+/src/main/resources/static/vendor/echarts.min.js text eol=lf

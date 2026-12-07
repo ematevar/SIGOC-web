@@ -23,12 +23,14 @@ function entorno({ cambio = false, respuesta = { status: 200, body: [] }, respon
     const nodes = new Map();
     const errors = []; const requests = [];
     const document = {
+        documentElement:{style:{}},
         body: { dataset: { username: 'cont', nombre: 'Contador', rol: 'CONTADOR', csrf: 'csrf-f0', cambioClave: String(cambio) } },
         getElementById(id) { if (!nodes.has(id)) nodes.set(id, nodo()); return nodes.get(id); },
         createElement: () => nodo(), querySelectorAll: () => []
     };
     const context = vm.createContext({ document, window: { location: { href: '', origin: 'http://localhost' } },
         console: { error: (...xs) => errors.push(xs.join(' ')), log() {} },
+        navigator:{userAgent:'SIGOC unit test'},
         URLSearchParams, setTimeout, clearTimeout, Date:DateImpl,
         fetch: async (url, options) => {
             requests.push({ url, options });
@@ -49,7 +51,7 @@ async function cargarModulo(context, url) {
         const mock = new vm.SyntheticModule(['montarHtmlSeguro'], function () {
             this.setExport('montarHtmlSeguro', (destino, contenido) => { destino.innerHTML = contenido; });
         }, {context, identifier: id});
-        cache.set(id, mock); await mock.link(() => {}); return mock;
+        const carga=Promise.resolve(mock.link(() => {})).then(()=>mock); cache.set(id,carga); return carga;
     }
     const modulo = new vm.SourceTextModule(fs.readFileSync(path.join(staticRoot, id.replace(/^\//, '')), 'utf8'), {
         context, identifier: id,
@@ -58,9 +60,10 @@ async function cargarModulo(context, url) {
             if (child.status === 'linked') await child.evaluate(); return child;
         }
     });
-    cache.set(id, modulo);
-    await modulo.link((spec, origen) => cargarModulo(context, path.posix.resolve(path.posix.dirname(origen.identifier), spec)));
-    return modulo;
+    // Compartir la promesa completa: un import concurrente no debe recibir un módulo aún enlazándose.
+    const carga=modulo.link((spec, origen) => cargarModulo(context, path.posix.resolve(path.posix.dirname(origen.identifier), spec))).then(()=>modulo);
+    cache.set(id,carga);
+    return carga;
 }
 async function cargar(context, url) {
     return vm.runInContext(fs.readFileSync(path.join(staticRoot, url.replace(/^\//, '')), 'utf8'), context, {

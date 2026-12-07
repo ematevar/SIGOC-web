@@ -39,6 +39,28 @@ Las decisiones de snapshots y normalizacion estan en
 | Valorizaciones, CV01 PDF, Enlace 72h y Pasarelas | RF-18..RF-21 | Valorización automática por rango de fechas y avance físico acumulado, comprobante interno `CV01-XXXXXX` PDF (`Sin valor tributario SUNAT`), enlace público 72h (`/pago/{codigoPago}`), tarjeta simulada Visa/Mastercard (Luhn + rechazo prueba `0002`), PayPal REST v2 Sandbox (`USD`) con tipo de cambio (`/api/tipo-cambio`) e ingreso automático 1:1 (`/api/valorizaciones`, `/api/pagos`, `/api/public/pagos`) |
 | Reportes Gerenciales | RF-16, RF-22 | Curva S, Consumo real vs. presupuestado, Productividad personal, Financiero y Valorizaciones/Cobranzas con gráficos SVG en los 5 reportes y exportación completa **PDF 1.4 (OpenPDF)**, **Excel (.xlsx)** y **CSV UTF-8** (`/api/reportes`, `/api/reportes/exportar`) |
 
+## Control y decisión gerencial en obra
+
+El inicio de GERENTE integra EVM (PV, EV, AC, SPI, CPI y EAC), proyección de
+partidas críticas y necesidades de compra según stock. El plan se calcula por
+fechas y pesos de partidas. CONTADOR puede imputar egresos sin duplicarlos y
+GERENTE autoriza límites de sobreconsumo con vigencia y auditoría. ECharts y las
+fuentes se sirven localmente, sin CDN.
+
+Consulta [las fórmulas, reglas, endpoints y límites del control gerencial](docs/control-gerencial-obra.md).
+Las migraciones V7–V9 son aditivas. `FACTOR_CARGA_SOCIAL` configura el factor
+aplicado a planilla para EVM (2.10 por defecto).
+
+## Cronograma Gantt de partidas
+
+En **Avances**, selecciona una obra para consultar su cronograma por semanas o
+meses. GERENTE y RESIDENTE pueden asignar fechas a las partidas; cada cambio
+queda auditado. El visor distingue partidas vencidas, próximas a vencer,
+completadas y sin programar. El avance físico se presenta por separado del plazo.
+
+La migración aditiva V6 conserva las partidas existentes sin fechas inventadas.
+Consulta [las reglas y pruebas del cronograma](docs/cronograma-partidas.md).
+
 ## Base de Datos y Variables de Entorno (MySQL 8)
 
 El esquema vigente se instala exclusivamente con Flyway desde `src/main/resources/db/migration`.

@@ -338,7 +338,7 @@ module.exports = async ({browser, base, escenario, nuevaPagina, login, navegar, 
                 const reporte = await accion(p, '#formRep button[type=submit]', '/api/reportes', 'GET', 200);
                 assert.equal(await p.locator('#rpTabla th').count(), reporte.columnas.length);
                 assert.equal(await p.locator('#rpTabla tbody tr').count(), reporte.filas.length);
-                if (reporte.filas.length) assert.equal(await p.locator('#rpChart svg').count(), 1); else assert.match(await p.locator('#rpChart').innerText(), /Sin datos/);
+                if (reporte.filas.length) assert.equal(await p.locator('#rpChart canvas').count(), 1); else assert.match(await p.locator('#rpChart').innerText(), /Sin datos/);
                 for (const formato of ['CSV', 'XLSX', 'PDF']) {
                     const respuesta = p.waitForResponse(r => new URL(r.url()).pathname === '/api/reportes/exportar');
                     const descarga = p.waitForEvent('download');
@@ -358,7 +358,7 @@ module.exports = async ({browser, base, escenario, nuevaPagina, login, navegar, 
                     await d.saveAs(require('node:path').resolve('target/fase3-exportaciones', tipo + '.' + formato.toLowerCase()));
                 }
             }
-            await llenar(p, {rpDesde: fecha(30), rpHasta: fecha(31)});
+            await llenar(p, {rpDesde: '9000-01-01', rpHasta: '9000-01-02'});
             const vacio = await accion(p, '#formRep button[type=submit]', '/api/reportes', 'GET', 200);
             assert.equal(vacio.filas.length, 0);
             assert.match(await p.locator('#rpChart').innerText(), /Sin datos para graficar/);

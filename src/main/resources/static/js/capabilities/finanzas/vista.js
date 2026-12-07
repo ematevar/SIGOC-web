@@ -3,8 +3,8 @@ import {enlazarSaldos} from './saldos.js?v=fase3';
 import {crearMovimientos} from './movimientos.js?v=fase3';
 import {crearPlanilla} from './planilla.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
-export function crearVistaFinanzas({api,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
-const movimientos=crearMovimientos({api,esc,hoyIso,mostrarAlerta});
+export function crearVistaFinanzas({api,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta,sesion}){
+const movimientos=crearMovimientos({api,esc,hoyIso,mostrarAlerta,puedeImputar:sesion.rol==='CONTADOR'});
 const planilla=crearPlanilla({api,esc,hoyIso,mostrarAlerta});
 async function renderFinanzas() {
     const [obras, ingresos, egresos, cierres] = await Promise.all([

@@ -17,6 +17,8 @@ import java.util.Optional;
 public class PartidaJpaAdapter implements PartidaPort {
 
     private final PartidaJpaRepository repository;
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
 
     public PartidaJpaAdapter(PartidaJpaRepository repository) {
         this.repository = repository;
@@ -42,6 +44,16 @@ public class PartidaJpaAdapter implements PartidaPort {
 
     @Override
     @Transactional
+    public Optional<Partida> findByIdParaActualizar(Integer idPartida) {
+        return repository.findById(idPartida).map(entidad -> {
+            // El primer acceso puede estar en el contexto JPA anterior al bloqueo de obra.
+            entityManager.refresh(entidad,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+            return toModel(entidad);
+        });
+    }
+
+    @Override
+    @Transactional
     public BigDecimal sumaPesosActivos(Integer idObra, Integer idPartidaExcluir) {
         return repository.findActivasParaActualizar(idObra).stream()
                 .filter(p -> !java.util.Objects.equals(p.getIdPartida(), idPartidaExcluir))
@@ -61,6 +73,9 @@ public class PartidaJpaAdapter implements PartidaPort {
         e.setUnidadMedida(partida.getUnidadMedida());
         e.setMetradoPlanificado(partida.getMetradoPlanificado());
         e.setPesoPresupuestal(partida.getPesoPresupuestal());
+        e.setFechaInicioPlan(partida.getFechaInicioPlan());
+        e.setFechaFinPlan(partida.getFechaFinPlan());
+        e.setCritica(partida.isCritica());
         e.setActivo(partida.isActivo());
         return toModel(repository.saveAndFlush(e));
     }
@@ -75,7 +90,7 @@ public class PartidaJpaAdapter implements PartidaPort {
     }
 
     private Partida toModel(PartidaEntity e) {
-        return new Partida(
+        Partida partida = new Partida(
                 e.getIdPartida(),
                 e.getIdObra(),
                 e.getNombre(),
@@ -85,5 +100,9 @@ public class PartidaJpaAdapter implements PartidaPort {
                 e.isActivo(),
                 e.getFechaBorrado()
         );
+        partida.setFechaInicioPlan(e.getFechaInicioPlan());
+        partida.setFechaFinPlan(e.getFechaFinPlan());
+        partida.setCritica(e.isCritica());
+        return partida;
     }
 }

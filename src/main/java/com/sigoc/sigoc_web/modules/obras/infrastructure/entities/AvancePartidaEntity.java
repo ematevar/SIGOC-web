@@ -21,6 +21,9 @@ public class AvancePartidaEntity implements Auditable {
     @Column(name = "id_partida", nullable = false)
     @lombok.Getter @lombok.Setter
     private Integer idPartida;
+    @Column(name = "metrado_ejecutado", precision = 14, scale = 4)
+    @lombok.Getter @lombok.Setter
+    private BigDecimal metradoEjecutado;
 
     @Column(name = "fecha_reporte", nullable = false)
     @lombok.Getter @lombok.Setter

@@ -7,6 +7,7 @@ import com.sigoc.sigoc_web.modules.obras.domain.models.PartidaMaterial;
 import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -21,6 +22,9 @@ public interface GestionarPartidaUseCase {
                     BigDecimal metradoPlanificado, BigDecimal pesoPresupuestal);
 
     void eliminar(UsuarioSesion actor, Integer idPartida);
+
+    Partida programar(UsuarioSesion actor, Integer idPartida, Integer idObra, LocalDate inicio, LocalDate fin);
+    Partida programar(UsuarioSesion actor, Integer idPartida, Integer idObra, LocalDate inicio, LocalDate fin, Boolean critica);
 
     @OperacionSoloLectura
     List<PartidaMaterial> listarMateriales(UsuarioSesion actor, Integer idPartida);

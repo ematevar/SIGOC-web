@@ -8,7 +8,7 @@ final class MySqlLineaBaseDatos {
     private MySqlLineaBaseDatos() {}
 
     static void reiniciar(JdbcTemplate jdbc, Clock clock) {
-        for (String tabla : new String[]{"auditoria_evento", "plantilla_facial", "tentativa_captura", "ingreso", "pago", "comprobante", "valorizacion", "egreso",
+        for (String tabla : new String[]{"autorizacion_consumo", "auditoria_evento", "plantilla_facial", "tentativa_captura", "ingreso", "pago", "comprobante", "valorizacion", "egreso",
                 "cierre_planilla", "produccion_empleado", "asistencia", "consumo_material", "partida_material",
                 "avance_partida", "detalle_compra", "compra_material", "partida", "material", "proveedor", "empleado", "obra"}) {
             jdbc.update("DELETE FROM " + tabla);

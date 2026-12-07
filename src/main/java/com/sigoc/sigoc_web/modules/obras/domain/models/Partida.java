@@ -2,10 +2,13 @@ package com.sigoc.sigoc_web.modules.obras.domain.models;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 public class Partida {
     @lombok.Getter @lombok.Setter
     private Integer idPartida;
+    @lombok.Getter @lombok.Setter
+    private boolean critica;
     @lombok.Getter @lombok.Setter
     private Integer idObra;
     @lombok.Getter @lombok.Setter
@@ -16,6 +19,10 @@ public class Partida {
     private BigDecimal metradoPlanificado;
     @lombok.Getter @lombok.Setter
     private BigDecimal pesoPresupuestal;
+    @lombok.Getter @lombok.Setter
+    private LocalDate fechaInicioPlan;
+    @lombok.Getter @lombok.Setter
+    private LocalDate fechaFinPlan;
     @lombok.Getter @lombok.Setter
     private boolean activo;
     @lombok.Getter @lombok.Setter

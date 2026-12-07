@@ -24,7 +24,7 @@ public interface DatosAnaliticaPort {
 
     /** @param asistencia fracción de asistencias válidas, o nulo si no hay registros */
     record AvanceObra(int idObra, String nombre, String ubicacion, LocalDate inicio, LocalDate fin,
-                      double avancePct, Double asistencia) {
+                      double avancePct, Double asistencia, double avancePlanificadoPct, boolean planCompleto) {
     }
 
     record ConsumoStock(int idMaterial, String material, String unidad, double stock, double stockMinimo,

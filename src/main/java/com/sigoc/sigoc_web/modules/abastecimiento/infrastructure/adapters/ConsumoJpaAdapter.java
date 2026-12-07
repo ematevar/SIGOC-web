@@ -35,7 +35,8 @@ public class ConsumoJpaAdapter implements ConsumoPort {
 
     @Override
     public BigDecimal sumaCantidadPorPartidaYMaterial(Integer idPartida, Integer idMaterial) {
-        BigDecimal sum = repository.sumaCantidadPorPartidaYMaterial(idPartida, idMaterial);
+        BigDecimal sum = org.springframework.transaction.support.TransactionSynchronizationManager.isCurrentTransactionReadOnly()
+                ? repository.sumaCantidadPorPartidaYMaterial(idPartida,idMaterial) : repository.sumaActual(idPartida,idMaterial);
         return sum == null ? BigDecimal.ZERO : sum;
     }
 

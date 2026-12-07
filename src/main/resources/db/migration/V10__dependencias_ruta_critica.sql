@@ -1,0 +1,22 @@
+CREATE TABLE partida_dependencia (
+    id_dependencia INT AUTO_INCREMENT PRIMARY KEY,
+    id_obra INT NOT NULL,
+    id_partida_origen INT NOT NULL,
+    id_partida_destino INT NOT NULL,
+    tipo VARCHAR(2) NOT NULL,
+    desfase_dias INT NOT NULL DEFAULT 0,
+    activo TINYINT(1) NOT NULL DEFAULT 1,
+    fecha_borrado DATETIME NULL,
+    id_usuario_registro INT NULL,
+    fecha_registro DATETIME NULL,
+    activo_unico TINYINT(1) GENERATED ALWAYS AS (IF(activo = 1, 1, NULL)) STORED,
+    CONSTRAINT ck_dependencia_no_auto CHECK (id_partida_origen <> id_partida_destino),
+    CONSTRAINT ck_dependencia_tipo CHECK (tipo IN ('FS', 'SS', 'FF', 'SF')),
+    CONSTRAINT fk_dependencia_obra FOREIGN KEY (id_obra) REFERENCES obra(id_obra),
+    CONSTRAINT fk_dependencia_origen_obra FOREIGN KEY (id_partida_origen, id_obra) REFERENCES partida(id_partida, id_obra),
+    CONSTRAINT fk_dependencia_destino_obra FOREIGN KEY (id_partida_destino, id_obra) REFERENCES partida(id_partida, id_obra),
+    CONSTRAINT uk_dependencia_par_activo UNIQUE (id_partida_origen, id_partida_destino, activo_unico),
+    INDEX idx_dependencia_obra_activo (id_obra, activo),
+    INDEX idx_dependencia_origen (id_partida_origen, activo),
+    INDEX idx_dependencia_destino (id_partida_destino, activo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
