@@ -451,9 +451,13 @@ module.exports = async ({browser, base, escenario, nuevaPagina, login, navegar, 
                 await p.locator('#pubReciboCard:not(.hidden)').waitFor();
                 assert.equal(intentos, 1);
                 p.off('request', contar);
-                assert.match(await p.locator('#pubReciboContenido').innerText(), /Ingreso Contable/);
+                const recibo = await p.locator('#pubReciboContenido').innerText();
+                assert.match(recibo, /Código de Operación/i);
+                assert.doesNotMatch(recibo, /Ingreso Contable/i);
                 await p.reload();
                 await p.waitForFunction(() => document.getElementById('pubEstado').textContent === 'PAGADO');
+                await p.locator('#pubReciboCard:not(.hidden)').waitFor();
+                assert.match(await p.locator('#pubReciboContenido').innerText(), /Código de Operación/i);
                 assert.equal(await p.locator('#pubMetodosCard').evaluate(e => e.classList.contains('hidden')), true);
                 await p.goto(base + '/pago/fase3-proveedor');
                 await p.locator('#pubMetodosCard:not(.hidden)').waitFor();
@@ -462,7 +466,7 @@ module.exports = async ({browser, base, escenario, nuevaPagina, login, navegar, 
                 await p.locator('#btnPagarPaypal').click();
                 assert.equal((await captura).status(), 200);
                 await p.locator('#pubReciboCard:not(.hidden)').waitFor();
-                assert.match(await p.locator('#pubReciboContenido').innerText(), /Ingreso Contable/);
+                assert.match(await p.locator('#pubReciboContenido').innerText(), /Código de Operación/i);
             } finally {
                 await context.close();
             }

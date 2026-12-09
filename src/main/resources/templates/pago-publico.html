@@ -74,9 +74,8 @@
         }
         .card-visual-fila { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.75rem; }
         .card-chip { width: 2.25rem; height: 1.625rem; border-radius: var(--radius-sm); background: var(--warning-bg); }
-        .card-marca { display: flex; }
-        .card-marca span { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--danger); }
-        .card-marca span + span { margin-left: -0.625rem; background: var(--warning); }
+        .card-marca { font-weight: 800; font-style: italic; letter-spacing: 0.06em; }
+        #btnImprimirRecibo { margin-top: 0.875rem; height: 2.75rem; }
         .card-numero { font-family: var(--font-mono); font-size: 1.125rem; font-weight: 700; letter-spacing: 0.08em; }
         .card-dato { min-width: 0; font-family: var(--font-mono); font-weight: 700; overflow-wrap: anywhere; }
         .card-dato small { display: block; color: var(--border-strong); font-family: var(--font-ui); font-size: 0.6875rem; text-transform: uppercase; }
@@ -113,6 +112,10 @@
             .pay-tabs { grid-template-columns: minmax(0, 1fr); }
             .card-numero { font-size: 0.9375rem; }
         }
+        @media print {
+            .pub-top, #pubAlerta, #pubMetodosCard, #btnImprimirRecibo { display: none !important; }
+            .pub-grid { grid-template-columns: minmax(0, 1fr) !important; }
+        }
         @media (prefers-reduced-motion: reduce) {
             .btn.is-loading::before { animation: none; }
         }
@@ -142,7 +145,7 @@
 </header>
 
 <main class="public-wrap">
-    <div id="pubAlerta" class="alert hidden"></div>
+    <div id="pubAlerta" class="alert hidden" role="alert"></div>
     <div id="pubCargando">Cargando información del comprobante...</div>
 
     <div class="pub-grid">
@@ -153,7 +156,7 @@
             </div>
 
             <div class="pub-total">
-                <p class="pub-total-label">Total a Pagar (PEN)</p>
+                <p id="pubTotalEtiqueta" class="pub-total-label">Total a Pagar (PEN)</p>
                 <strong id="pubTotalPen">-</strong>
                 <p class="pub-total-usd">Equivalente PayPal: <strong id="pubTotalUsd">-</strong></p>
             </div>
@@ -187,7 +190,7 @@
                 <div class="pay-tabs">
                     <button type="button" class="pay-tab active" id="tabTarjeta" aria-pressed="true">
                         <svg class="pub-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
-                        Tarjeta (Visa / Mastercard)
+                        Tarjeta (Visa / Mastercard / Amex)
                     </button>
                     <button type="button" class="pay-tab" id="tabPaypal" aria-pressed="false">
                         <svg class="pub-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h15a1 1 0 0 1 1 1v11H5a1 1 0 0 1-1-1zM4 7l12-3v3M15 13h2"/></svg>
@@ -199,7 +202,7 @@
                     <div class="card-visual" aria-hidden="true">
                         <div class="card-visual-fila">
                             <span class="card-chip"></span>
-                            <span class="card-marca"><span></span><span></span></span>
+                            <span id="pubTarjetaMarca" class="card-marca">VISA</span>
                         </div>
                         <div id="pubTarjetaNumero" class="card-numero">4111 •••• •••• 1111</div>
                         <div class="card-visual-fila">
@@ -209,8 +212,8 @@
                     </div>
 
                     <form id="formTarjetaPublica" class="form-grid" autocomplete="off">
-                        <div class="form-group"><label for="cardNum">Número de tarjeta (16 dígitos)</label>
-                            <input id="cardNum" inputmode="numeric" required maxlength="19" placeholder="4111 1111 1111 1111">
+                        <div class="form-group"><label for="cardNum">Número de tarjeta</label>
+                            <input id="cardNum" inputmode="numeric" required maxlength="23" placeholder="4111 1111 1111 1111">
                         </div>
                         <div class="form-group"><label for="cardHolder">Titular de la tarjeta</label>
                             <input id="cardHolder" required placeholder="JUAN PEREZ">
@@ -242,6 +245,7 @@
             <section id="pubReciboCard" class="card hidden">
                 <h2 class="pub-titulo">Pago Confirmado</h2>
                 <div id="pubReciboContenido"></div>
+                <button type="button" id="btnImprimirRecibo" class="btn btn-secondary btn-block">Imprimir constancia</button>
             </section>
         </div>
     </div>
