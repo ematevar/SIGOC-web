@@ -133,8 +133,16 @@ module.exports = async ({browser, base, escenario, nuevaPagina, login, navegar, 
             await p.locator('#clDoc').fill('12ab3456');
             assert.match(await p.locator('#clDoc').inputValue(), /^\d+$/);
             await llenar(p, {clDoc: '123', clNombre: 'Cliente Modular', clTel: '952123456'});
-            await accion(p, '#formCliente button[type=submit]', '/api/clientes', 'POST', 400);
-            assert.match(await p.locator('#globalAlert').innerText(), /DNI/);
+            // El DNI incompleto se detiene en el navegador: mensaje junto al campo, sin solicitud ni datos borrados.
+            let enviadosInvalidos = 0;
+            const contarInvalido = r => { if (new URL(r.url()).pathname === '/api/clientes' && r.method() === 'POST') enviadosInvalidos++; };
+            p.on('request', contarInvalido);
+            await p.locator('#formCliente button[type=submit]').click();
+            await p.waitForSelector('#clDoc[aria-invalid="true"]');
+            p.off('request', contarInvalido);
+            assert.equal(enviadosInvalidos, 0);
+            assert.match(await p.locator('#clDoc').locator('xpath=..').locator('.field-error').innerText(), /DNI/);
+            assert.equal(await p.locator('#clNombre').inputValue(), 'Cliente Modular');
             await p.locator('#clDoc').fill('87654321');
             const cliente = await accion(p, '#formCliente button[type=submit]', '/api/clientes', 'POST');
             await p.locator(`[data-editc="${cliente.idCliente}"]`).click();
