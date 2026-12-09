@@ -75,10 +75,10 @@ async function renderProveedores() {
         <div class="card">
             <h3>Registrar Proveedor</h3>
             <form id="formProv" class="form-grid">
-                <div class="form-group"><label>Razón Social *</label><input id="prRazon" required></div>
-                <div class="form-group"><label>RUC (11 dígitos) *</label><input id="prRuc" maxlength="11" required></div>
-                <div class="form-group"><label>Teléfono</label><input id="prTel"></div>
-                <div class="form-group"><label>Dirección</label><input id="prDir"></div>
+                <div class="form-group"><label>Razón Social *</label><input id="prRazon" maxlength="150" required></div>
+                <div class="form-group"><label>RUC (11 dígitos) *</label><input id="prRuc" maxlength="11" inputmode="numeric" autocomplete="off" required placeholder="20123456789"></div>
+                <div class="form-group"><label>Teléfono (7–9 dígitos)</label><input id="prTel" maxlength="9" inputmode="numeric" placeholder="952123456"></div>
+                <div class="form-group"><label>Dirección</label><input id="prDir" maxlength="200"></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Guardar</button></div>
             </form>
         </div>` : '<div class="alert alert-info">Vista de consulta (solo Gerente o Almacenero gestionan proveedores).</div>'}
@@ -130,11 +130,18 @@ async function renderCompras() {
         ${puedeEscribir ? `
         <div class="card">
             <h3>Registrar Compra de Material (RF-07)</h3>
-            <div class="form-grid">
-                <div class="form-group"><label>Leer factura con IA (foto o PDF, máx. 2 MB)</label><input id="coArchivoIa" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
-                <div class="form-group"><button type="button" id="btnLeerFactura" class="btn btn-secondary">Leer y proponer</button></div>
-            </div>
-            <small>El archivo se envía a Google (Gemini) para leerlo. Revisa todos los datos antes de registrar.</small>
+            <section class="ia-panel" aria-labelledby="iaTitulo">
+                <div class="ia-panel-cab">
+                    <span class="badge badge-info">Asistente IA</span>
+                    <strong id="iaTitulo">Completar con la foto de la factura</strong>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label for="coArchivoIa">Foto o PDF de la factura (JPG, PNG, WEBP o PDF · máx. 2 MB)</label><input id="coArchivoIa" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+                    <div class="form-group"><button type="button" id="btnLeerFactura" class="btn btn-secondary">Leer y proponer</button></div>
+                </div>
+                <p id="coIaEstado" class="ia-estado hidden" role="status" aria-live="polite"></p>
+                <small class="ia-nota">El archivo se envía a Google (Gemini) solo para leerlo. La IA propone; tú revisas y registras.</small>
+            </section>
             <div id="coAvisosIa" class="alert alert-warning hidden" style="margin:10px 0;"></div>
             <form id="formCompra">
                 <div class="form-grid">
@@ -220,8 +227,15 @@ async function renderCompras() {
     btnLeer.onclick = async () => {
         const archivo = document.getElementById('coArchivoIa').files[0];
         if (!archivo) return mostrarAlerta('Elige la foto o el PDF de la factura.', 'error');
+        const estadoIa = document.getElementById('coIaEstado');
+        const decirIa = (texto, tipo) => {
+            estadoIa.textContent = texto;
+            estadoIa.className = `ia-estado ${tipo}`;
+        };
         btnLeer.disabled = true;
+        btnLeer.classList.add('is-loading');
         btnLeer.textContent = 'Leyendo…';
+        decirIa('La IA está leyendo el comprobante. Puede tardar unos segundos…', 'is-cargando');
         try {
             const cuerpo = new FormData();
             cuerpo.append('archivo', await prepararArchivo(archivo));
@@ -229,9 +243,15 @@ async function renderCompras() {
             if (!esVistaActual()) return;
             aplicarPropuesta.formulario(propuesta, document, tbItems, agregarFilaCompra);
             recalcularTotalCompra();
-            mostrarAlerta('Propuesta cargada. Revísala antes de registrar la compra.');
-        } catch (err) { mostrarAlerta(err.message, 'error'); }
-        finally { btnLeer.disabled = false; btnLeer.textContent = 'Leer y proponer'; }
+            const discrepancia = propuesta.verificacionQr === 'NO_COINCIDE';
+            decirIa(discrepancia ? 'Propuesta cargada con diferencias frente al QR de SUNAT: revisa los avisos en rojo.'
+                : 'Propuesta cargada. Revisa cada dato antes de registrar la compra.', discrepancia ? 'is-error' : 'is-ok');
+            mostrarAlerta('Propuesta cargada. Revísala antes de registrar la compra.', discrepancia ? 'warning' : 'success');
+        } catch (err) {
+            if (esVistaActual()) decirIa(`${err.message} Puedes registrar la compra manualmente.`, 'is-error');
+            mostrarAlerta(err.message, 'error');
+        }
+        finally { btnLeer.disabled = false; btnLeer.classList.remove('is-loading'); btnLeer.textContent = 'Leer y proponer'; }
     };
 
     document.getElementById('formCompra').onsubmit = async (e) => {

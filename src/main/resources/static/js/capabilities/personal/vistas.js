@@ -23,9 +23,9 @@ async function renderPersonal() {
         <div class="card">
             <h3>Registrar Trabajador</h3>
             <form id="formEmp" class="form-grid">
-                <div class="form-group"><label>Nombres y Apellidos *</label><input id="emNombre" required></div>
-                <div class="form-group"><label>DNI (8 dígitos) *</label><input id="emDni" maxlength="8" required></div>
-                <div class="form-group"><label>Cargo *</label><input id="emCargo" required placeholder="Operario, Oficial, Peón"></div>
+                <div class="form-group"><label>Nombres y Apellidos *</label><input id="emNombre" maxlength="120" required></div>
+                <div class="form-group"><label>DNI (8 dígitos) *</label><input id="emDni" maxlength="8" inputmode="numeric" autocomplete="off" required placeholder="12345678"></div>
+                <div class="form-group"><label>Cargo *</label><input id="emCargo" maxlength="60" required placeholder="Operario, Oficial, Peón"></div>
                 <div class="form-group"><label>Jornal Diario (S/) *</label><input id="emJornal" type="number" step="0.01" min="0.01" required></div>
                 <div class="form-group"><label>Fecha Ingreso *</label><input id="emFecha" type="date" value="${hoyIso()}" required></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Guardar</button></div>

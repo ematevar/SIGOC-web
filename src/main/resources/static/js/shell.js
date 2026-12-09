@@ -140,7 +140,7 @@ async function seleccionarModulo(id) {
     viewTitle.textContent = def ? def.label : 'SIGOC Web';
     document.getElementById('viewBreadcrumb').textContent = `${grupoDeModulo(id)} · ${sesion.rolEtiqueta}`;
     window.scrollTo?.(0, 0);
-    montarHtmlSeguro(moduleContainer, '<div class="card">Cargando...</div>');
+    montarHtmlSeguro(moduleContainer, '<div class="card estado-carga" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span>Cargando...</span></div>');
     if (sesion.requiereCambioClave) {
         montarHtmlSeguro(moduleContainer, '<div class="card">Debes cambiar la contraseña inicial antes de continuar.</div>');
         return;
@@ -152,9 +152,19 @@ async function seleccionarModulo(id) {
         if(actual!==revision)return;
         mostrarAlerta(e.message, 'error');
         moduleContainer.replaceChildren();
+        // Estado de error con salida clara: nunca una pantalla en blanco.
         const errCard = document.createElement('div');
-        errCard.className = 'card';
-        errCard.textContent = e.message || 'Error al cargar el módulo.';
+        errCard.className = 'card estado-vacio is-error';
+        const titulo = document.createElement('strong');
+        titulo.textContent = 'No se pudo cargar este módulo';
+        const detalle = document.createElement('p');
+        detalle.textContent = e.message || 'Error al cargar el módulo.';
+        const reintentar = document.createElement('button');
+        reintentar.type = 'button';
+        reintentar.className = 'btn btn-secondary btn-sm';
+        reintentar.textContent = 'Reintentar';
+        reintentar.onclick = () => seleccionarModulo(id);
+        errCard.append(titulo, detalle, reintentar);
         moduleContainer.appendChild(errCard);
     }
 }

@@ -109,7 +109,7 @@ export function crearVisorCronograma({contenedor, api, esc, hoyIso, sesion, esVi
                             <option value="FF">FF (Fin-Fin)</option>
                             <option value="SF">SF (Inicio-Fin)</option>
                         </select></div>
-                        <div class="form-group"><label for="ganttDepDesfase">Desfase (días)</label><input id="ganttDepDesfase" type="number" step="1" value="0"></div>
+                        <div class="form-group"><label for="ganttDepDesfase">Desfase (días)</label><input id="ganttDepDesfase" type="number" step="1" value="0" data-permite-negativo></div>
                         <button type="button" class="btn btn-secondary" id="ganttDepAgregar">Agregar dependencia</button>
                     </div>
                 </div>

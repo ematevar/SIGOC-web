@@ -37,6 +37,10 @@ public class GestionarProveedor implements GestionarProveedorUseCase {
         }
         String rucLimpio = ruc == null ? "" : ruc.trim();
         ValidadorSigoc.validarRuc(rucLimpio);
+        // El teléfono es opcional, pero si se informa debe ser un número peruano válido.
+        if (telefono != null && !telefono.isBlank()) {
+            ValidadorSigoc.validarTelefono(telefono);
+        }
         if (proveedorPort.existsByRuc(rucLimpio, idProveedor)) {
             throw new ReglaNegocioException("Ya existe un proveedor registrado con el RUC " + rucLimpio + " (RF-09).");
         }

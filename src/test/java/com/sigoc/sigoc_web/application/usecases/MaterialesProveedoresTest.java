@@ -89,6 +89,8 @@ class MaterialesProveedoresTest {
                 () -> gestionarProveedor.guardar(gerente, null, "Aceros SAC", "12345", null, null));
         assertThrows(ReglaNegocioException.class,
                 () -> gestionarProveedor.guardar(gerente, null, "Aceros SAC", "2012345678A", null, null));
+        assertThrows(ReglaNegocioException.class,
+                () -> gestionarProveedor.guardar(gerente, null, "Aceros SAC", "20123456789", "95-ABC", null));
 
         Proveedor p = gestionarProveedor.guardar(gerente, null, " Aceros SAC ", "20123456789", "999888777", "Av. Lima 100");
         assertEquals("Aceros SAC", p.getRazonSocial());

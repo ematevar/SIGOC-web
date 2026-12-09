@@ -2,7 +2,11 @@
 export const BYTES_MAXIMOS = 2 * 1024 * 1024;
 
 /** Reduce fotos grandes en el navegador; los PDF se envían tal cual o se rechazan. */
+export const TIPOS_ADMITIDOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
 export async function prepararArchivo(archivo) {
+    if (!TIPOS_ADMITIDOS.includes(archivo.type)) throw new Error('Formato no admitido. Usa una foto JPG, PNG o WEBP, o un PDF.');
+    if (!archivo.size) throw new Error('El archivo está vacío. Elige otra foto o PDF.');
     if (archivo.size <= BYTES_MAXIMOS) return archivo;
     if (!archivo.type.startsWith('image/')) throw new Error('El PDF supera los 2 MB.');
     const imagen = await createImageBitmap(archivo);
@@ -65,5 +69,9 @@ export const aplicarPropuesta = {
             return linea;
         }));
         caja.classList.toggle('hidden', avisos.length === 0);
+        // Semáforo: discrepancia con el QR de SUNAT en rojo; demás advertencias en ámbar.
+        const discrepancia = propuesta.verificacionQr === 'NO_COINCIDE';
+        caja.classList.toggle('alert-error', discrepancia);
+        caja.classList.toggle('alert-warning', !discrepancia);
     },
 };

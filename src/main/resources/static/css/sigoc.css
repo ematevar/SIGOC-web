@@ -1016,3 +1016,100 @@ td .badge + .btn { margin-left: 0.375rem; }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+/* ==========================================================================
+   Validación junto al campo
+   ========================================================================== */
+
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+}
+.field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.3125rem;
+    margin-top: 0.3125rem;
+    color: var(--danger);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+.field-error::before { content: "!"; flex-shrink: 0; display: inline-grid; place-items: center; width: 0.9375rem; height: 0.9375rem; border-radius: 50%; background: var(--danger); color: #fff; font-size: 0.625rem; }
+
+/* ==========================================================================
+   Estados de carga, vacío y error
+   ========================================================================== */
+
+.spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: sigoc-giro 0.7s linear infinite;
+}
+@keyframes sigoc-giro { to { transform: rotate(360deg); } }
+
+.estado-carga { display: flex; align-items: center; justify-content: center; gap: 0.625rem; min-height: 7rem; color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+
+.btn.is-loading { position: relative; gap: 0.5rem; }
+.btn.is-loading::before {
+    content: ""; width: 0.875rem; height: 0.875rem; border-radius: 50%;
+    border: 2px solid currentColor; border-right-color: transparent; animation: sigoc-giro 0.7s linear infinite;
+}
+
+.estado-vacio { display: grid; justify-items: start; gap: 0.5rem; padding: 1.5rem; }
+.estado-vacio strong { color: var(--navy); font-size: 0.9375rem; }
+.estado-vacio p { margin: 0; color: var(--text-soft); font-size: 0.8125rem; }
+.estado-vacio.is-error { border-color: #fecaca; background: var(--danger-bg); }
+
+/* Tablas de consulta sin filas: mensaje en lugar de un marco vacío */
+.table-wrap:has(> table > thead):has(> table > tbody:empty)::after {
+    content: "Aún no hay registros para mostrar.";
+    display: block;
+    padding: 1.25rem 1rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    text-align: center;
+}
+
+/* Mensajes de estado con semáforo: verde correcto, ámbar preventivo, rojo crítico */
+.ia-estado, .ri-estado, .avisos-estado {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin: 0.75rem 0 0; padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm); border: 1px solid transparent;
+    font-size: 0.8125rem; overflow-wrap: anywhere;
+}
+.ri-estado:empty, .avisos-estado:empty { display: none; }
+.ri-estado:not([class*="is-"]) { padding: 0; font-weight: 700; color: var(--navy); }
+.avisos-estado:not([class*="is-"]) { background: var(--surface-2); border-color: var(--border); color: var(--text-soft); }
+:is(.ia-estado, .ri-estado, .avisos-estado).is-cargando { background: var(--blue-soft); border-color: #c7d7fe; color: #1e3a8a; }
+:is(.ia-estado, .ri-estado, .avisos-estado).is-cargando::before {
+    content: ""; flex-shrink: 0; width: 0.875rem; height: 0.875rem; border-radius: 50%;
+    border: 2px solid currentColor; border-right-color: transparent; animation: sigoc-giro 0.7s linear infinite;
+}
+:is(.ia-estado, .ri-estado, .avisos-estado).is-ok { background: var(--success-bg); border-color: #bbf7d0; color: #14532d; }
+:is(.ia-estado, .ri-estado, .avisos-estado):is(.is-alerta, .is-vacio) { background: var(--warning-bg); border-color: #fde68a; color: #78350f; }
+.ia-estado.is-error, .ri-estado.is-error, .avisos-estado.is-error { background: var(--danger-bg); border-color: #fecaca; color: #7f1d1d; }
+
+/* Panel del asistente de factura con IA dentro de Compras */
+.ia-panel { margin-bottom: 1rem; padding: 0.875rem 1rem; background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+.ia-panel-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; color: var(--navy); font-size: 0.875rem; }
+.ia-nota { display: block; margin-top: 0.625rem; color: var(--muted); font-size: 0.75rem; }
+
+/* Reportes inteligentes: textos largos legibles y celdas de nivel con color */
+#riNotas { margin: 0.75rem 0; padding-left: 1.125rem; color: var(--text-soft); font-size: 0.78125rem; }
+#riNotas li + li { margin-top: 0.25rem; }
+#riTabla td { white-space: normal; min-width: 6rem; max-width: 22rem; overflow-wrap: anywhere; }
+td.nivel { font-weight: 700; }
+td.nivel::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.375rem; border-radius: 50%; background: currentColor; vertical-align: 0.05em; }
+td.nivel-critico { color: var(--danger); }
+td.nivel-alerta { color: var(--warning); }
+td.nivel-ok { color: var(--success); }
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner, .btn.is-loading::before, :is(.ia-estado, .ri-estado, .avisos-estado).is-cargando::before { animation: none; }
+}
