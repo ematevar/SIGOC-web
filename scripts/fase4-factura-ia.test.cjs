@@ -40,3 +40,19 @@ test('sin sugerencia la propuesta obliga a elegir proveedor', async () => {
     assert.equal(campos.coNum.value, 'F001-9');
     assert.equal(campos.coAvisosIa.children[0].textContent, '<img src=x onerror=alert(1)>');
 });
+
+for (const [verificacionQr, advertencias, esperada] of [
+    ['COINCIDE', [], 'alert-success'],
+    ['COINCIDE', ['Revisa la fecha'], 'alert-warning'],
+    ['NO_COINCIDE', [], 'alert-error'],
+]) test(`el aviso del QR ${verificacionQr} con ${advertencias.length} advertencia(s) usa ${esperada}`, async () => {
+    const {aplicarPropuesta} = await cargar('capabilities/abastecimiento/factura-ia.js');
+    const clases = new Set();
+    const nodo = () => ({value: '', classList: {toggle: (c, si) => si ? clases.add(c) : clases.delete(c)},
+        querySelector: () => null, prepend() {}, replaceChildren() {}});
+    const campos = Object.fromEntries(['coProv', 'coTipo', 'coNum', 'coFecha', 'coAvisosIa'].map(id => [id, nodo()]));
+    const documento = {getElementById: id => campos[id], createElement: () => ({})};
+    clases.clear();
+    aplicarPropuesta.formulario({idProveedor: 1, items: [], verificacionQr, advertencias}, documento, nodo(), () => {});
+    assert.deepEqual([...clases].filter(c => c.startsWith('alert-')), [esperada]);
+});

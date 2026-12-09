@@ -114,7 +114,9 @@ async function cargarAlertasStock(actual=revision) {
         }
         return alertas || [];
     } catch {
-        return [];
+        // null = no se pudo consultar; no debe confundirse con "sin alertas".
+        if(actual===revision)stockAlertBanner.classList.add('hidden');
+        return null;
     }
 }
 
@@ -229,10 +231,12 @@ function crearResumenAvance(resumen, totalActivas) {
 
 function crearListaStock(alertas) {
     const contenedor = crearElemento('div');
-    if (alertas.length === 0) {
+    if (!alertas) {
+        contenedor.appendChild(crearElemento('p', 'dash-empty', 'No se pudo consultar el stock. Vuelve a cargar la página.'));
+    } else if (alertas.length === 0) {
         contenedor.appendChild(crearElemento('p', 'dash-empty', 'Sin materiales en alerta de stock.'));
     }
-    alertas.forEach(a => {
+    (alertas || []).forEach(a => {
         const fila = crearElemento('div', 'stock-row');
         fila.append(
             crearElemento('span', '', a.nombre),
@@ -325,8 +329,9 @@ async function renderInicio() {
     }
 
     if (veStock && !sesion.requiereCambioClave) {
-        kpis.appendChild(crearKpi('Alertas de stock', alertas.length, 'Materiales bajo el mínimo',
-            alertas.length ? 'is-warn' : 'is-ok'));
+        kpis.appendChild(alertas
+            ? crearKpi('Alertas de stock', alertas.length, 'Materiales bajo el mínimo', alertas.length ? 'is-warn' : 'is-ok')
+            : crearKpi('Alertas de stock', '—', 'No se pudo consultar', 'is-warn'));
         paneles.push(crearListaStock(alertas));
     }
 

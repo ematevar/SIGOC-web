@@ -69,9 +69,11 @@ export const aplicarPropuesta = {
             return linea;
         }));
         caja.classList.toggle('hidden', avisos.length === 0);
-        // Semáforo: discrepancia con el QR de SUNAT en rojo; demás advertencias en ámbar.
+        // Semáforo: discrepancia con el QR de SUNAT en rojo, QR conforme sin advertencias en verde, resto en ámbar.
         const discrepancia = propuesta.verificacionQr === 'NO_COINCIDE';
+        const conforme = propuesta.verificacionQr === 'COINCIDE' && propuesta.advertencias.length === 0;
         caja.classList.toggle('alert-error', discrepancia);
-        caja.classList.toggle('alert-warning', !discrepancia);
+        caja.classList.toggle('alert-success', conforme);
+        caja.classList.toggle('alert-warning', !discrepancia && !conforme);
     },
 };
