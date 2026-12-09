@@ -3,7 +3,11 @@ export function iniciarAvisosTelegram({api, documento, alAbrir}) {
     const el = id => documento.getElementById(id);
     if (!el('btnAvisos')) return;
     const mostrar = (id, visible) => el(id).classList.toggle('hidden', !visible);
-    const decir = texto => { el('avisosEstado').textContent = texto; };
+    // Estado con semáforo: cargando, correcto, advertencia o error.
+    const decir = (texto, tipo = '') => {
+        el('avisosEstado').textContent = texto;
+        el('avisosEstado').className = `avisos-estado ${tipo}`.trim();
+    };
 
     function ocultarAcciones() {
         for (const id of ['avisosEnlace', 'btnAvisosVincular', 'btnAvisosComprobar', 'btnAvisosPrueba', 'btnAvisosQuitar']) {
@@ -14,25 +18,31 @@ export function iniciarAvisosTelegram({api, documento, alAbrir}) {
 
     async function refrescar() {
         ocultarAcciones();
-        decir('Consultando...');
+        decir('Consultando...', 'is-cargando');
         const estado = await api('/api/notificaciones/vinculo');
         if (!estado.disponible) {
-            decir('Los avisos por Telegram no están configurados en este servidor.');
+            decir('Los avisos por Telegram no están configurados en este servidor.', 'is-alerta');
             return;
         }
         decir(estado.vinculado
             ? 'Tu cuenta está vinculada. Recibirás los avisos que correspondan a tu rol.'
-            : 'Tu cuenta aún no está vinculada con Telegram.');
+            : 'Tu cuenta aún no está vinculada con Telegram.', estado.vinculado ? 'is-ok' : '');
         mostrar('btnAvisosVincular', !estado.vinculado);
         mostrar('btnAvisosPrueba', estado.vinculado);
         mostrar('btnAvisosQuitar', estado.vinculado);
     }
 
-    const intentar = accion => async () => {
+    // Evita dobles clics mientras responde el servidor y muestra el error sin cerrar el modal.
+    const intentar = (accion, idBoton) => async () => {
+        const boton = idBoton ? el(idBoton) : null;
+        if (boton?.disabled) return;
+        if (boton) boton.disabled = true;
         try {
             await accion();
         } catch (error) {
-            decir(error.message);
+            decir(error.message, 'is-error');
+        } finally {
+            if (boton) boton.disabled = false;
         }
     };
 
@@ -52,15 +62,16 @@ export function iniciarAvisosTelegram({api, documento, alAbrir}) {
         el('avisosEnlace').setAttribute('href', enlace.url);
         mostrar('avisosEnlace', true);
         mostrar('btnAvisosComprobar', true);
-        decir('Abre el enlace, pulsa Iniciar en Telegram y luego comprueba. Vence en 10 minutos y no lo compartas.');
-    });
-    el('btnAvisosComprobar').onclick = intentar(refrescar);
+        decir('Abre el enlace, pulsa Iniciar en Telegram y luego comprueba. Vence en 10 minutos y no lo compartas.', 'is-alerta');
+    }, 'btnAvisosVincular');
+    el('btnAvisosComprobar').onclick = intentar(refrescar, 'btnAvisosComprobar');
     el('btnAvisosPrueba').onclick = intentar(async () => {
         const resultado = await api('/api/notificaciones/vinculo/prueba', {method: 'POST'});
-        decir(resultado.enviado ? 'Mensaje de prueba en camino.' : 'No se pudo encolar el mensaje de prueba.');
-    });
+        decir(resultado.enviado ? 'Mensaje de prueba en camino: revisa Telegram en tu celular o computadora.' : 'No se pudo encolar el mensaje de prueba.',
+            resultado.enviado ? 'is-ok' : 'is-error');
+    }, 'btnAvisosPrueba');
     el('btnAvisosQuitar').onclick = intentar(async () => {
         await api('/api/notificaciones/vinculo', {method: 'DELETE'});
         await refrescar();
-    });
+    }, 'btnAvisosQuitar');
 }
