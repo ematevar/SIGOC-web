@@ -1,6 +1,7 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 import {abrirEnrolamiento,olvidarConsentimiento} from './enrolamiento-facial.js?v=fase3';
 import {plantillaMarcacion,activarMarcacion} from './marcacion-facial.js?v=fase3';
+import {num,fecha,soles,filasOVacio} from '../../core/formato.js?v=fase4';
 
 /** Personal y asistencia; conserva los aportes de UI del equipo. */
 export function crearVistasPersonal({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
@@ -21,21 +22,23 @@ async function renderPersonal() {
     montarHtmlSeguro(moduleContainer, `
         ${esAdmin ? `
         <div class="card">
-            <h3>Registrar Trabajador</h3>
+            <h3 id="emTitulo">Registrar Trabajador</h3>
             <form id="formEmp" class="form-grid">
                 <div class="form-group"><label>Nombres y Apellidos *</label><input id="emNombre" maxlength="120" required></div>
                 <div class="form-group"><label>DNI (8 dígitos) *</label><input id="emDni" maxlength="8" inputmode="numeric" autocomplete="off" required placeholder="12345678"></div>
                 <div class="form-group"><label>Cargo *</label><input id="emCargo" maxlength="60" required placeholder="Operario, Oficial, Peón"></div>
                 <div class="form-group"><label>Jornal Diario (S/) *</label><input id="emJornal" type="number" step="0.01" min="0.01" required></div>
                 <div class="form-group"><label>Fecha Ingreso *</label><input id="emFecha" type="date" value="${hoyIso()}" required></div>
-                <div class="form-group"><button type="submit" class="btn btn-primary">Guardar</button></div>
+                <div class="form-group"><button type="submit" class="btn btn-primary">Guardar</button>
+                    <button type="button" id="emCancelar" class="btn btn-secondary hidden">Cancelar edición</button></div>
             </form>
         </div>` : ''}
         <div class="card">
             <h3>Personal Activo</h3>
             <div class="table-wrap table-stack"><table>
                 <thead><tr><th>ID</th><th>DNI</th><th>Nombres</th><th>Cargo</th><th>Jornal Diario</th><th>Ingreso</th>${esAdmin ? '<th>Rostro</th><th>Acción</th>' : ''}</tr></thead>
-                <tbody>${empleados.map(e => `<tr><td data-label="ID">${e.idEmpleado}</td><td data-label="DNI">${esc(e.dni)}</td><td data-label="Nombres">${esc(e.nombresApellidos)}</td><td data-label="Cargo">${esc(e.cargo)}</td><td data-label="Jornal">S/ ${Number(e.jornalDiario).toFixed(2)}</td><td data-label="Ingreso">${esc(e.fechaIngreso)}</td>${esAdmin ? `<td data-label="Rostro">${celdaRostro(e)}</td><td data-label="Acción"><button class="btn btn-danger btn-sm" data-delem="${e.idEmpleado}">Eliminar</button></td>` : ''}</tr>`).join('')}</tbody>
+                <tbody>${filasOVacio(empleados, e => `<tr><td data-label="ID">${e.idEmpleado}</td><td data-label="DNI">${esc(e.dni)}</td><td data-label="Nombres">${esc(e.nombresApellidos)}</td><td data-label="Cargo">${esc(e.cargo)}</td><td data-label="Jornal">${soles(e.jornalDiario)}</td><td data-label="Ingreso">${fecha(e.fechaIngreso)}</td>${esAdmin ? `<td data-label="Rostro">${celdaRostro(e)}</td><td data-label="Acción"><button class="btn btn-secondary btn-sm" data-editem="${e.idEmpleado}">Editar</button>
+                    <button class="btn btn-danger btn-sm" data-delem="${e.idEmpleado}">Eliminar</button></td>` : ''}</tr>`, esAdmin ? 8 : 6, 'Aún no hay trabajadores registrados.')}</tbody>
             </table></div>
         </div>`);
 
@@ -58,6 +61,30 @@ async function renderPersonal() {
                 await renderPersonal();
             } catch (err) { mostrarAlerta(err.message, 'error'); }
         });
+        let editId = null;
+        const titulo = document.getElementById('emTitulo');
+        const cancelar = document.getElementById('emCancelar');
+        cancelar.onclick = () => {
+            editId = null;
+            document.getElementById('formEmp').reset();
+            document.getElementById('emFecha').value = hoyIso();
+            titulo.textContent = 'Registrar Trabajador';
+            cancelar.classList.add('hidden');
+        };
+        document.querySelectorAll('[data-editem]').forEach(b => b.onclick = () => {
+            const e = porId.get(Number(b.dataset.editem));
+            if (!e) return;
+            editId = e.idEmpleado;
+            document.getElementById('emNombre').value = e.nombresApellidos || '';
+            document.getElementById('emDni').value = e.dni || '';
+            document.getElementById('emCargo').value = e.cargo || '';
+            document.getElementById('emJornal').value = e.jornalDiario ?? '';
+            document.getElementById('emFecha').value = e.fechaIngreso || hoyIso();
+            titulo.textContent = `Editar Trabajador: ${e.nombresApellidos}`;
+            cancelar.classList.remove('hidden');
+            document.getElementById('formEmp').scrollIntoView({block: 'center', behavior: 'smooth'});
+            document.getElementById('emNombre').focus({preventScroll: true});
+        });
         document.querySelectorAll('[data-delem]').forEach(b => b.onclick = async () => {
             if (!confirm('¿Eliminar trabajador?')) return;
             try {
@@ -69,8 +96,8 @@ async function renderPersonal() {
         document.getElementById('formEmp').onsubmit = async (e) => {
             e.preventDefault();
             try {
-                await api('/api/empleados', {
-                    method: 'POST',
+                await api(editId ? `/api/empleados/${editId}` : '/api/empleados', {
+                    method: editId ? 'PUT' : 'POST',
                     body: {
                         nombresApellidos: document.getElementById('emNombre').value.trim(),
                         dni: document.getElementById('emDni').value.trim(),
@@ -79,7 +106,7 @@ async function renderPersonal() {
                         fechaIngreso: document.getElementById('emFecha').value
                     }
                 });
-                mostrarAlerta('Trabajador registrado.');
+                mostrarAlerta(editId ? 'Trabajador actualizado.' : 'Trabajador registrado.');
                 await renderPersonal();
             } catch (err) { mostrarAlerta(err.message, 'error'); }
         };
@@ -97,13 +124,13 @@ async function renderAsistencia() {
     if(!esVistaActual())return;
     const marca = (hora, metodo, confianza) => !hora ? '-' : `${esc(hora.slice(0, 5))}
         <span class="badge ${metodo === 'FACIAL' ? 'badge-ok' : 'badge-info'}"${confianza != null ? ` title="Similitud ${Number(confianza).toFixed(2)}"` : ''}>${metodo === 'FACIAL' ? 'Facial' : 'Manual'}</span>`;
-    const filasAsistencia = lista => lista.map(a => {
+    const filasAsistencia = lista => filasOVacio(lista, a => {
         const emp = empMap.get(a.idEmpleado);
         const obr = obraMap.get(a.idObra);
         const empTxt = emp ? `${esc(emp.nombresApellidos)} <small style="color:var(--muted,#64748b);">(${esc(emp.cargo)})</small>` : `#${a.idEmpleado}`;
         const obraTxt = esc(obr ? obr.nombre : `#${a.idObra}`);
-        return `<tr><td data-label="ID">${a.idAsistencia}</td><td data-label="Trabajador">${empTxt}</td><td data-label="Obra">${obraTxt}</td><td data-label="Fecha">${esc(a.fecha)}</td><td data-label="Estado"><span class="badge badge-info">${esc(a.estado)}</span></td><td data-label="Entrada">${marca(a.horaEntrada, a.metodoEntrada, a.confianzaEntrada)}</td><td data-label="Salida">${marca(a.horaSalida, a.metodoSalida, a.confianzaSalida)}</td></tr>`;
-    }).join('');
+        return `<tr><td data-label="ID">${a.idAsistencia}</td><td data-label="Trabajador">${empTxt}</td><td data-label="Obra">${obraTxt}</td><td data-label="Fecha">${fecha(a.fecha)}</td><td data-label="Estado"><span class="badge badge-info">${esc(a.estado)}</span></td><td data-label="Entrada">${marca(a.horaEntrada, a.metodoEntrada, a.confianzaEntrada)}</td><td data-label="Salida">${marca(a.horaSalida, a.metodoSalida, a.confianzaSalida)}</td></tr>`;
+    }, 7, 'No hay asistencias para el filtro elegido.');
     montarHtmlSeguro(moduleContainer, `
         ${esResidente ? `
         ${plantillaMarcacion({ obras: obrasActivas, esc })}
@@ -144,11 +171,39 @@ async function renderAsistencia() {
         </div>` : '<div class="alert alert-info">Vista de solo lectura: solo el Residente de Obra registra asistencia diaria (RF-11).</div>'}
         <div class="card">
             <h3>Asistencias Registradas</h3>
+            <div class="filtro-tabla">
+                <label for="asFiltroObra">Obra</label>
+                <select id="asFiltroObra"><option value="">Todas las obras</option>${obras.map(o => `<option value="${o.idObra}">${esc(o.nombre)}</option>`).join('')}</select>
+                <label for="asFiltroDesde">Desde</label><input id="asFiltroDesde" type="date">
+                <label for="asFiltroHasta">Hasta</label><input id="asFiltroHasta" type="date">
+                <button type="button" id="asFiltroLimpiar" class="btn btn-secondary btn-sm">Ver todas</button>
+                <small id="asFiltroTotal"></small>
+            </div>
             <div class="table-wrap table-stack"><table>
                 <thead><tr><th>ID</th><th>Trabajador</th><th>Obra</th><th>Fecha</th><th>Estado</th><th>Entrada</th><th>Salida</th></tr></thead>
-                <tbody id="tbAsistencias">${filasAsistencia(asistencias)}</tbody>
+                <tbody id="tbAsistencias"></tbody>
             </table></div>
         </div>`);
+
+    // Filtro solo en pantalla: el backend ya devuelve el listado completo.
+    let registradas = asistencias;
+    const pintarAsistencias = () => {
+        const idObra = Number(document.getElementById('asFiltroObra').value);
+        const desde = document.getElementById('asFiltroDesde').value;
+        const hasta = document.getElementById('asFiltroHasta').value;
+        const lista = registradas.filter(a => (!idObra || a.idObra === idObra)
+            && (!desde || a.fecha >= desde) && (!hasta || a.fecha <= hasta));
+        montarHtmlSeguro(document.getElementById('tbAsistencias'), filasAsistencia(lista));
+        document.getElementById('asFiltroTotal').textContent = `${lista.length} de ${registradas.length} registros`;
+    };
+    ['asFiltroObra', 'asFiltroDesde', 'asFiltroHasta'].forEach(id => document.getElementById(id).onchange = pintarAsistencias);
+    document.getElementById('asFiltroLimpiar').onclick = () => {
+        document.getElementById('asFiltroObra').value = '';
+        document.getElementById('asFiltroDesde').value = '';
+        document.getElementById('asFiltroHasta').value = '';
+        pintarAsistencias();
+    };
+    pintarAsistencias();
 
     if (!esResidente) return;
 
@@ -172,7 +227,6 @@ async function renderAsistencia() {
     });
 
     // Evita que el lote sobrescriba sin querer las marcas faciales (el servidor permite corregirlas).
-    let registradas = asistencias;
     const protegerMarcasFaciales = () => {
         const idObra = Number(document.getElementById('asObra').value);
         const fecha = document.getElementById('asFecha').value;
@@ -205,7 +259,7 @@ async function renderAsistencia() {
         api, esc, hoyIso, empleados, asistencias, esVistaActual, mostrarAlerta,
         alMarcar: async () => {
             registradas = await api('/api/asistencias');
-            montarHtmlSeguro(document.getElementById('tbAsistencias'), filasAsistencia(registradas));
+            pintarAsistencias();
             facial.refrescar(registradas);
             protegerMarcasFaciales();
         },
@@ -276,18 +330,28 @@ async function renderProduccion() {
         </div>` : '<div class="alert alert-info">Vista de solo lectura: solo el Residente de Obra registra producción diaria (RF-12).</div>'}
         <div class="card">
             <h3>Historial de Producción</h3>
+            <div class="filtro-tabla"><label for="pdFiltroObra">Obra</label>
+                <select id="pdFiltroObra">${obras.length > 1 ? '<option value="">Todas las obras</option>' : ''}${obras.map(o => `<option value="${o.idObra}">${esc(o.nombre)}</option>`).join('')}</select></div>
             <div class="table-wrap"><table>
                 <thead><tr><th>ID</th><th>Trabajador</th><th>Partida</th><th>Fecha</th><th>Cantidad</th></tr></thead>
-                <tbody>${lista.map(p => {
-                    const emp = empMap.get(p.idEmpleado);
-                    const par = partMap.get(p.idPartida);
-                    const empTxt = emp ? emp.nombresApellidos : `#${p.idEmpleado}`;
-                    const parTxt = par ? `${par.obraNombre} — ${par.nombre}` : `#${p.idPartida}`;
-                    const cantTxt = `${Number(p.cantidadProducida).toFixed(2)}${par?.unidadMedida ? ` ${esc(par.unidadMedida)}` : ''}`;
-                    return `<tr><td>${p.idProduccion}</td><td>${esc(empTxt)}</td><td>${esc(parTxt)}</td><td>${esc(p.fecha)}</td><td>${cantTxt}</td></tr>`;
-                }).join('')}</tbody>
+                <tbody id="tbProduccion"></tbody>
             </table></div>
         </div>`);
+
+    const pintarProduccion = () => {
+        const idObra = Number(document.getElementById('pdFiltroObra').value);
+        const filtrada = lista.filter(p => !idObra || partMap.get(p.idPartida)?.idObra === idObra);
+        montarHtmlSeguro(document.getElementById('tbProduccion'), filasOVacio(filtrada, p => {
+            const emp = empMap.get(p.idEmpleado);
+            const par = partMap.get(p.idPartida);
+            const empTxt = emp ? emp.nombresApellidos : `#${p.idEmpleado}`;
+            const parTxt = par ? (idObra ? par.nombre : `${par.obraNombre} — ${par.nombre}`) : `#${p.idPartida}`;
+            const cantTxt = `${num(p.cantidadProducida)}${par?.unidadMedida ? ` ${esc(par.unidadMedida)}` : ''}`;
+            return `<tr><td>${p.idProduccion}</td><td>${esc(empTxt)}</td><td>${esc(parTxt)}</td><td>${fecha(p.fecha)}</td><td>${cantTxt}</td></tr>`;
+        }, 5, idObra ? 'Esta obra aún no tiene producción registrada.' : 'Aún no hay producción registrada.'));
+    };
+    document.getElementById('pdFiltroObra').onchange = pintarProduccion;
+    pintarProduccion();
 
     if (!esResidente) return;
     const pdParEl = document.getElementById('pdPar');
