@@ -1,8 +1,12 @@
 package com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters;
 
 import com.lowagie.text.*;
+import com.lowagie.text.pdf.BaseFont;
+import com.lowagie.text.pdf.PdfContentByte;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
+import com.lowagie.text.pdf.PdfPageEventHelper;
+import com.lowagie.text.pdf.PdfTemplate;
 import com.lowagie.text.pdf.PdfWriter;
 import com.sigoc.sigoc_web.support.clientes.api.ClienteVista;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
@@ -18,6 +22,7 @@ import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
  * Genera el comprobante interno de valorización CV01 en formato PDF usando OpenPDF (RF-19).
@@ -42,7 +47,8 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
     public byte[] generarPdf(Comprobante comp, Valorizacion val, ObraVista obra, ClienteVista cliente) {
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
             Document doc = new Document(PageSize.A4, 36, 36, 32, 32);
-            PdfWriter.getInstance(doc, baos);
+            PdfWriter writer = PdfWriter.getInstance(doc, baos);
+            writer.setPageEvent(new NumeroPagina());
             doc.open();
 
             Font fLogo = new Font(Font.HELVETICA, 18, Font.BOLD, Color.WHITE);
@@ -198,7 +204,7 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
             String pctStr = val != null && val.getPorcentajeAvancePeriodo() != null
                     ? val.getPorcentajeAvancePeriodo() + " %" : "-";
             detalle.addCell(crearCeldaDetalle(pctStr, fTexto, Element.ALIGN_RIGHT));
-            detalle.addCell(crearCeldaDetalle("S/ " + fmt(comp.getSubtotal()), fTextoBold, Element.ALIGN_RIGHT));
+            detalle.addCell(crearCeldaDetalle(soles(comp.getSubtotal()), fTextoBold, Element.ALIGN_RIGHT));
 
             doc.add(detalle);
 
@@ -207,9 +213,9 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
             totales.setWidthPercentage(48);
             totales.setHorizontalAlignment(Element.ALIGN_RIGHT);
             totales.setSpacingAfter(18f);
-            agregarFilaTotal(totales, "Subtotal valorizado", "S/ " + fmt(comp.getSubtotal()), fEtiqueta, fTexto, false);
-            agregarFilaTotal(totales, "IGV (18%)", "S/ " + fmt(comp.getIgv()), fEtiqueta, fTexto, false);
-            agregarFilaTotal(totales, "TOTAL A PAGAR", "S/ " + fmt(comp.getTotal()), fTotalLabel, fTotalVal, true);
+            agregarFilaTotal(totales, "Subtotal valorizado", soles(comp.getSubtotal()), fEtiqueta, fTexto, false);
+            agregarFilaTotal(totales, "IGV (18%)", soles(comp.getIgv()), fEtiqueta, fTexto, false);
+            agregarFilaTotal(totales, "TOTAL A PAGAR", soles(comp.getTotal()), fTotalLabel, fTotalVal, true);
             doc.add(totales);
 
             // 6. Sección inferior de Pago y Conformidad
@@ -341,7 +347,48 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
         return c;
     }
 
-    private String fmt(BigDecimal n) {
-        return n == null ? "0.00" : String.format("%,.2f", n);
+    private String soles(BigDecimal n) {
+        BigDecimal valor = n == null ? BigDecimal.ZERO : n;
+        return (valor.signum() < 0 ? "-S/ " : "S/ ") + String.format(Locale.US, "%,.2f", valor.abs());
+    }
+
+    /** Escribe "Pagina X de Y"; el total se completa en una plantilla al cerrar el documento. */
+    private static final class NumeroPagina extends PdfPageEventHelper {
+        private PdfTemplate total;
+        private BaseFont fuente;
+
+        @Override
+        public void onOpenDocument(PdfWriter writer, Document doc) {
+            try {
+                fuente = BaseFont.createFont(BaseFont.HELVETICA, BaseFont.WINANSI, false);
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
+            }
+            total = writer.getDirectContent().createTemplate(30, 12);
+        }
+
+        @Override
+        public void onEndPage(PdfWriter writer, Document doc) {
+            String texto = "Página " + writer.getPageNumber() + " de ";
+            float ancho = fuente.getWidthPoint(texto, 7.5f);
+            float x = doc.right() - ancho - 20;
+            PdfContentByte lienzo = writer.getDirectContent();
+            lienzo.beginText();
+            lienzo.setFontAndSize(fuente, 7.5f);
+            lienzo.setColorFill(SLATE);
+            lienzo.setTextMatrix(x, 16);
+            lienzo.showText(texto);
+            lienzo.endText();
+            lienzo.addTemplate(total, x + ancho, 16);
+        }
+
+        @Override
+        public void onCloseDocument(PdfWriter writer, Document doc) {
+            total.beginText();
+            total.setFontAndSize(fuente, 7.5f);
+            total.setColorFill(SLATE);
+            total.showText(String.valueOf(writer.getPageNumber() - 1));
+            total.endText();
+        }
     }
 }

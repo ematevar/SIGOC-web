@@ -39,5 +39,25 @@ class MotorPdfTest {
         for(int i=0;i<100;i++){assertTrue(texto.contains("Inicio"+i));assertTrue(texto.contains("Fin"+i));}
         assertTrue(texto.contains("José Muñoz"));assertTrue(texto.contains("123.40"));
         assertEquals(paginas(new ExportadorReporteAdapter().exportar(reporte,FormatoExportacion.PDF)),pages);
+        for(int p=0;p<pages.size();p++){
+            String plano=pages.get(p).replaceAll("\\s+"," ");
+            assertTrue(plano.contains("Página "+(p+1)+" de"),plano);
+        }
+    }
+    @Test void financieroFormateaMonedaTotalizaRecalculaRentabilidadYMarcaDeficit() throws Exception {
+        var reporte=new Reporte("Financiero",List.of("Obra","Ingresos (S/)","Utilidad / Saldo (S/)","Rentabilidad (%)"),
+                List.of(List.of("A",3000.0,1500.0,50.0),List.of("B",1000.0,-2000.5,-200.05)));
+        String texto=String.join("\n",paginas(motor.exportar(reporte)));
+        assertTrue(texto.contains("S/ 3,000.00"),texto);assertTrue(texto.contains("-S/ 2,000.50"),texto);
+        assertTrue(texto.contains("TOTAL"));assertTrue(texto.contains("S/ 4,000.00"),texto);
+        assertTrue(texto.contains("-S/ 500.50"),texto);assertTrue(texto.contains("-12.51"),texto);
+        assertTrue(texto.contains("(!) Alerta: déficit."),texto);
+    }
+    @Test void stockEnElMinimoSeMarcaYLasCantidadesNoSeTotalizan() throws Exception {
+        var reporte=new Reporte("Consumo",List.of("Material","Stock Actual","Stock Mínimo"),
+                List.of(List.of("Cemento",1250.0,1250.0),List.of("Arena",9000.0,10.0)));
+        String texto=String.join("\n",paginas(motor.exportar(reporte)));
+        assertTrue(texto.contains("1,250.00 (!)"),texto);assertFalse(texto.contains("9,000.00 (!)"),texto);
+        assertFalse(texto.contains("TOTAL"));
     }
 }
