@@ -1,5 +1,6 @@
 package com.sigoc.sigoc_web.read.reportes.infrastructure.adapters.reportes;
 
+import com.sigoc.sigoc_web.shared.kernel.pdf.NumeracionPaginas;
 import com.sigoc.sigoc_web.read.reportes.api.Reporte;
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.*;
@@ -42,7 +43,7 @@ public final class MotorPdf {
             Document doc = new Document(PageSize.A4.rotate(), 28, 28, 28, 28);
             PdfWriter writer = PdfWriter.getInstance(doc, baos);
             writer.setPdfVersion(PdfWriter.VERSION_1_4);
-            writer.setPageEvent(new NumeroPagina());
+            writer.setPageEvent(new NumeracionPaginas(SLATE, 14));
             doc.open();
 
             String generado = LocalDateTime.now().format(FECHA_HORA_FMT);
@@ -280,45 +281,5 @@ public final class MotorPdf {
                     : BigDecimal.ZERO.setScale(2));
         }
         return totales;
-    }
-
-    /** Escribe "Pagina X de Y"; el total se completa en una plantilla al cerrar el documento. */
-    private static final class NumeroPagina extends PdfPageEventHelper {
-        private PdfTemplate total;
-        private BaseFont fuente;
-
-        @Override
-        public void onOpenDocument(PdfWriter writer, Document doc) {
-            try {
-                fuente = BaseFont.createFont(BaseFont.HELVETICA, BaseFont.WINANSI, false);
-            } catch (IOException ex) {
-                throw new UncheckedIOException(ex);
-            }
-            total = writer.getDirectContent().createTemplate(30, 12);
-        }
-
-        @Override
-        public void onEndPage(PdfWriter writer, Document doc) {
-            String texto = "Página " + writer.getPageNumber() + " de ";
-            float ancho = fuente.getWidthPoint(texto, 7.5f);
-            float x = doc.right() - ancho - 20;
-            PdfContentByte lienzo = writer.getDirectContent();
-            lienzo.beginText();
-            lienzo.setFontAndSize(fuente, 7.5f);
-            lienzo.setColorFill(SLATE);
-            lienzo.setTextMatrix(x, 14);
-            lienzo.showText(texto);
-            lienzo.endText();
-            lienzo.addTemplate(total, x + ancho, 14);
-        }
-
-        @Override
-        public void onCloseDocument(PdfWriter writer, Document doc) {
-            total.beginText();
-            total.setFontAndSize(fuente, 7.5f);
-            total.setColorFill(SLATE);
-            total.showText(String.valueOf(writer.getPageNumber() - 1));
-            total.endText();
-        }
     }
 }

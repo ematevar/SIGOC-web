@@ -70,6 +70,17 @@ def main():
         restore_file = temporary / 'restauracion.yaml'
         restore_file.write_text('services:\n  ms-notificaciones:\n    volumes:\n      - recuperado:/app/data\nvolumes:\n  recuperado:\n    external: true\n    name: ' + restored + '\n', encoding='utf8')
         restore_compose = ['compose', '--env-file', str(empty_env), '-f', 'compose.ensayo.yaml', '-f', str(restore_file), '-p', project]
+        def construir():
+            # Cada imagen descarga dependencias desde cero; un rechazo temporal del repositorio no debe tumbar el ensayo.
+            for intento in range(1, 4):
+                try:
+                    docker(*compose, 'build', timeout=1800)
+                    return
+                except RuntimeError as error:
+                    if intento == 3:
+                        raise
+                    print(f'Intento {intento} de construcción fallido: ' + str(error)[-1500:], flush=True)
+                    time.sleep(intento * 30)
         def mark(name):
             steps.append({'nombre': name, 'passed': True})
             print('OK: ' + name, flush=True)
@@ -99,7 +110,7 @@ def main():
         try:
             if not args.sin_build:
                 print('Construyendo las cuatro imágenes...', flush=True)
-                docker(*compose, 'build', timeout=1800)
+                construir()
             docker(*compose, 'up', '-d', '--wait', '--wait-timeout', '240', timeout=360)
             for service in ['mysql', 'web', 'ms-inteligencia', 'ms-notificaciones', 'ms-analitica']:
                 ready(service)
