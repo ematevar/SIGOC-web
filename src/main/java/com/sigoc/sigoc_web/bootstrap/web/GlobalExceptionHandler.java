@@ -93,6 +93,11 @@ public class GlobalExceptionHandler {
         return respuesta(HttpStatus.BAD_REQUEST, "Uno de los valores ingresados tiene un formato inválido.");
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> archivoGrande(org.springframework.web.multipart.MaxUploadSizeExceededException ex) {
+        return respuesta(HttpStatus.valueOf(413), "El archivo supera el tamaño máximo permitido (2 MB). Elige uno más liviano.");
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> integridad(DataIntegrityViolationException ex) {
         log.warn("Violación de integridad: {}", ex.getMostSpecificCause().getMessage());
@@ -127,6 +132,7 @@ public class GlobalExceptionHandler {
             String mensaje=switch(estado){
                 case 404 -> "El recurso solicitado no existe.";
                 case 405 -> "El metodo HTTP no esta permitido para este recurso.";
+                case 413 -> "El archivo supera el tamaño máximo permitido (2 MB). Elige uno más liviano.";
                 case 415 -> "El formato enviado no esta soportado.";
                 default -> "No se pudo atender la solicitud con los parametros indicados.";
             };
