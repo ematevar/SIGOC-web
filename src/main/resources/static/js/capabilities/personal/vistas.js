@@ -1,7 +1,7 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 import {abrirEnrolamiento,olvidarConsentimiento} from './enrolamiento-facial.js?v=fase3';
 import {plantillaMarcacion,activarMarcacion} from './marcacion-facial.js?v=fase3';
-import {num,fecha,soles,filasOVacio} from '../../core/formato.js?v=fase4';
+import {num,fecha,soles,filasOVacio} from '../../core/formato.js?v=fase3';
 
 /** Personal y asistencia; conserva los aportes de UI del equipo. */
 export function crearVistasPersonal({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){

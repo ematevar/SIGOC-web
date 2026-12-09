@@ -1,5 +1,5 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
-import {soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase4';
+import {soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase3';
 export function crearPlanilla({api,esc,hoyIso,mostrarAlerta}){
  function htmlPlanilla(obrasOpt,cierres,obras){
  const nombreObra=id=>{const o=(obras||[]).find(x=>x.idObra===id);return o?recortado(o.nombre,esc):`Obra ${id}`;};

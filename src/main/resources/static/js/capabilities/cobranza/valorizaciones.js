@@ -1,5 +1,5 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
-import {soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase4';
+import {soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistaValorizaciones({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
 async function renderValorizaciones() {

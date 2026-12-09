@@ -1,6 +1,6 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 import {prepararArchivo,aplicarPropuesta} from './factura-ia.js?v=fase3';
-import {num,cantidad,soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase4';
+import {num,cantidad,soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistasAbastecimiento({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta,cargarAlertasStock}){
 /** Filtro de obra para historiales: con una obra elegida, la columna no repite su nombre. */

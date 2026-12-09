@@ -1,4 +1,4 @@
-import {soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase4';
+import {soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase3';
 export function crearMovimientos({api,esc,hoyIso,mostrarAlerta,puedeImputar=false}){
  const nombreObra=(obras,id)=>{const o=(obras||[]).find(x=>x.idObra===id);return o?recortado(o.nombre,esc):`#${id}`;};
  function htmlIngresos(obrasOpt,ingresos,obras){return `        <div id="ftab-ing">
