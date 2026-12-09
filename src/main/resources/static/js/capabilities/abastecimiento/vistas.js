@@ -1,7 +1,11 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 import {prepararArchivo,aplicarPropuesta} from './factura-ia.js?v=fase3';
+import {num,cantidad,soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase4';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistasAbastecimiento({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta,cargarAlertasStock}){
+/** Filtro de obra para historiales: con una obra elegida, la columna no repite su nombre. */
+const selectorObra = (id, obras) => `<div class="filtro-tabla"><label for="${id}">Obra</label>
+    <select id="${id}">${obras.length > 1 ? '<option value="">Todas las obras</option>' : ''}${obras.map(o => `<option value="${o.idObra}">${esc(o.nombre)}</option>`).join('')}</select></div>`;
 async function renderMateriales() {
     const materiales = await api('/api/materiales');
     const esAdmin = sesion.rol === 'ALMACENERO';
@@ -11,13 +15,14 @@ async function renderMateriales() {
     montarHtmlSeguro(moduleContainer, `
         ${esAdmin ? `
         <div class="card">
-            <h3>Nuevo / Editar Material</h3>
+            <h3 id="matTitulo">Nuevo Material</h3>
             <form id="formMat" class="form-grid">
                 <div class="form-group"><label>Nombre *</label><input id="matNombre" required></div>
                 <div class="form-group"><label>Unidad Medida *</label><input id="matUnidad" list="matUnidadList" required placeholder="bls, kg, m3"><datalist id="matUnidadList"><option value="bls"><option value="kg"><option value="m3"><option value="m2"><option value="und"><option value="varilla"><option value="galón"></datalist></div>
                 <div class="form-group"><label>Stock Mínimo</label><input id="matMin" type="number" step="0.01" min="0" value="0"></div>
                 <div class="form-group"><label>Costo Ref. (S/)</label><input id="matCosto" type="number" step="0.01" min="0" value="0"></div>
-                <div class="form-group"><button type="submit" class="btn btn-primary">Guardar Material</button></div>
+                <div class="form-group"><button type="submit" class="btn btn-primary">Guardar Material</button>
+                    <button type="button" id="matCancelar" class="btn btn-secondary hidden">Cancelar edición</button></div>
             </form>
         </div>` : ''}
         <div class="card">
@@ -28,18 +33,43 @@ async function renderMateriales() {
             </table></div>
         </div>`);
 
-    montarHtmlSeguro(document.getElementById('tbMats'), materiales.map(m => `
+    montarHtmlSeguro(document.getElementById('tbMats'), filasOVacio(materiales, m => `
         <tr>
             <td>${m.idMaterial}</td>
             <td>${esc(m.nombre)}</td>
             <td>${esc(m.unidadMedida)}</td>
-            <td><strong>${m.stockActual}</strong></td>
-            <td>${m.stockMinimo}</td>
+            <td><strong>${cantidad(m.stockActual)}</strong></td>
+            <td>${cantidad(m.stockMinimo)}</td>
             <td><span class="badge ${m.alertaStock ? 'badge-warn' : 'badge-ok'}">${m.alertaStock ? 'Stock bajo' : 'Normal'}</span></td>
-            ${esAdmin ? `<td><button class="btn btn-danger btn-sm" data-delm="${m.idMaterial}">Eliminar</button></td>` : ''}
-        </tr>`).join(''));
+            ${esAdmin ? `<td><button class="btn btn-secondary btn-sm" data-editm="${m.idMaterial}">Editar</button>
+                <button class="btn btn-danger btn-sm" data-delm="${m.idMaterial}">Eliminar</button></td>` : ''}
+        </tr>`, esAdmin ? 7 : 6, 'Aún no hay materiales registrados.'));
 
     if (esAdmin) {
+        let editId = null;
+        const titulo = document.getElementById('matTitulo');
+        const cancelar = document.getElementById('matCancelar');
+        const salirEdicion = () => {
+            editId = null;
+            document.getElementById('formMat').reset();
+            titulo.textContent = 'Nuevo Material';
+            cancelar.classList.add('hidden');
+        };
+        cancelar.onclick = salirEdicion;
+        const porId = new Map(materiales.map(m => [m.idMaterial, m]));
+        document.querySelectorAll('[data-editm]').forEach(b => b.onclick = () => {
+            const m = porId.get(Number(b.dataset.editm));
+            if (!m) return;
+            editId = m.idMaterial;
+            document.getElementById('matNombre').value = m.nombre || '';
+            document.getElementById('matUnidad').value = m.unidadMedida || '';
+            document.getElementById('matMin').value = m.stockMinimo ?? 0;
+            document.getElementById('matCosto').value = m.costoUnitarioRef ?? 0;
+            titulo.textContent = `Editar Material: ${m.nombre}`;
+            cancelar.classList.remove('hidden');
+            document.getElementById('formMat').scrollIntoView({block: 'center', behavior: 'smooth'});
+            document.getElementById('matNombre').focus({preventScroll: true});
+        });
         document.querySelectorAll('[data-delm]').forEach(b => b.onclick = async () => {
             if (!confirm('¿Eliminar material?')) return;
             try {
@@ -51,8 +81,8 @@ async function renderMateriales() {
         document.getElementById('formMat').onsubmit = async (e) => {
             e.preventDefault();
             try {
-                await api('/api/materiales', {
-                    method: 'POST',
+                await api(editId ? `/api/materiales/${editId}` : '/api/materiales', {
+                    method: editId ? 'PUT' : 'POST',
                     body: {
                         nombre: document.getElementById('matNombre').value.trim(),
                         unidadMedida: document.getElementById('matUnidad').value.trim(),
@@ -60,7 +90,7 @@ async function renderMateriales() {
                         costoUnitarioRef: Number(document.getElementById('matCosto').value)
                     }
                 });
-                mostrarAlerta('Material guardado.');
+                mostrarAlerta(editId ? 'Material actualizado.' : 'Material guardado.');
                 await renderMateriales();
             } catch (err) { mostrarAlerta(err.message, 'error'); }
         };
@@ -73,13 +103,14 @@ async function renderProveedores() {
     montarHtmlSeguro(moduleContainer, `
         ${puedeEscribir ? `
         <div class="card">
-            <h3>Registrar Proveedor</h3>
+            <h3 id="prTitulo">Registrar Proveedor</h3>
             <form id="formProv" class="form-grid">
                 <div class="form-group"><label>Razón Social *</label><input id="prRazon" maxlength="150" required></div>
                 <div class="form-group"><label>RUC (11 dígitos) *</label><input id="prRuc" maxlength="11" inputmode="numeric" autocomplete="off" required placeholder="20123456789"></div>
                 <div class="form-group"><label>Teléfono (7–9 dígitos)</label><input id="prTel" maxlength="9" inputmode="numeric" placeholder="952123456"></div>
                 <div class="form-group"><label>Dirección</label><input id="prDir" maxlength="200"></div>
-                <div class="form-group"><button type="submit" class="btn btn-primary">Guardar</button></div>
+                <div class="form-group"><button type="submit" class="btn btn-primary">Guardar</button>
+                    <button type="button" id="prCancelar" class="btn btn-secondary hidden">Cancelar edición</button></div>
             </form>
         </div>` : '<div class="alert alert-info">Vista de consulta (solo Gerente o Almacenero gestionan proveedores).</div>'}
         <div class="card">
@@ -87,12 +118,36 @@ async function renderProveedores() {
             <div class="table-wrap"><table>
                 <thead><tr><th>ID</th><th>Razón Social</th><th>RUC</th><th>Teléfono</th><th>Dirección</th>${puedeEscribir ? '<th>Acción</th>' : ''}</tr></thead>
                 <tbody>
-                    ${proveedores.map(p => `<tr><td>${p.idProveedor}</td><td>${esc(p.razonSocial)}</td><td>${esc(p.ruc)}</td><td>${esc(p.telefono)}</td><td>${esc(p.direccion)}</td>${puedeEscribir ? `<td><button class="btn btn-danger btn-sm" data-delpr="${p.idProveedor}">Eliminar</button></td>` : ''}</tr>`).join('')}
+                    ${filasOVacio(proveedores, p => `<tr><td>${p.idProveedor}</td><td>${esc(p.razonSocial)}</td><td>${esc(p.ruc)}</td><td>${esc(p.telefono)}</td><td>${esc(p.direccion)}</td>${puedeEscribir ? `<td><button class="btn btn-secondary btn-sm" data-editpr="${p.idProveedor}">Editar</button>
+                        <button class="btn btn-danger btn-sm" data-delpr="${p.idProveedor}">Eliminar</button></td>` : ''}</tr>`, puedeEscribir ? 6 : 5, 'Aún no hay proveedores registrados.')}
                 </tbody>
             </table></div>
         </div>`);
 
     if (!puedeEscribir) return;
+    let editId = null;
+    const titulo = document.getElementById('prTitulo');
+    const cancelar = document.getElementById('prCancelar');
+    cancelar.onclick = () => {
+        editId = null;
+        document.getElementById('formProv').reset();
+        titulo.textContent = 'Registrar Proveedor';
+        cancelar.classList.add('hidden');
+    };
+    const porId = new Map(proveedores.map(p => [p.idProveedor, p]));
+    document.querySelectorAll('[data-editpr]').forEach(b => b.onclick = () => {
+        const p = porId.get(Number(b.dataset.editpr));
+        if (!p) return;
+        editId = p.idProveedor;
+        document.getElementById('prRazon').value = p.razonSocial || '';
+        document.getElementById('prRuc').value = p.ruc || '';
+        document.getElementById('prTel').value = p.telefono || '';
+        document.getElementById('prDir').value = p.direccion || '';
+        titulo.textContent = `Editar Proveedor: ${p.razonSocial}`;
+        cancelar.classList.remove('hidden');
+        document.getElementById('formProv').scrollIntoView({block: 'center', behavior: 'smooth'});
+        document.getElementById('prRazon').focus({preventScroll: true});
+    });
     document.querySelectorAll('[data-delpr]').forEach(b => b.onclick = async () => {
         if (!confirm('¿Eliminar proveedor?')) return;
         try {
@@ -104,8 +159,8 @@ async function renderProveedores() {
     document.getElementById('formProv').onsubmit = async (e) => {
         e.preventDefault();
         try {
-            await api('/api/proveedores', {
-                method: 'POST',
+            await api(editId ? `/api/proveedores/${editId}` : '/api/proveedores', {
+                method: editId ? 'PUT' : 'POST',
                 body: {
                     razonSocial: document.getElementById('prRazon').value.trim(),
                     ruc: document.getElementById('prRuc').value.trim(),
@@ -113,7 +168,7 @@ async function renderProveedores() {
                     direccion: document.getElementById('prDir').value.trim()
                 }
             });
-            mostrarAlerta('Proveedor guardado.');
+            mostrarAlerta(editId ? 'Proveedor actualizado.' : 'Proveedor guardado.');
             await renderProveedores();
         } catch (err) { mostrarAlerta(err.message, 'error'); }
     };
@@ -123,6 +178,7 @@ async function renderCompras() {
         api('/api/compras'), api('/api/obras'), api('/api/materiales'), api('/api/proveedores')
     ]);
     const puedeEscribir = sesion.rol === 'ALMACENERO';
+    const provMap = new Map(proveedores.map(p => [p.idProveedor, p]));
     const matOpciones = materiales.map(m => `<option value="${m.idMaterial}">${esc(m.nombre)} (${esc(m.unidadMedida)})</option>`).join('');
 
     if(!esVistaActual())return;
@@ -171,7 +227,10 @@ async function renderCompras() {
             <h3>Historial de Compras</h3>
             <div class="table-wrap"><table>
                 <thead><tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Número</th><th>Proveedor</th><th>Total (S/)</th></tr></thead>
-                <tbody>${compras.map(c => `<tr><td>${c.idCompra}</td><td>${esc(c.fechaCompra)}</td><td>${esc(c.tipoComprobante)}</td><td>${esc(c.numeroComprobante)}</td><td>#${c.idProveedor}</td><td>S/ ${Number(c.total).toFixed(2)}</td></tr>`).join('')}</tbody>
+                <tbody>${filasOVacio(compras, c => {
+                    const prov = provMap.get(c.idProveedor);
+                    return `<tr><td>${c.idCompra}</td><td>${fecha(c.fechaCompra)}</td><td>${esc(c.tipoComprobante)}</td><td>${esc(c.numeroComprobante)}</td><td>${prov ? recortado(prov.razonSocial, esc) : `#${c.idProveedor}`}</td><td>${soles(c.total)}</td></tr>`;
+                }, 6, 'Aún no hay compras registradas.')}</tbody>
             </table></div>
         </div>`);
 
@@ -300,7 +359,7 @@ async function renderConsumos() {
             <h3>Registrar Consumo de Material en Partida (RF-08)</h3>
             <form id="formConsumo" class="form-grid">
                 <div class="form-group"><label>Partida (Obra)</label><select id="csPartida">${partidasAll.map(p => `<option value="${p.idPartida}">${esc(p.obraNombre)} — ${esc(p.nombre)}</option>`).join('')}</select></div>
-                <div class="form-group"><label>Material</label><select id="csMat">${materiales.map(m => `<option value="${m.idMaterial}">${esc(m.nombre)} (Disp: ${m.stockActual})</option>`).join('')}</select></div>
+                <div class="form-group"><label>Material</label><select id="csMat">${materiales.map(m => `<option value="${m.idMaterial}">${esc(m.nombre)} (Disp: ${cantidad(m.stockActual)})</option>`).join('')}</select></div>
                 <div class="form-group"><label>Fecha</label><input id="csFecha" type="date" value="${hoyIso()}" required></div>
                 <div class="form-group"><label>Cantidad *</label><input id="csCant" type="number" step="0.01" min="0.01" required></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Registrar Consumo</button></div>
@@ -309,18 +368,27 @@ async function renderConsumos() {
         </div>` : '<div class="alert alert-info">Vista de solo lectura: solo el Residente de Obra registra consumos de material (RF-08).</div>'}
         <div class="card">
             <h3>Consumos Registrados</h3>
+            ${selectorObra('csFiltroObra', obras)}
             <div class="table-wrap"><table>
                 <thead><tr><th>ID</th><th>Partida</th><th>Material</th><th>Fecha</th><th>Cantidad</th></tr></thead>
-                <tbody>${consumos.map(c => {
-                    const par = partMap.get(c.idPartida);
-                    const mat = matMap.get(c.idMaterial);
-                    const partidaTxt = par ? `${par.obraNombre} — ${par.nombre}` : `#${c.idPartida}`;
-                    const materialTxt = mat ? mat.nombre : `#${c.idMaterial}`;
-                    const cantTxt = `${Number(c.cantidad).toFixed(2)}${mat?.unidadMedida ? ` ${esc(mat.unidadMedida)}` : ''}`;
-                    return `<tr><td>${c.idConsumo}</td><td>${esc(partidaTxt)}</td><td>${esc(materialTxt)}</td><td>${esc(c.fechaConsumo)}</td><td>${cantTxt}</td></tr>`;
-                }).join('')}</tbody>
+                <tbody id="tbConsumos"></tbody>
             </table></div>
         </div>`);
+
+    const pintarConsumos = () => {
+        const idObra = Number(document.getElementById('csFiltroObra').value);
+        const lista = consumos.filter(c => !idObra || partMap.get(c.idPartida)?.idObra === idObra);
+        montarHtmlSeguro(document.getElementById('tbConsumos'), filasOVacio(lista, c => {
+            const par = partMap.get(c.idPartida);
+            const mat = matMap.get(c.idMaterial);
+            const partidaTxt = par ? (idObra ? par.nombre : `${par.obraNombre} — ${par.nombre}`) : `#${c.idPartida}`;
+            const materialTxt = mat ? mat.nombre : `#${c.idMaterial}`;
+            const cantTxt = `${num(c.cantidad)}${mat?.unidadMedida ? ` ${esc(mat.unidadMedida)}` : ''}`;
+            return `<tr><td>${c.idConsumo}</td><td>${esc(partidaTxt)}</td><td>${esc(materialTxt)}</td><td>${fecha(c.fechaConsumo)}</td><td>${cantTxt}</td></tr>`;
+        }, 5, idObra ? 'Esta obra aún no tiene consumos registrados.' : 'Aún no hay consumos registrados.'));
+    };
+    document.getElementById('csFiltroObra').onchange = pintarConsumos;
+    pintarConsumos();
 
     if(sesion.rol==='GERENTE') {
         const bloque=document.createElement('section');bloque.className='card';
@@ -354,14 +422,14 @@ async function renderConsumos() {
         const stockMin = Number(mat.stockMinimo || 0);
         const cant = Number(csCantEl?.value || 0);
         const restante = stockActual - cant;
-        let txt = `Stock disponible: ${stockActual} ${unidad} · Mínimo: ${stockMin} ${unidad}`.trim();
+        let txt = `Stock disponible: ${cantidad(stockActual)} ${unidad} · Mínimo: ${cantidad(stockMin)} ${unidad}`.trim();
         let cls = 'alert alert-info';
         if (cant > 0) {
             if (restante < 0) {
-                txt += ` · ⚠ Excede el stock disponible (faltan ${Math.abs(restante).toFixed(2)} ${unidad})`.trimEnd();
+                txt += ` · ⚠ Excede el stock disponible (faltan ${num(Math.abs(restante))} ${unidad})`.trimEnd();
                 cls = 'alert alert-error';
             } else if (restante <= stockMin) {
-                txt += ` · ⚠ Dejará el stock bajo mínimo (${restante.toFixed(2)} ${unidad})`.trimEnd();
+                txt += ` · ⚠ Dejará el stock bajo mínimo (${num(restante)} ${unidad})`.trimEnd();
                 cls = 'alert alert-warning';
             }
         }
