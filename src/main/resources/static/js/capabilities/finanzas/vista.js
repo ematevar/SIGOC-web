@@ -21,7 +21,7 @@ async function renderFinanzas() {
         </div>
 
 ${movimientos.htmlIngresos(obrasOpt,ingresos,obras)}
-${planilla.htmlPlanilla(obrasOpt,cierres)}
+${planilla.htmlPlanilla(obrasOpt,cierres,obras)}
 ${movimientos.htmlEgresos(obrasOpt,egresos,obras)}
 `);
 

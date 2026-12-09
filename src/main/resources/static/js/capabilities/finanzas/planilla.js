@@ -1,6 +1,9 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
+import {soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase4';
 export function crearPlanilla({api,esc,hoyIso,mostrarAlerta}){
- function htmlPlanilla(obrasOpt,cierres){return `        <div id="ftab-pla" class="hidden">
+ function htmlPlanilla(obrasOpt,cierres,obras){
+ const nombreObra=id=>{const o=(obras||[]).find(x=>x.idObra===id);return o?recortado(o.nombre,esc):`Obra ${id}`;};
+ return `        <div id="ftab-pla" class="hidden">
             <div class="card">
                 <h3>Cerrar e Inmovilizar Planilla de Asistencias (RF-14)</h3>
                 <form id="formCierre" class="form-grid">
@@ -19,7 +22,7 @@ export function crearPlanilla({api,esc,hoyIso,mostrarAlerta}){
                 <h3>Cierres de Planilla Registrados</h3>
                 <div class="table-wrap"><table>
                     <thead><tr><th>ID</th><th>Obra</th><th>Periodo</th><th>Fecha Cierre</th><th>Monto Total (S/)</th></tr></thead>
-                    <tbody>${cierres.map(c => `<tr><td>${c.idCierre}</td><td>#${c.idObra}</td><td>${esc(c.fechaInicioPeriodo)} → ${esc(c.fechaFinPeriodo)}</td><td>${esc(c.fechaCierre)}</td><td><strong>S/ ${Number(c.montoTotal).toFixed(2)}</strong></td></tr>`).join('')}</tbody>
+                    <tbody>${filasOVacio(cierres, c => `<tr><td>${c.idCierre}</td><td>${nombreObra(c.idObra)}</td><td>${fecha(c.fechaInicioPeriodo)} → ${fecha(c.fechaFinPeriodo)}</td><td>${fecha(c.fechaCierre)}</td><td><strong>${soles(c.montoTotal)}</strong></td></tr>`, 5, 'Aún no hay cierres de planilla.')}</tbody>
                 </table></div>
             </div>
         </div>

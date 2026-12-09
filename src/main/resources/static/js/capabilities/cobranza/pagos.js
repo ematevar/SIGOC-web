@@ -1,4 +1,5 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
+import {num,soles,filasOVacio} from '../../core/formato.js?v=fase4';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistaPagos({api,sesion,moduleContainer,esVistaActual=()=>true,mostrarAlerta}){
 async function renderPagos() {
@@ -9,6 +10,9 @@ async function renderPagos() {
     const valsNoPagadas = valorizaciones.filter(v => v.estado !== 'PAGADA');
     const compsEmitidos = comprobantes.filter(c => c.estado === 'EMITIDO');
     const esFinanzas = sesion.rol === 'CONTADOR';
+    const obraMap = new Map(obras.map(o => [o.idObra, o]));
+    const nombreObra = id => obraMap.get(id)?.nombre ?? `Obra ${id}`;
+    const compMap = new Map(comprobantes.map(c => [c.idComprobante, c]));
 
     if(!esVistaActual())return;
     montarHtmlSeguro(moduleContainer, `
@@ -86,7 +90,7 @@ async function renderPagos() {
     valsNoPagadas.forEach(v => {
         const opt = document.createElement('option');
         opt.value = v.idValorizacion;
-        opt.textContent = `N° ${v.numero || v.idValorizacion} · Obra #${v.idObra} · ${v.periodo} (S/ ${Number(v.montoValorizado).toFixed(2)})`;
+        opt.textContent = `N° ${v.numero || v.idValorizacion} · ${nombreObra(v.idObra)} · ${v.periodo} (${soles(v.montoValorizado)})`;
         selVal.appendChild(opt);
     });
 
@@ -94,11 +98,12 @@ async function renderPagos() {
     compsEmitidos.forEach(c => {
         const opt = document.createElement('option');
         opt.value = c.idComprobante;
-        opt.textContent = `#${c.idComprobante} · ${c.serieNumero} (S/ ${Number(c.total).toFixed(2)})`;
+        opt.textContent = `${c.serieNumero} (${soles(c.total)})`;
         selComp.appendChild(opt);
     });
 
     const tbody = document.getElementById('tablaPagosBody');
+    if (pagos.length === 0) montarHtmlSeguro(tbody, filasOVacio([], () => '', 10, 'Aún no hay pagos registrados.'));
     pagos.forEach(p => {
         const tr = document.createElement('tr');
 
@@ -106,10 +111,12 @@ async function renderPagos() {
         tdId.textContent = String(p.idPago);
 
         const tdObra = document.createElement('td');
-        tdObra.textContent = `#${p.idObra}`;
+        const nombre = nombreObra(p.idObra);
+        tdObra.textContent = nombre.length > 28 ? `${nombre.slice(0, 27)}…` : nombre;
+        tdObra.title = nombre;
 
         const tdComp = document.createElement('td');
-        tdComp.textContent = p.idComprobante ? `#${p.idComprobante}` : '-';
+        tdComp.textContent = p.idComprobante ? (compMap.get(p.idComprobante)?.serieNumero ?? `N° ${p.idComprobante}`) : '-';
 
         const tdIng = document.createElement('td');
         tdIng.textContent = p.idIngresoGenerado ? `#${p.idIngresoGenerado}` : '-';
@@ -123,10 +130,10 @@ async function renderPagos() {
         tdCod.appendChild(strongCod);
 
         const tdMonto = document.createElement('td');
-        tdMonto.textContent = `S/ ${Number(p.monto).toFixed(2)}`;
+        tdMonto.textContent = soles(p.monto);
 
         const tdCobro = document.createElement('td');
-        tdCobro.textContent = p.montoCobro ? `${Number(p.montoCobro).toFixed(2)} ${p.monedaCobro || 'PEN'}` : '-';
+        tdCobro.textContent = p.montoCobro ? `${num(p.montoCobro)} ${p.monedaCobro || 'PEN'}` : '-';
 
         const tdTarj = document.createElement('td');
         tdTarj.textContent = p.ultimos4 ? `${p.marcaTarjeta || ''} *${p.ultimos4}` : '-';
