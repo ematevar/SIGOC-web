@@ -1,5 +1,11 @@
 package com.sigoc.sigoc_web.modules.cobranza.infrastructure.adapters;
 
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.WriterException;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.BaseFont;
 import com.lowagie.text.pdf.PdfContentByte;
@@ -13,9 +19,12 @@ import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
 import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Valorizacion;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ExportadorComprobantePdfPort;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -23,6 +32,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Genera el comprobante interno de valorización CV01 en formato PDF usando OpenPDF (RF-19).
@@ -42,6 +52,18 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
     private static final Color AMBAR_FONDO = new Color(255, 251, 235); // #FFFBEB
     private static final Color AMBAR_BORDE = new Color(217, 119, 6);   // #D97706
     private static final Color AMBAR_TEXTO = new Color(120, 53, 15);   // #78350F
+
+    /** Origen público de la aplicación, sin barra final. Vacío: el comprobante sale sin QR. */
+    private final String origenPublico;
+
+    public ComprobantePdfAdapter() {
+        this("");
+    }
+
+    @Autowired
+    public ComprobantePdfAdapter(@Value("${sigoc.web.base-url:}") String origenPublico) {
+        this.origenPublico = origenPublico == null ? "" : origenPublico.strip().replaceAll("/+$", "");
+    }
 
     @Override
     public byte[] generarPdf(Comprobante comp, Valorizacion val, ObraVista obra, ClienteVista cliente) {
@@ -219,22 +241,9 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
             doc.add(totales);
 
             // 6. Sección inferior de Pago y Conformidad
-            if (comp.getCodigoPago() != null && !comp.getCodigoPago().isBlank()) {
-                PdfPTable pagoBox = new PdfPTable(1);
-                pagoBox.setWidthPercentage(100);
-                pagoBox.setSpacingAfter(24f);
-                PdfPCell pagoCell = new PdfPCell();
-                pagoCell.setBackgroundColor(FONDO_SUAVE);
-                pagoCell.setBorderColor(SLATE_CLARO);
-                pagoCell.setBorderWidth(0.75f);
-                pagoCell.setPadding(8f);
-                Paragraph pTit = new Paragraph("ENLACE PÚBLICO DE PAGO (VIGENCIA 72 HORAS)", fPagoTitulo);
-                pTit.setSpacingAfter(3f);
-                pagoCell.addElement(pTit);
-                pagoCell.addElement(new Paragraph(
-                        "URL de pago: /pago/" + comp.getCodigoPago() + "   |   Vence: " + vigencia, fTexto));
-                pagoBox.addCell(pagoCell);
-                doc.add(pagoBox);
+            if (comp.getCodigoPago() != null && !comp.getCodigoPago().isBlank()
+                    && !"PAGADO".equalsIgnoreCase(comp.getEstado())) {
+                doc.add(cajaDePago(comp.getCodigoPago(), vigencia, fPagoTitulo, fTexto, fPie));
             }
 
             PdfPTable firmas = new PdfPTable(new float[]{1f, 0.25f, 1f});
@@ -268,6 +277,69 @@ public class ComprobantePdfAdapter implements ExportadorComprobantePdfPort {
             return baos.toByteArray();
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
+        }
+    }
+
+    /** Enlace público de pago, con un QR para abrirlo desde el celular. */
+    private PdfPTable cajaDePago(String codigoPago, String vigencia, Font fTitulo, Font fTexto, Font fNota) {
+        boolean conQr = !origenPublico.isEmpty();
+        String url = origenPublico + "/pago/" + codigoPago;
+
+        PdfPTable caja = new PdfPTable(conQr ? new float[]{1f, 3.8f} : new float[]{1f});
+        caja.setWidthPercentage(100);
+        caja.setSpacingAfter(24f);
+        caja.setKeepTogether(true);
+
+        if (conQr) {
+            Image qr = codigoQr(url);
+            qr.scaleAbsolute(96f, 96f);
+            PdfPCell celdaQr = new PdfPCell(qr, false);
+            celdaQr.setBackgroundColor(Color.WHITE);
+            celdaQr.setBorderColor(SLATE_CLARO);
+            celdaQr.setBorderWidth(0.75f);
+            celdaQr.setPadding(8f);
+            celdaQr.setHorizontalAlignment(Element.ALIGN_CENTER);
+            celdaQr.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            caja.addCell(celdaQr);
+        }
+
+        PdfPCell texto = new PdfPCell();
+        texto.setBackgroundColor(FONDO_SUAVE);
+        texto.setBorderColor(SLATE_CLARO);
+        texto.setBorderWidth(0.75f);
+        texto.setPadding(10f);
+        texto.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        Paragraph titulo = new Paragraph(conQr ? "ESCANEA PARA PAGAR EN LÍNEA" : "ENLACE PÚBLICO DE PAGO", fTitulo);
+        titulo.setSpacingAfter(4f);
+        texto.addElement(titulo);
+        Chunk enlace = new Chunk(url, fTexto);
+        if (conQr) {
+            enlace.setAnchor(url);
+        }
+        Paragraph direccion = new Paragraph("URL de pago: ", fTexto);
+        direccion.add(enlace);
+        texto.addElement(direccion);
+        texto.addElement(new Paragraph("Vence: " + vigencia + " · Si el enlace venció, solicita su renovación a Contabilidad.", fNota));
+        caja.addCell(texto);
+        return caja;
+    }
+
+    private Image codigoQr(String contenido) {
+        try {
+            BitMatrix modulos = new QRCodeWriter().encode(contenido, BarcodeFormat.QR_CODE, 0, 0,
+                    Map.of(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M, EncodeHintType.MARGIN, 2));
+            // Cada módulo ocupa 8 píxeles para que los bordes sigan nítidos al ampliar o imprimir.
+            int escala = 8;
+            BufferedImage imagen = new BufferedImage(modulos.getWidth() * escala, modulos.getHeight() * escala,
+                    BufferedImage.TYPE_BYTE_BINARY);
+            for (int x = 0; x < imagen.getWidth(); x++) {
+                for (int y = 0; y < imagen.getHeight(); y++) {
+                    imagen.setRGB(x, y, (modulos.get(x / escala, y / escala) ? Color.BLACK : Color.WHITE).getRGB());
+                }
+            }
+            return Image.getInstance(imagen, null, true);
+        } catch (WriterException | IOException | BadElementException ex) {
+            throw new IllegalStateException("No se pudo generar el código QR de pago.", ex);
         }
     }
 
