@@ -1,5 +1,7 @@
+import {soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase3';
 export function crearMovimientos({api,esc,hoyIso,mostrarAlerta,puedeImputar=false}){
- function htmlIngresos(obrasOpt,ingresos){return `        <div id="ftab-ing">
+ const nombreObra=(obras,id)=>{const o=(obras||[]).find(x=>x.idObra===id);return o?recortado(o.nombre,esc):`#${id}`;};
+ function htmlIngresos(obrasOpt,ingresos,obras){return `        <div id="ftab-ing">
             <div class="card">
                 <h3>Registrar Ingreso de Obra</h3>
                 <form id="formIngreso" class="form-grid">
@@ -15,7 +17,7 @@ export function crearMovimientos({api,esc,hoyIso,mostrarAlerta,puedeImputar=fals
                 <h3>Ingresos Activos</h3>
                 <div class="table-wrap"><table>
                     <thead><tr><th>ID</th><th>Obra</th><th>Fecha</th><th>Concepto</th><th>Monto (S/)</th></tr></thead>
-                    <tbody>${ingresos.map(i => `<tr><td>${i.idIngreso}</td><td>#${i.idObra}</td><td>${esc(i.fecha)}</td><td>${esc(i.concepto)}</td><td>S/ ${Number(i.monto).toFixed(2)}</td></tr>`).join('')}</tbody>
+                    <tbody>${filasOVacio(ingresos, i => `<tr><td>${i.idIngreso}</td><td>${nombreObra(obras,i.idObra)}</td><td>${fecha(i.fecha)}</td><td>${esc(i.concepto)}</td><td>${soles(i.monto)}</td></tr>`, 5, 'Aún no hay ingresos registrados.')}</tbody>
                 </table></div>
             </div>
         </div>
@@ -41,7 +43,7 @@ export function crearMovimientos({api,esc,hoyIso,mostrarAlerta,puedeImputar=fals
 
 
 }
- function htmlEgresos(obrasOpt,egresos){return `        <div id="ftab-egr" class="hidden">
+ function htmlEgresos(obrasOpt,egresos,obras){return `        <div id="ftab-egr" class="hidden">
             <div class="card">
                 <h3>Registrar Egreso Directo ("Otro")</h3>
                 <form id="formEgreso" class="form-grid">
@@ -57,7 +59,7 @@ export function crearMovimientos({api,esc,hoyIso,mostrarAlerta,puedeImputar=fals
                 <h3>Historial de Egresos</h3>
                 <div class="table-wrap"><table>
                     <thead><tr><th>ID</th><th>Obra</th><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Monto (S/)</th><th>Partida</th></tr></thead>
-                    <tbody>${egresos.map(e => `<tr><td>${e.idEgreso}</td><td>#${e.idObra}</td><td>${esc(e.fecha)}</td><td><span class="badge badge-info">${esc(e.tipoEgreso)}</span></td><td>${esc(e.concepto)}</td><td>S/ ${Number(e.monto).toFixed(2)}</td><td>${e.idPartida?'#'+e.idPartida:'Sin imputar'}</td></tr>`).join('')}</tbody>
+                    <tbody>${filasOVacio(egresos, e => `<tr><td>${e.idEgreso}</td><td>${nombreObra(obras,e.idObra)}</td><td>${fecha(e.fecha)}</td><td><span class="badge badge-info">${esc(e.tipoEgreso)}</span></td><td>${esc(e.concepto)}</td><td>${soles(e.monto)}</td><td>${e.idPartida?'#'+e.idPartida:'Sin imputar'}</td></tr>`, 7, 'Aún no hay egresos registrados.')}</tbody>
                 </table></div>
             </div>
             ${puedeImputar?`<div class="card"><h3>Imputar costo a una partida</h3><p>Asigna el egreso completo sin cambiar su importe ni generar otro movimiento.</p>

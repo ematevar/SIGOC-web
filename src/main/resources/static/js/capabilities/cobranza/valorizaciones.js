@@ -1,4 +1,5 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
+import {soles,fecha,filasOVacio,recortado} from '../../core/formato.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistaValorizaciones({api,sesion,moduleContainer,esVistaActual=()=>true,esc,hoyIso,mostrarAlerta}){
 async function renderValorizaciones() {
@@ -9,6 +10,9 @@ async function renderValorizaciones() {
     const puedeValorizar = esAdmin || sesion.rol === 'RESIDENTE';
     const pendientes = valorizaciones.filter(v => v.estado === 'PENDIENTE');
     const inicioMes = hoyIso().slice(0, 7) + '-01';
+    const obraMap = new Map(obras.map(o => [o.idObra, o]));
+    const nombreObra = id => obraMap.get(id)?.nombre ?? `Obra ${id}`;
+    const valMap = new Map(valorizaciones.map(v => [v.idValorizacion, v]));
 
     if(!esVistaActual())return;
     montarHtmlSeguro(moduleContainer, `
@@ -35,7 +39,7 @@ async function renderValorizaciones() {
             <h3>Emitir Comprobante Interno de Valorización (CV01 · IGV 18% · Enlace 72h)</h3>
             <form id="formComp" class="form-grid">
                 <div class="form-group"><label>Valorización Pendiente</label>
-                    <select id="cmpVal">${pendientes.map(v => `<option value="${v.idValorizacion}">N° ${v.numero || 1} · Obra #${v.idObra} · ${esc(v.periodo)} (S/ ${Number(v.montoValorizado).toFixed(2)})</option>`).join('')}</select>
+                    <select id="cmpVal">${pendientes.map(v => `<option value="${v.idValorizacion}">N° ${v.numero || 1} · ${esc(nombreObra(v.idObra))} · ${esc(v.periodo)} (${soles(v.montoValorizado)})</option>`).join('')}</select>
                 </div>
                 <div class="form-group"><label>Serie - Correlativo (Opcional)</label><input id="cmpSerie" placeholder="Autogenerado CV01-XXXXXX si vacío"></div>
                 <div class="form-group"><button type="submit" class="btn btn-primary">Emitir Comprobante CV01</button></div>
@@ -45,30 +49,30 @@ async function renderValorizaciones() {
             <h3>Valorizaciones Registradas</h3>
             <div class="table-wrap"><table>
                 <thead><tr><th>N°</th><th>Obra</th><th>Periodo</th><th>Emisión</th><th>% Periodo (Acum.)</th><th>Subtotal</th><th>IGV</th><th>Total (S/)</th><th>Estado</th></tr></thead>
-                <tbody>${valorizaciones.map(v => `<tr>
-                    <td>#${v.numero || v.idValorizacion}</td><td>#${v.idObra}</td><td>${esc(v.periodo)}</td><td>${esc(v.fechaEmision)}</td>
+                <tbody>${filasOVacio(valorizaciones, v => `<tr>
+                    <td>N° ${v.numero || v.idValorizacion}</td><td>${recortado(nombreObra(v.idObra), esc)}</td><td>${esc(v.periodo)}</td><td>${fecha(v.fechaEmision)}</td>
                     <td>${Number(v.porcentajeAvancePeriodo).toFixed(2)}% (${Number(v.avanceAcumulado || 0).toFixed(2)}%)</td>
-                    <td>S/ ${Number(v.subtotal || 0).toFixed(2)}</td><td>S/ ${Number(v.igv || 0).toFixed(2)}</td>
-                    <td><strong>S/ ${Number(v.montoValorizado).toFixed(2)}</strong></td>
+                    <td>${soles(v.subtotal || 0)}</td><td>${soles(v.igv || 0)}</td>
+                    <td><strong>${soles(v.montoValorizado)}</strong></td>
                     <td><span class="badge ${v.estado === 'PAGADA' ? 'badge-ok' : v.estado === 'FACTURADA' ? 'badge-info' : 'badge-warn'}">${esc(v.estado)}</span></td>
-                </tr>`).join('')}</tbody>
+                </tr>`, 9, 'Aún no hay valorizaciones registradas.')}</tbody>
             </table></div>
         </div>
         <div class="card">
             <h3>Comprobantes Internos CV01 y Enlaces de Pago (72h)</h3>
             <div class="table-wrap"><table>
                 <thead><tr><th>Serie-Número</th><th>Valorización</th><th>Emisión</th><th>Subtotal</th><th>IGV</th><th>Total</th><th>Vigencia Enlace</th><th>Estado</th><th>Acciones</th></tr></thead>
-                <tbody>${comprobantes.map(c => `<tr>
-                    <td><strong>${esc(c.serieNumero)}</strong></td><td>#${c.idValorizacion}</td><td>${esc(c.fechaEmision)}</td>
-                    <td>S/ ${Number(c.subtotal).toFixed(2)}</td><td>S/ ${Number(c.igv).toFixed(2)}</td><td>S/ ${Number(c.total).toFixed(2)}</td>
-                    <td>${c.venceEl ? esc(String(c.venceEl).replace('T', ' ').slice(0, 16)) : '-'}</td>
+                <tbody>${filasOVacio(comprobantes, c => `<tr>
+                    <td><strong>${esc(c.serieNumero)}</strong></td><td>${valMap.has(c.idValorizacion) ? `N° ${valMap.get(c.idValorizacion).numero || c.idValorizacion} · ${recortado(nombreObra(valMap.get(c.idValorizacion).idObra), esc, 20)}` : `N° ${c.idValorizacion}`}</td><td>${fecha(c.fechaEmision)}</td>
+                    <td>${soles(c.subtotal)}</td><td>${soles(c.igv)}</td><td>${soles(c.total)}</td>
+                    <td>${c.venceEl ? `${fecha(c.venceEl)} ${esc(String(c.venceEl).slice(11, 16))}` : '-'}</td>
                     <td><span class="badge ${c.estado === 'PAGADO' ? 'badge-ok' : 'badge-info'}">${esc(c.estado)}</span></td>
                     <td style="white-space:nowrap;">
                         <a class="btn btn-secondary btn-sm" href="/api/valorizaciones/comprobantes/${c.idComprobante}/pdf" target="_blank">PDF</a>
                         ${c.codigoPago ? `<button type="button" class="btn btn-secondary btn-sm" data-copylink="${esc(c.codigoPago)}">Copiar Link</button>` : ''}
                         ${esAdmin && c.estado === 'EMITIDO' ? `<button type="button" class="btn btn-primary btn-sm" data-renlink="${c.idComprobante}">Renovar 72h</button>` : ''}
                     </td>
-                </tr>`).join('')}</tbody>
+                </tr>`, 9, 'Aún no hay comprobantes emitidos.')}</tbody>
             </table></div>
         </div>`);
 
