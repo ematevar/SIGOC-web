@@ -1096,9 +1096,36 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .ia-estado.is-error, .ri-estado.is-error, .avisos-estado.is-error { background: var(--danger-bg); border-color: #fecaca; color: #7f1d1d; }
 
 /* Panel del asistente de factura con IA dentro de Compras */
-.ia-panel { margin-bottom: 1rem; padding: 0.875rem 1rem; background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
-.ia-panel-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; color: var(--navy); font-size: 0.875rem; }
-.ia-nota { display: block; margin-top: 0.625rem; color: var(--muted); font-size: 0.75rem; }
+/* Lectura de factura: franja horizontal dentro del registro de compra. */
+.ia-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 1rem; padding: 0 0 0.75rem; border-bottom: 1px solid var(--border); }
+.ia-panel-cab { color: var(--navy); font-size: 0.8125rem; }
+.ia-panel-cab .badge { display: none; }
+.ia-panel > .form-grid { display: flex; flex: 1 1 24rem; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+.ia-panel > .form-grid > .form-group:first-child { flex: 1 1 16rem; display: flex; justify-content: flex-end; }
+/* El texto largo de la etiqueta sigue disponible para lectores de pantalla. */
+.ia-panel label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ia-panel input[type="file"] { max-width: 24rem; height: auto; min-height: var(--control-h); padding: 0.375rem 0.5rem; font-size: 0.75rem; line-height: 1.5; }
+.ia-panel .ia-estado { flex-basis: 100%; margin: 0; }
+.ia-nota { display: block; flex-basis: 100%; color: var(--muted); font-size: 0.6875rem; }
+
+/* Registro de compra: cabecera en grilla pareja y detalle como tabla de líneas finas. */
+@media (min-width: 769px) {
+    #formCompra > .form-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    #formCompra > .form-grid > .form-group { grid-column: span 2; }
+    #formCompra > .form-grid > .form-group:nth-child(-n+2) { grid-column: span 3; }
+}
+#formCompra > .form-grid input, #formCompra > .form-grid select { width: 100%; }
+#formCompra .table-wrap { max-height: none; border: 0; border-top: 2px solid var(--navy); border-bottom: 1px solid var(--border-strong); border-radius: 0; }
+#formCompra th { background: transparent; border-bottom: 1px solid var(--border-strong); color: var(--muted); }
+#formCompra td { vertical-align: top; background: transparent; }
+#formCompra tbody tr:last-child td { border-bottom: 0; }
+#formCompra td:first-child { width: 42%; }
+#formCompra td input, #formCompra td select { width: 100%; }
+#formCompra :is(th, td):nth-child(4) { text-align: right; white-space: nowrap; }
+#formCompra :is(th, td):last-child { width: 1%; text-align: right; }
+#formCompra td.ci-sub { padding-top: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#formCompra td small { display: block; margin-top: 0.25rem; color: var(--muted); font-size: 0.6875rem; }
+#coTotalTxt { color: var(--navy); font-size: 1rem; font-variant-numeric: tabular-nums; }
 
 /* Reportes inteligentes: textos largos legibles y celdas de nivel con color */
 #riNotas { margin: 0.75rem 0; padding-left: 1.125rem; color: var(--text-soft); font-size: 0.78125rem; }
