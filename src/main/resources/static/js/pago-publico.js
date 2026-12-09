@@ -46,11 +46,38 @@
         return `${digitos.slice(0, 4).padEnd(4, '•')} •••• •••• ${digitos.slice(12, 16).padEnd(4, '•')}`;
     }
 
+    // Normaliza lo que se escribe sin borrar lo válido: solo dígitos en número, vencimiento y CVV.
+    const NORMALIZAR = {
+        cardNum: v => v.replaceAll(/\D/g, '').slice(0, 16).replaceAll(/(\d{4})(?=\d)/g, '$1 '),
+        cardExp: v => {
+            const d = v.replaceAll(/\D/g, '').slice(0, 4);
+            return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+        },
+        cardCvv: v => v.replaceAll(/\D/g, '').slice(0, 4),
+        cardHolder: v => v.replaceAll(/[^\p{L} .'-]/gu, '').slice(0, 120)
+    };
+
     function enlazarVistaTarjeta(idCampo, idVista, formatear) {
         const campo = document.getElementById(idCampo);
         campo.addEventListener?.('input', () => {
-            document.getElementById(idVista).textContent = formatear(campo.value);
+            const normalizar = NORMALIZAR[idCampo];
+            if (normalizar && normalizar(campo.value) !== campo.value) campo.value = normalizar(campo.value);
+            if (idVista) document.getElementById(idVista).textContent = formatear(campo.value);
         });
+    }
+
+    /** Validación previa al envío; el servidor vuelve a validar (Luhn, vigencia, intentos). */
+    function errorTarjeta() {
+        const numero = document.getElementById('cardNum').value.replaceAll(/\D/g, '');
+        const titular = document.getElementById('cardHolder').value.trim();
+        const vence = document.getElementById('cardExp').value.trim();
+        const cvv = document.getElementById('cardCvv').value.trim();
+        if (numero.length !== 16) return 'El número de tarjeta debe tener 16 dígitos.';
+        if (titular.length < 3) return 'Escribe el nombre del titular como aparece en la tarjeta.';
+        const m = /^(\d{2})\/(\d{2})$/.exec(vence);
+        if (!m || Number(m[1]) < 1 || Number(m[1]) > 12) return 'El vencimiento debe tener el formato MM/AA (ej. 12/28).';
+        if (!/^\d{3,4}$/.test(cvv)) return 'El CVV debe tener 3 o 4 dígitos.';
+        return null;
     }
 
     function mostrarMensaje(texto, tipo = 'ok') {
@@ -60,14 +87,22 @@
     }
 
     async function fetchJson(url, opts = {}) {
-        const res = await fetch(url, {
-            method: opts.method || 'GET',
-            headers: opts.body ? { 'Content-Type': 'application/json' } : {},
-            body: opts.body ? JSON.stringify(opts.body) : undefined
-        });
+        let res;
+        try {
+            res = await fetch(url, {
+                method: opts.method || 'GET',
+                headers: opts.body ? { 'Content-Type': 'application/json' } : {},
+                body: opts.body ? JSON.stringify(opts.body) : undefined
+            });
+        } catch {
+            throw new Error('No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo; no se realizó ningún cobro nuevo.');
+        }
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-            throw new Error(data.mensaje || data.error || 'No se pudo procesar la solicitud.');
+            const respaldo = res.status >= 500
+                ? 'El servicio de pagos no está disponible en este momento. Inténtalo de nuevo en unos minutos.'
+                : 'No se pudo procesar la solicitud.';
+            throw new Error(data.mensaje || data.error || respaldo);
         }
         return data;
     }
@@ -216,7 +251,14 @@
 
     document.getElementById('formTarjetaPublica').onsubmit = async (e) => {
         e.preventDefault();
-        const restaurar = marcarProcesando(document.getElementById('btnPagarTarjeta'), document.getElementById('pubPagarTexto'));
+        const btnPagar = document.getElementById('btnPagarTarjeta');
+        if (btnPagar.disabled) return;
+        const invalido = errorTarjeta();
+        if (invalido) {
+            mostrarMensaje(invalido, 'error');
+            return;
+        }
+        const restaurar = marcarProcesando(btnPagar, document.getElementById('pubPagarTexto'));
         try {
             const pago = await fetchJson(`/api/public/pagos/${encodeURIComponent(codigoPago)}/simulada`, {
                 method: 'POST',
@@ -260,6 +302,7 @@
     enlazarVistaTarjeta('cardNum', 'pubTarjetaNumero', enmascararTarjeta);
     enlazarVistaTarjeta('cardHolder', 'pubTarjetaTitular', valor => valor.trim().toUpperCase() || 'JUAN PEREZ');
     enlazarVistaTarjeta('cardExp', 'pubTarjetaVence', valor => valor.trim() || '12/28');
+    enlazarVistaTarjeta('cardCvv', null, valor => valor);
 
     cargarDetalle().catch(console.error);
 })();
