@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# Espejo de Maven Central: los runners fallan al descargar de repo.maven.apache.org.
+env:
+  MAVEN_MIRROR: https://maven-central.storage-download.googleapis.com/maven2
+  MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
+
 concurrency:
   group: ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
@@ -58,14 +63,7 @@ jobs:
           key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
 
       - name: Preparar Maven con reintentos
-        run: |
-          chmod +x ./mvnw
-          for intento in 1 2 3 4 5; do
-            if ./mvnw --version --batch-mode; then exit 0; fi
-            echo "Intento $intento fallido al preparar Maven"
-            if [ "$intento" -lt 5 ]; then sleep $((intento * 20)); fi
-          done
-          exit 1
+        run: bash scripts/preparar-maven.sh
 
       - name: Compilar y ejecutar pruebas unitarias e integración (Surefire + Failsafe)
         run: |
@@ -104,11 +102,11 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+      - name: Preparar Maven con reintentos
+        run: bash scripts/preparar-maven.sh ms-inteligencia
       - name: Compilar y probar
         working-directory: ms-inteligencia
-        run: |
-          chmod +x ./mvnw
-          ./mvnw clean verify --batch-mode
+        run: ./mvnw clean verify --batch-mode
       - name: Exigir pruebas ejecutadas sin omisiones
         run: python scripts/operaciones/verificar-pruebas.py ms-inteligencia
       - name: Conservar resultados del servicio
@@ -132,11 +130,11 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+      - name: Preparar Maven con reintentos
+        run: bash scripts/preparar-maven.sh ms-notificaciones
       - name: Compilar y probar
         working-directory: ms-notificaciones
-        run: |
-          chmod +x ./mvnw
-          ./mvnw clean verify --batch-mode
+        run: ./mvnw clean verify --batch-mode
       - name: Exigir pruebas ejecutadas sin omisiones
         run: python scripts/operaciones/verificar-pruebas.py ms-notificaciones
       - name: Conservar resultados del servicio
@@ -160,11 +158,11 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+      - name: Preparar Maven con reintentos
+        run: bash scripts/preparar-maven.sh ms-analitica
       - name: Compilar y probar
         working-directory: ms-analitica
-        run: |
-          chmod +x ./mvnw
-          ./mvnw clean verify --batch-mode
+        run: ./mvnw clean verify --batch-mode
       - name: Exigir pruebas ejecutadas sin omisiones
         run: python scripts/operaciones/verificar-pruebas.py ms-analitica
       - name: Conservar resultados del servicio

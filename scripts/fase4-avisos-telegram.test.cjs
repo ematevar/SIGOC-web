@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const raiz = path.resolve(__dirname, '..');
 const fuente = fs.readFileSync(path.join(raiz, 'src/main/resources/static/js/capabilities/notificaciones/telegram.js'), 'utf8');
 
-function preparar(respuestas) {
+function preparar(respuestas, opciones = {}) {
     const contexto = vm.createContext({});
     vm.runInContext(fuente.replace('export function', 'function'), contexto);
     const elementos = {};
@@ -24,7 +24,7 @@ function preparar(respuestas) {
         llamadas.push([opciones?.method ?? 'GET', ruta, opciones?.body]);
         return respuestas.shift();
     };
-    contexto.iniciarAvisosTelegram({api, documento});
+    contexto.iniciarAvisosTelegram({api, documento, ...opciones});
     return {elementos, llamadas};
 }
 
@@ -57,4 +57,17 @@ test('sin servicio configurado no ofrece acciones', async () => {
     await elementos.btnAvisos.onclick();
     assert.equal(elementos.btnAvisosVincular.ocultos, true);
     assert.match(elementos.avisosEstado.textContent, /no están configurados/);
+});
+
+test('solo quien puede ve el envio de alertas, y el boton informa cuantas salieron', async () => {
+    const sinPermiso = preparar([{disponible: true, vinculado: true}]);
+    await sinPermiso.elementos.btnAvisos.onclick();
+    assert.equal(sinPermiso.elementos.btnAvisosAlertas.ocultos, true);
+
+    const {elementos, llamadas} = preparar([{disponible: true, vinculado: true}, {encolados: 3}], {puedeEnviarAlertas: true});
+    await elementos.btnAvisos.onclick();
+    assert.equal(elementos.btnAvisosAlertas.ocultos, false);
+    await elementos.btnAvisosAlertas.onclick();
+    assert.deepEqual(llamadas.at(-1), ['POST', '/api/notificaciones/alertas', undefined]);
+    assert.match(elementos.avisosEstado.textContent, /^3 aviso/);
 });

@@ -93,7 +93,9 @@ async function nuevaPagina(context) {
     });
     page.on('pageerror', e => informe.page_errors.push(String(e)));
     page.on('response', r => {
-        if (r.url().includes('/api/') && r.status() >= 500) informe.api_errors.push({
+        // El tablero consulta la analítica al entrar; sin ms-analitica el 503 es la degradación esperada.
+        const analiticaApagada = r.status() === 503 && r.url().includes('/api/reportes-inteligentes?');
+        if (r.url().includes('/api/') && r.status() >= 500 && !analiticaApagada) informe.api_errors.push({
             url: r.url().replace(base, ''), status: r.status()
         });
         if (r.url().includes('/js/')) informe.assets.push({

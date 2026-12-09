@@ -30,7 +30,7 @@ Las decisiones de snapshots y normalizacion estan en
 
 | Módulo | Requisitos | Casos de Uso / Endpoints |
 |---|---|---|
-| Seguridad y Usuarios | RF-01, RF-02, RNF-06, RNF-07 | Login con CAPTCHA de un solo uso, PBKDF2-SHA256 (`PBKDF2$600000$...`), bloqueo tras 5 intentos fallidos, cambio obligatorio de clave inicial, revalidación de sesión contra BD + CSRF y CRUD de usuarios con roles `ADMIN`, `RESIDENTE`, `ALMACENERO`, `CONTADOR` (`/api/auth`, `/api/usuarios`, `/api/roles`) |
+| Seguridad y Usuarios | RF-01, RF-02, RNF-06, RNF-07 | Login con CAPTCHA de un solo uso, PBKDF2-SHA256 (`PBKDF2$600000$...`), bloqueo tras 5 intentos fallidos, cambio obligatorio de clave inicial, revalidación de sesión contra BD + CSRF y CRUD de usuarios con roles `ADMIN`, `GERENTE`, `RESIDENTE`, `ALMACENERO`, `CONTADOR` (`/api/auth`, `/api/usuarios`, `/api/roles`) |
 | Obras, Partidas y Clientes | RF-03, RF-04 | CRUD Obras con FK `id_cliente`, inmutabilidad de obras finalizadas, Partidas por obra con validación de suma de pesos ≤ 100%, bloqueo de edición de obra/unidad con movimientos y asignación de materiales presupuestados (`/api/obras`, `/api/partidas`, `/api/clientes`) |
 | Avances Físicos | RF-05 | Registro de avances por partida y cálculo ponderado acumulado sobre peso presupuestal (`/api/avances`) |
 | Materiales, Proveedores, Compras y Consumos | RF-06, RF-07, RF-08, RF-09 | Catálogo con alertas de stock mínimo, compras multi-ítem por comprobante con egreso automático `Material`, consumos con bloqueo pesimista de stock (`/api/materiales`, `/api/proveedores`, `/api/compras`, `/api/consumos`) |

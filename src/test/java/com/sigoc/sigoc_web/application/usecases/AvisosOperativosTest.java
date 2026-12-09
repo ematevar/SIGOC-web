@@ -1,6 +1,8 @@
 package com.sigoc.sigoc_web.application.usecases;
 
 import com.sigoc.sigoc_web.domain.models.RolSistema;
+import com.sigoc.sigoc_web.domain.models.UsuarioSesion;
+import com.sigoc.sigoc_web.shared.kernel.exceptions.AccesoDenegadoException;
 import com.sigoc.sigoc_web.modules.abastecimiento.api.ConsultaAlertasStockApi.AlertaStock;
 import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.support.notificaciones.application.EmitirAvisosOperativos;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -49,6 +52,38 @@ class AvisosOperativosTest {
         verify(mensajeria).enviar(List.of("usuario:2"), "obra-plazo:1:2026-11-30",
                 "SIGOC: la obra Puente superó su fecha de fin planificada (2026-11-30).");
         verify(mensajeria, times(2)).enviar(anyList(), anyString(), anyString());
+    }
+
+    @Test
+    void elEnvioAPedidoRepiteLasAlertasConUnaClavePorMinuto() {
+        when(mensajeria.disponible()).thenReturn(true);
+        when(mensajeria.enviar(anyList(), anyString(), anyString())).thenReturn(1);
+
+        assertEquals(2, avisos().emitirAhora(actor(RolSistema.GERENTE)));
+
+        verify(mensajeria).enviar(anyList(), eq("stock:7:2026-12-05:manual-202612051500"), anyString());
+        verify(mensajeria).enviar(anyList(), eq("obra-plazo:1:2026-11-30:manual-202612051500"), anyString());
+    }
+
+    @Test
+    void soloGerenciaPuedeEnviarAlertasAPedido() {
+        assertThrows(AccesoDenegadoException.class, () -> avisos().emitirAhora(actor(RolSistema.CONTADOR)));
+        verifyNoInteractions(mensajeria);
+    }
+
+    @Test
+    void elAvisoDePagoNoIncluyeMontos() {
+        when(mensajeria.disponible()).thenReturn(true);
+        when(mensajeria.enviar(anyList(), anyString(), anyString())).thenReturn(2);
+
+        assertEquals(2, avisos().pagoRegistrado(31, "Puente"));
+
+        verify(mensajeria).enviar(List.of("usuario:2", "usuario:5"), "pago:31",
+                "SIGOC: se registró un pago de la obra Puente. Revisa el detalle en Pasarela de Pagos.");
+    }
+
+    private static UsuarioSesion actor(RolSistema rol) {
+        return new UsuarioSesion(2, "prueba", "Prueba", rol, false);
     }
 
     @Test

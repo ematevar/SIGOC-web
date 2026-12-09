@@ -1,6 +1,9 @@
 import {montarHtmlSeguro} from '../../core/dom-seguro.js?v=fase3';
 /** Vista de la capacidad con dependencias explicitas y revision de navegacion. */
 export function crearVistaPagos({api,sesion,moduleContainer,esVistaActual=()=>true,mostrarAlerta}){
+const formatoImporte = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const importe = valor => formatoImporte.format(Number(valor || 0));
+const soles = valor => `S/ ${importe(valor)}`;
 async function renderPagos() {
     const [obras, valorizaciones, comprobantes, pagos, tipoCambio] = await Promise.all([
         api('/api/obras'), api('/api/valorizaciones'), api('/api/valorizaciones/comprobantes'),
@@ -9,6 +12,8 @@ async function renderPagos() {
     const valsNoPagadas = valorizaciones.filter(v => v.estado !== 'PAGADA');
     const compsEmitidos = comprobantes.filter(c => c.estado === 'EMITIDO');
     const esFinanzas = sesion.rol === 'CONTADOR';
+    const nombreObra = id => obras.find(o => o.idObra === id)?.nombre || `Obra #${id}`;
+    const serieComprobante = id => comprobantes.find(c => c.idComprobante === id)?.serieNumero || `#${id}`;
 
     if(!esVistaActual())return;
     montarHtmlSeguro(moduleContainer, `
@@ -25,8 +30,9 @@ async function renderPagos() {
                 <div id="tcBotonContenedor" class="form-group"></div>
             </form>
         </div>
-        <div class="card">
-            <h3>Registro / Conciliación Interna de Pagos (Genera Ingreso Automático)</h3>
+        ${esFinanzas ? `<div class="card">
+            <h3>Conciliar pago recibido</h3>
+            <p class="dash-note">Registra un cobro que la empresa ya recibió y genera el ingreso. No cobra al cliente: para cobrar en línea, comparte el enlace de pago desde Valorizaciones.</p>
             <form id="formPago" class="form-grid">
                 <div class="form-group"><label for="pgObra">Obra Destino *</label>
                     <select id="pgObra"></select>
@@ -38,17 +44,18 @@ async function renderPagos() {
                     <select id="pgComp"><option value="">-- Ninguno --</option></select>
                 </div>
                 <div class="form-group"><label for="pgMonto">Monto (S/) *</label><input id="pgMonto" type="number" step="0.01" min="0.01" required></div>
-                <div class="form-group"><label for="pgMetodo">Método</label>
+                <div class="form-group"><label for="pgMetodo">Medio por el que se recibió</label>
                     <select id="pgMetodo">
-                        <option value="TARJETA_SIMULADA">Tarjeta Simulada</option>
-                        <option value="TRANSFERENCIA_SIMULADA">Transferencia Simulada</option>
-                        <option value="PAYPAL_SANDBOX">PayPal Sandbox</option>
+                        <option value="TRANSFERENCIA_BANCARIA">Transferencia bancaria</option>
+                        <option value="DEPOSITO_BANCARIO">Depósito en cuenta</option>
+                        <option value="CHEQUE">Cheque</option>
+                        <option value="EFECTIVO">Efectivo</option>
                     </select>
                 </div>
                 <div class="form-group"><label for="pgCodigo">Cód. Operación (Opcional)</label><input id="pgCodigo" placeholder="Autogenerado si vacío"></div>
-                <div class="form-group"><button type="submit" class="btn btn-success">Aprobar y Registrar Pago</button></div>
+                <div class="form-group"><button type="submit" class="btn btn-success">Conciliar pago</button></div>
             </form>
-        </div>
+        </div>` : ''}
         <div class="card">
             <h3>Historial de Pagos y Auditoría de Pasarela</h3>
             <div class="table-wrap"><table>
@@ -74,29 +81,7 @@ async function renderPagos() {
         document.getElementById('tcBotonContenedor').appendChild(btnTc);
     }
 
-    const selObra = document.getElementById('pgObra');
-    obras.filter(o => o.operable).forEach(o => {
-        const opt = document.createElement('option');
-        opt.value = o.idObra;
-        opt.textContent = o.nombre;
-        selObra.appendChild(opt);
-    });
-
-    const selVal = document.getElementById('pgVal');
-    valsNoPagadas.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.idValorizacion;
-        opt.textContent = `N° ${v.numero || v.idValorizacion} · Obra #${v.idObra} · ${v.periodo} (S/ ${Number(v.montoValorizado).toFixed(2)})`;
-        selVal.appendChild(opt);
-    });
-
-    const selComp = document.getElementById('pgComp');
-    compsEmitidos.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.idComprobante;
-        opt.textContent = `#${c.idComprobante} · ${c.serieNumero} (S/ ${Number(c.total).toFixed(2)})`;
-        selComp.appendChild(opt);
-    });
+    if (esFinanzas) montarConciliacion();
 
     const tbody = document.getElementById('tablaPagosBody');
     pagos.forEach(p => {
@@ -106,10 +91,10 @@ async function renderPagos() {
         tdId.textContent = String(p.idPago);
 
         const tdObra = document.createElement('td');
-        tdObra.textContent = `#${p.idObra}`;
+        tdObra.textContent = nombreObra(p.idObra);
 
         const tdComp = document.createElement('td');
-        tdComp.textContent = p.idComprobante ? `#${p.idComprobante}` : '-';
+        tdComp.textContent = p.idComprobante ? serieComprobante(p.idComprobante) : '-';
 
         const tdIng = document.createElement('td');
         tdIng.textContent = p.idIngresoGenerado ? `#${p.idIngresoGenerado}` : '-';
@@ -123,10 +108,10 @@ async function renderPagos() {
         tdCod.appendChild(strongCod);
 
         const tdMonto = document.createElement('td');
-        tdMonto.textContent = `S/ ${Number(p.monto).toFixed(2)}`;
+        tdMonto.textContent = soles(p.monto);
 
         const tdCobro = document.createElement('td');
-        tdCobro.textContent = p.montoCobro ? `${Number(p.montoCobro).toFixed(2)} ${p.monedaCobro || 'PEN'}` : '-';
+        tdCobro.textContent = p.montoCobro ? `${importe(p.montoCobro)} ${p.monedaCobro || 'PEN'}` : '-';
 
         const tdTarj = document.createElement('td');
         tdTarj.textContent = p.ultimos4 ? `${p.marcaTarjeta || ''} *${p.ultimos4}` : '-';
@@ -156,6 +141,22 @@ async function renderPagos() {
         };
     }
 
+    // Solo Contabilidad tiene el permiso PROCESAR_PAGO; los demás roles consultan el historial.
+    function montarConciliacion() {
+    const agregarOpcion = (select, valor, texto) => {
+        const opt = document.createElement('option');
+        opt.value = valor;
+        opt.textContent = texto;
+        select.appendChild(opt);
+    };
+    const selObra = document.getElementById('pgObra');
+    obras.filter(o => o.operable).forEach(o => agregarOpcion(selObra, o.idObra, o.nombre));
+    const selVal = document.getElementById('pgVal');
+    valsNoPagadas.forEach(v => agregarOpcion(selVal, v.idValorizacion,
+        `N° ${v.numero || v.idValorizacion} · ${nombreObra(v.idObra)} · ${v.periodo} (${soles(v.montoValorizado)})`));
+    const selComp = document.getElementById('pgComp');
+    compsEmitidos.forEach(c => agregarOpcion(selComp, c.idComprobante, `${c.serieNumero} (${soles(c.total)})`));
+
     document.getElementById('pgVal').onchange = (e) => {
         const v = valsNoPagadas.find(x => x.idValorizacion == e.target.value);
         if (v) {
@@ -180,22 +181,29 @@ async function renderPagos() {
         e.preventDefault();
         const idVal = document.getElementById('pgVal').value;
         const idComp = document.getElementById('pgComp').value;
+        const idObra = Number(document.getElementById('pgObra').value);
+        const monto = Number(document.getElementById('pgMonto').value);
+        const resumen = [`Obra: ${nombreObra(idObra)}`,
+            idComp ? `Comprobante: ${serieComprobante(Number(idComp))}` : null,
+            `Monto: ${soles(monto)}`].filter(Boolean).join('\n');
+        if (globalThis.confirm && !globalThis.confirm(`¿Conciliar este pago?\n\n${resumen}\n\nSe creará el ingreso y no podrá deshacerse desde esta pantalla.`)) return;
         try {
             const p = await api('/api/pagos', {
                 method: 'POST',
                 body: {
-                    idObra: Number(document.getElementById('pgObra').value),
+                    idObra,
                     idValorizacion: idVal ? Number(idVal) : null,
                     idComprobante: idComp ? Number(idComp) : null,
-                    monto: Number(document.getElementById('pgMonto').value),
+                    monto,
                     metodoPago: document.getElementById('pgMetodo').value,
                     codigoOperacion: document.getElementById('pgCodigo').value.trim() || null
                 }
             });
-            mostrarAlerta(`Pago aprobado (${p.codigoOperacion}). Ingreso automático #${p.idIngresoGenerado} creado.`);
+            mostrarAlerta(`Pago conciliado (${p.codigoOperacion}). Ingreso automático #${p.idIngresoGenerado} creado.`);
             await renderPagos();
         } catch (err) { mostrarAlerta(err.message, 'error'); }
     };
+    }
 }
 
 // Cambio de contraseña y cierre de sesión

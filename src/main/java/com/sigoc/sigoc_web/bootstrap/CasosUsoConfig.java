@@ -210,8 +210,9 @@ public class CasosUsoConfig {
 
     @Bean
     public ConsolidacionPago consolidacionPago(PagoPort pagos,RegistroFinancieroPorOrigen registro,
-            ComprobantePort comprobantes,ValorizacionPort valorizaciones,Clock clock){
-        return new ConsolidacionPago(pagos,registro,comprobantes,valorizaciones,clock);
+            ComprobantePort comprobantes,ValorizacionPort valorizaciones,Clock clock,
+            com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.AvisoPagoPort aviso){
+        return new ConsolidacionPago(pagos,registro,comprobantes,valorizaciones,clock,aviso);
     }
 
     @Bean

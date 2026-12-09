@@ -40,8 +40,29 @@ async function cargarCaptcha() {
 
 btnRefresh.addEventListener('click', cargarCaptcha);
 
+// El CAPTCHA es de un solo uso: un segundo envío (doble clic o doble Enter) sería rechazado
+// y mostraría un error aunque el primero ya haya iniciado la sesión.
+const btnLogin = document.getElementById('btnLogin');
+let enviando = false;
+
+function bloquearEnvio(activo) {
+    enviando = activo;
+    if (!btnLogin) return;
+    btnLogin.disabled = activo;
+    btnLogin.textContent = activo ? 'Ingresando…' : 'Ingresar al sistema';
+}
+
+// Al volver con el botón "atrás", el navegador restaura la página tal como quedó.
+window.addEventListener?.('pageshow', e => {
+    if (!e.persisted) return;
+    bloquearEnvio(false);
+    cargarCaptcha().catch(console.error);
+});
+
 loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (enviando) return;
+    bloquearEnvio(true);
     loginError.classList.add('hidden');
     const usuario = document.getElementById('username').value.trim();
     const clave = document.getElementById('password').value;
@@ -63,12 +84,15 @@ loginForm.addEventListener('submit', async (e) => {
             loginError.textContent = msg;
             loginError.classList.remove('hidden');
             await cargarCaptcha();
+            bloquearEnvio(false);
             return;
         }
+        // Sigue bloqueado: la página siguiente todavía está cargando.
         window.location.href = new URLSearchParams(window.location.search).get('destino') === 'marcar-asistencia' ? '/marcar-asistencia' : '/';
     } catch {
         loginError.textContent = 'Error de conexión con el servidor.';
         loginError.classList.remove('hidden');
+        bloquearEnvio(false);
     }
 });
 

@@ -79,6 +79,7 @@ POST /api/finanzas/ingresos
 POST /api/finanzas/planillas/cerrar
 POST /api/ia/facturas/lecturas
 POST /api/materiales
+POST /api/notificaciones/alertas
 POST /api/notificaciones/vinculo
 POST /api/notificaciones/vinculo/prueba
 POST /api/obras
