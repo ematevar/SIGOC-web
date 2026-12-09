@@ -21,7 +21,7 @@ com.sigoc.sigoc_web
 ```
 
 SIGOC es un **monolito modular**. Las fronteras de datos y la extraccion futura
-estan documentadas en [ADR-001](docs/adr/ADR-001-fronteras-datos-y-extraccion.md).
+estan documentadas en [ADR-007](docs/adr/ADR-007-fronteras-datos-y-extraccion.md) (índice en [docs/adr](docs/adr/README.md)).
 Las decisiones de snapshots y normalizacion estan en
 [arquitectura de datos](docs/arquitectura-datos-normalizacion.md).
 

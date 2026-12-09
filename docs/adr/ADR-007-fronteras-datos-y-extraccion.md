@@ -1,4 +1,4 @@
-# ADR-001: fronteras de datos y extracción gradual
+# ADR-007: fronteras de datos y extracción gradual
 
 Estado: aceptado para el monolito modular; integración distribuida propuesta,
 todavía no implementada. Fecha: 2026-12-03.
