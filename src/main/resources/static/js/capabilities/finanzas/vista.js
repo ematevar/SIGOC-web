@@ -20,9 +20,9 @@ async function renderFinanzas() {
             <button class="btn btn-secondary btn-sm" data-ftab="egr">Egresos (RF-15)</button>
         </div>
 
-${movimientos.htmlIngresos(obrasOpt,ingresos)}
+${movimientos.htmlIngresos(obrasOpt,ingresos,obras)}
 ${planilla.htmlPlanilla(obrasOpt,cierres)}
-${movimientos.htmlEgresos(obrasOpt,egresos)}
+${movimientos.htmlEgresos(obrasOpt,egresos,obras)}
 `);
 
     enlazarSaldos(ingresos,egresos);
