@@ -1,6 +1,9 @@
 # Etapa 1: Build con Maven y Java 21
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
+# Espejo opcional de Maven Central (lo usa CI); sin el argumento no cambia nada.
+ARG MAVEN_MIRROR
+RUN if [ -n "$MAVEN_MIRROR" ]; then printf '<settings><mirrors><mirror><id>espejo-central</id><mirrorOf>central</mirrorOf><url>%s</url></mirror></mirrors></settings>' "$MAVEN_MIRROR" > "$MAVEN_HOME/conf/settings.xml"; fi
 COPY pom.xml .
 # Modelos faciales (verificados por SHA-256) antes del código para reutilizar la capa
 COPY scripts/descargar-modelos-faciales.sh scripts/

@@ -15,7 +15,7 @@ services:
     volumes: [mysql-datos:/var/lib/mysql]
   web:
     image: "sigoc-ensayo-web:${ENSAYO_TAG:?}"
-    build: .
+    build: {context: ., args: {MAVEN_MIRROR: "${MAVEN_MIRROR:-}"}}
     environment:
       DB_URL: jdbc:mysql://mysql:3306/sigoc_ensayo
       DB_USERNAME: sigoc
@@ -46,17 +46,17 @@ services:
     stop_grace_period: 30s
   ms-inteligencia:
     image: "sigoc-ensayo-inteligencia:${ENSAYO_TAG}"
-    build: ./ms-inteligencia
+    build: {context: ./ms-inteligencia, args: {MAVEN_MIRROR: "${MAVEN_MIRROR:-}"}}
     environment:
       SERVICIO_CLAVE_INTERNA: "${ENSAYO_IA_KEY}"
   ms-analitica:
     image: "sigoc-ensayo-analitica:${ENSAYO_TAG}"
-    build: ./ms-analitica
+    build: {context: ./ms-analitica, args: {MAVEN_MIRROR: "${MAVEN_MIRROR:-}"}}
     environment:
       ANALITICA_CLAVE_INTERNA: "${ENSAYO_ANALITICA_KEY}"
   ms-notificaciones:
     image: "sigoc-ensayo-notificaciones:${ENSAYO_TAG}"
-    build: ./ms-notificaciones
+    build: {context: ./ms-notificaciones, args: {MAVEN_MIRROR: "${MAVEN_MIRROR:-}"}}
     environment:
       NOTIFICACIONES_CLAVE_INTERNA: "${ENSAYO_NOTIFICACIONES_KEY}"
       NOTIFICACIONES_TELEGRAM_ACTIVO: 'false'

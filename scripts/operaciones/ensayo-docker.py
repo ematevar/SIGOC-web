@@ -80,7 +80,7 @@ def main():
                     if intento == 3:
                         raise
                     print(f'Intento {intento} de construcción fallido: ' + str(error)[-1500:], flush=True)
-                    time.sleep(intento * 30)
+                    time.sleep(intento * 10)
         def mark(name):
             steps.append({'nombre': name, 'passed': True})
             print('OK: ' + name, flush=True)

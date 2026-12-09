@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# Espejo de Maven Central: los runners fallan al descargar de repo.maven.apache.org.
+env:
+  MAVEN_MIRROR: https://maven-central.storage-download.googleapis.com/maven2
+  MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
+
 concurrency:
   group: ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
