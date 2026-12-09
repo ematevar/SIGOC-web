@@ -20,6 +20,9 @@ public final class PoliticaAcceso {
         // Auditoría inmutable (solo GERENTE)
         CONSULTAR_AUDITORIA(RolSistema.GERENTE),
 
+        // Avisos operativos por Telegram a pedido
+        ENVIAR_ALERTAS(RolSistema.GERENTE),
+
         // Dirección de obras y clientes
         GESTIONAR_CLIENTES(RolSistema.GERENTE),
         VER_CLIENTES(RolSistema.GERENTE, RolSistema.RESIDENTE, RolSistema.CONTADOR),

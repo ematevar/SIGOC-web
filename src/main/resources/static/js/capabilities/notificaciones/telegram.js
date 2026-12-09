@@ -1,5 +1,5 @@
 // Vinculacion de la cuenta propia con Telegram. El servidor decide el destinatario por la sesion.
-export function iniciarAvisosTelegram({api, documento, alAbrir}) {
+export function iniciarAvisosTelegram({api, documento, alAbrir, puedeEnviarAlertas = false}) {
     const el = id => documento.getElementById(id);
     if (!el('btnAvisos')) return;
     const mostrar = (id, visible) => el(id).classList.toggle('hidden', !visible);
@@ -10,7 +10,7 @@ export function iniciarAvisosTelegram({api, documento, alAbrir}) {
     };
 
     function ocultarAcciones() {
-        for (const id of ['avisosEnlace', 'btnAvisosVincular', 'btnAvisosComprobar', 'btnAvisosPrueba', 'btnAvisosQuitar']) {
+        for (const id of ['avisosEnlace', 'btnAvisosVincular', 'btnAvisosComprobar', 'btnAvisosPrueba', 'btnAvisosQuitar', 'btnAvisosAlertas']) {
             mostrar(id, false);
         }
         el('avisosEnlace').removeAttribute('href');
@@ -30,6 +30,7 @@ export function iniciarAvisosTelegram({api, documento, alAbrir}) {
         mostrar('btnAvisosVincular', !estado.vinculado);
         mostrar('btnAvisosPrueba', estado.vinculado);
         mostrar('btnAvisosQuitar', estado.vinculado);
+        mostrar('btnAvisosAlertas', puedeEnviarAlertas);
     }
 
     // Evita dobles clics mientras responde el servidor y muestra el error sin cerrar el modal.
@@ -70,6 +71,13 @@ export function iniciarAvisosTelegram({api, documento, alAbrir}) {
         decir(resultado.enviado ? 'Mensaje de prueba en camino: revisa Telegram en tu celular o computadora.' : 'No se pudo encolar el mensaje de prueba.',
             resultado.enviado ? 'is-ok' : 'is-error');
     }, 'btnAvisosPrueba');
+    el('btnAvisosAlertas').onclick = intentar(async () => {
+        decir('Enviando alertas...', 'is-cargando');
+        const {encolados} = await api('/api/notificaciones/alertas', {method: 'POST'});
+        decir(encolados > 0 ? `${encolados} aviso(s) en camino por Telegram.`
+            : 'No se envió nada: no hay alertas vigentes, ya se enviaron hace menos de un minuto o ningún destinatario vinculó Telegram.',
+        encolados > 0 ? 'is-ok' : 'is-alerta');
+    }, 'btnAvisosAlertas');
     el('btnAvisosQuitar').onclick = intentar(async () => {
         await api('/api/notificaciones/vinculo', {method: 'DELETE'});
         await refrescar();

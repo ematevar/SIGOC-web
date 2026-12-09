@@ -458,7 +458,7 @@ document.addEventListener?.('keydown', e => {
 });
 globalThis.window?.matchMedia?.('(max-width: 900px)').addEventListener?.('change', () => alternarMenu(false));
 btnCancelarClave.onclick = () => modalClave.classList.add('hidden');
-iniciarAvisosTelegram({ api, documento: document, alAbrir: () => alternarMenu(false) });
+iniciarAvisosTelegram({ api, documento: document, alAbrir: () => alternarMenu(false), puedeEnviarAlertas: sesion.rol === 'GERENTE' });
 
 document.getElementById('formClave').onsubmit = async (e) => {
     e.preventDefault();

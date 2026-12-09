@@ -388,7 +388,7 @@ td .btn + .btn { margin-left: 0.25rem; }
 
 .modal-title { margin: 0 0 0.25rem; font-size: 1rem; }
 .modal-desc { margin: 0 0 1rem; font-size: 0.8125rem; color: var(--muted); }
-.modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.125rem; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 1.125rem; }
 
 /* ==========================================================================
    Estructura de la aplicación

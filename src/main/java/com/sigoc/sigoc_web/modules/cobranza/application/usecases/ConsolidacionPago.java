@@ -3,6 +3,7 @@ import com.sigoc.sigoc_web.modules.cobranza.domain.models.Comprobante;
 import com.sigoc.sigoc_web.modules.obras.api.ObraVista;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Pago;
 import com.sigoc.sigoc_web.modules.cobranza.domain.models.Valorizacion;
+import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.AvisoPagoPort;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.ComprobantePort;
 import com.sigoc.sigoc_web.modules.finanzas.api.RegistroFinancieroPorOrigen;
 import com.sigoc.sigoc_web.modules.cobranza.domain.ports.out.PagoPort;
@@ -20,10 +21,16 @@ public final class ConsolidacionPago {
     private final ComprobantePort comprobantePort;
     private final ValorizacionPort valorizacionPort;
     private final Clock clock;
+    private final AvisoPagoPort aviso;
     public ConsolidacionPago(PagoPort pagoPort,RegistroFinancieroPorOrigen registroFinanciero,
             ComprobantePort comprobantePort,ValorizacionPort valorizacionPort,Clock clock){
+        this(pagoPort,registroFinanciero,comprobantePort,valorizacionPort,clock,(idPago,obra)->{});
+    }
+    public ConsolidacionPago(PagoPort pagoPort,RegistroFinancieroPorOrigen registroFinanciero,
+            ComprobantePort comprobantePort,ValorizacionPort valorizacionPort,Clock clock,AvisoPagoPort aviso){
         this.pagoPort=pagoPort;this.registroFinanciero=registroFinanciero;
         this.comprobantePort=comprobantePort;this.valorizacionPort=valorizacionPort;this.clock=clock;
+        this.aviso=aviso;
     }
     public Pago consolidar(ObraVista obra, Valorizacion val,
                                       Comprobante comp, BigDecimal montoPen, String metodo, String codigoOp,
@@ -65,6 +72,7 @@ public final class ConsolidacionPago {
             val.setEstado("PAGADA");
             valorizacionPort.guardar(val);
         }
+        aviso.pagoRegistrado(pagoGuardado.getIdPago(), obra.getNombre());
         return pagoGuardado;
     }
 }
