@@ -76,6 +76,7 @@ export async function montarTableroGerencial({api,contenedor,esc,hoyIso,esVistaA
                 <div class="control-calidad" role="note">Carga social: ${Number(datos.factorCargaSocial).toFixed(2)} × planilla base. Sin imputar: <strong>${soles(sinImputar)}</strong>.
                 ${sinImputar>0?'El CPI por partida es provisional hasta completar la imputación.':''}
                 ${global.provisional?'Planificación incompleta: faltan fechas o pesos para interpretar los indicadores.':''}</div>
+                <section class="card"><h3>Riesgo de atraso y anomalías (IA) <span class="badge badge-info">Modelo orientativo</span></h3><p>El riesgo de atraso usa un modelo entrenado con datos sintéticos. Son señales para revisar en obra, no un diagnóstico.</p><button type="button" class="btn btn-secondary btn-sm" id="controlAnalizar">Actualizar análisis</button><div id="controlAlertas" aria-live="polite"></div></section>
                 <section class="card"><h3>Valor ganado acumulado</h3><p>PV: planificado · EV: ganado · AC: egresos reales con carga social. Importes en soles.</p><div id="controlEvm" class="control-chart" role="img" aria-label="Curvas de PV, EV y AC acumulados"></div></section>
                 <div class="control-doble"><section class="card"><h3>Partidas: plazo frente a costo</h3><p>Cada burbuja representa una partida; el tamaño indica su peso. Las críticas se identifican en rojo.</p><div id="controlPartidas" class="control-chart" role="img" aria-label="SPI frente a CPI por partida"></div>
                 <p>${datos.obras.flatMap(o=>o.partidas).filter(p=>p.indicadores.cpi==null||p.indicadores.spi==null).length} partidas sin base suficiente para ubicar en el cuadrante.</p></section>
@@ -86,8 +87,7 @@ export async function montarTableroGerencial({api,contenedor,esc,hoyIso,esVistaA
                 <section class="card"><h3>Necesidades de materiales</h3><div class="table-wrap"><table><thead><tr><th>Material</th><th>Stock</th><th>Consumo / día</th><th>Cobertura</th><th>Pendiente</th><th>Comprar</th><th>Costo (S/)</th></tr></thead><tbody>${datos.materiales.map(m=>`<tr><td>${esc(m.nombre)} (${esc(m.unidad)})</td><td>${esc(m.stock)}</td><td>${Number(m.promedioDiario).toFixed(2)}</td><td>${m.diasCobertura==null?'Sin consumo reciente':`${m.diasCobertura} días`}</td><td>${esc(m.demandaPendiente)}</td><td>${esc(m.cantidadComprar)}</td><td>${soles(m.costoCompra)}</td></tr>`).join('')}</tbody></table></div></section>
                 <details class="card control-detalle"><summary>Ver indicadores por partida</summary><p>El CPI de una partida es provisional mientras queden egresos de su obra sin imputar.</p>
                 <div class="table-wrap"><table><thead><tr><th>Obra / partida</th><th>PV</th><th>EV</th><th>AC</th><th>SPI</th><th>CPI</th><th>EAC</th><th>Variación al término</th><th>Atraso por SPI</th></tr></thead><tbody>${datos.obras.flatMap(o=>o.partidas.map(p=>`<tr><td>${esc(o.nombre)} · ${esc(p.nombre)}${p.critica?' · Crítica':''}${p.indicadores.provisional?' · Provisional':''}</td><td>${soles(p.indicadores.pv)}</td><td>${soles(p.indicadores.ev)}</td><td>${soles(p.indicadores.ac)}</td><td>${indice(p.indicadores.spi)}</td><td>${indice(p.indicadores.cpi)}</td><td>${soles(p.indicadores.eac)}</td><td>${soles(p.indicadores.variacionTermino)}</td><td>${p.indicadores.diasAtraso==null?'No estimable':`${p.indicadores.diasAtraso} días`}</td></tr>`)).join('')}</tbody></table></div></details>
-                <section class="card"><h3>Control por obra</h3><div class="table-wrap"><table><thead><tr><th>Obra</th><th>PV</th><th>EV</th><th>AC</th><th>Sin imputar</th><th>Fin proyectado por criticidad</th><th>Cronograma</th></tr></thead><tbody id="controlObrasFilas"></tbody></table></div></section>
-                <section class="card"><h3>Alertas de analítica</h3><p>Resultados de ms-analitica para revisar junto con la evidencia de obra.</p><button type="button" class="btn btn-secondary" id="controlAnalizar">Consultar riesgo y anomalías</button><div id="controlAlertas" aria-live="polite"></div></section>`);
+                <section class="card"><h3>Control por obra</h3><div class="table-wrap"><table><thead><tr><th>Obra</th><th>PV</th><th>EV</th><th>AC</th><th>Sin imputar</th><th>Fin proyectado por criticidad</th><th>Cronograma</th></tr></thead><tbody id="controlObrasFilas"></tbody></table></div></section>`);
             // Mantener los valores como texto: ningún tooltip inserta HTML del servidor.
             const tablaObras=buscar('controlObrasFilas');
             montarHtmlSeguro(tablaObras,datos.obras.map(o=>`<tr><td>${esc(o.nombre)}</td><td>${soles(o.indicadores.pv)}</td><td>${soles(o.indicadores.ev)}</td><td>${soles(o.indicadores.ac)}</td><td>${soles(o.costosSinImputar)}</td><td>${esc(o.finProyectado)} (+${o.diasImpactoCritico} días)</td><td><button type="button" class="btn btn-secondary btn-sm" data-gantt="${o.idObra}">Ver Gantt</button></td></tr>`).join(''));
@@ -96,8 +96,9 @@ export async function montarTableroGerencial({api,contenedor,esc,hoyIso,esVistaA
             crear('controlCpi',opcionesSalud('CPI',global.cpi));crear('controlSpi',opcionesSalud('SPI',global.spi));
             crear('controlEvm',opcionesValorGanado(datos.obras));crear('controlPartidas',opcionesPartidas(datos.obras));crear('controlCobertura',opcionesCobertura(datos.materiales));
             estado.textContent=`Corte ${datos.fechaCorte}. ${datos.obras.length} obras consultadas.`;
-            buscar('controlAnalizar').onclick=async evento=>{
-                evento.target.disabled=true;buscar('controlAlertas').textContent='Consultando analítica…';
+            const analizar=async()=>{
+                const boton=buscar('controlAnalizar');
+                boton.disabled=true;buscar('controlAlertas').textContent='Consultando analítica…';
                 const resultados=await Promise.allSettled(['RIESGO_ATRASO','ANOMALIAS'].map(tipo=>api(`/api/reportes-inteligentes?tipo=${tipo}`)));
                 if(!esVistaActual()||actual!==revision)return;
                 montarHtmlSeguro(buscar('controlAlertas'),resultados.map((r,i)=>{
@@ -105,8 +106,11 @@ export async function montarTableroGerencial({api,contenedor,esc,hoyIso,esVistaA
                     const rep=r.value.reporte;
                     return `<h4>${esc(rep.titulo)}</h4><p>${esc(r.value.notas?.join(' ')||'')}</p><p>${rep.filas.length} casos para revisar.</p><div class="table-wrap"><table><thead><tr>${rep.columnas.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rep.filas.slice(0,5).map(f=>`<tr>${f.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
                 }).join(''));
-                evento.target.disabled=false;
+                boton.disabled=false;
             };
+            buscar('controlAnalizar').onclick=analizar;
+            // Sin await: el tablero queda usable mientras responden los modelos.
+            analizar().catch(console.error);
         } catch(error) {
             if(!esVistaActual()||actual!==revision)return;
             limpiar();destino.replaceChildren();
