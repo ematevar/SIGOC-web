@@ -88,6 +88,17 @@ class BiometriaDominioTest {
                 "otra persona");
     }
 
+    @Test void pruebaDeVidaToleraElCambioDeAparienciaAlGirarPeroNoDeFrente() {
+        var reto = reto(FRENTE, GIRO_DERECHA);
+        // Parecido 0.45: normal para la misma cara girada, insuficiente entre dos fotos de frente.
+        var girada = List.of(rostro(43, 55, similar(0.45, 1)));
+        assertTrue(evaluador.evaluar(reto, List.of(toma(50, 55), girada), ahora).superada());
+        var frenteDistinta = List.of(toma(50, 55).getFirst(), rostro(51, 55, similar(0.45, 1)));
+        assertFalse(evaluador.evaluar(reto, List.of(frenteDistinta, List.of(rostro(43, 55, eje(0)))), ahora).superada());
+        assertFalse(evaluador.evaluar(reto, List.of(toma(50, 55), List.of(rostro(43, 55, similar(0.30, 1)))), ahora).superada(),
+                "otra persona girada");
+    }
+
     @Test void retoExigeEmpezarDeFrente() {
         assertThrows(IllegalArgumentException.class, () -> reto(GIRO_DERECHA, FRENTE));
         assertThrows(IllegalArgumentException.class, () -> reto(FRENTE));

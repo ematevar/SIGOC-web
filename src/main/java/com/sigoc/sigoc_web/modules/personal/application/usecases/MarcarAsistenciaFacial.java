@@ -69,7 +69,7 @@ public class MarcarAsistenciaFacial implements MarcarAsistenciaFacialUseCase {
         PoliticaAcceso.verificar(actor, PoliticaAcceso.Permiso.MARCAR_ASISTENCIA_FACIAL);
         verificarMotor();
         List<PasoVida> movimientos = new ArrayList<>(List.of(
-                PasoVida.GIRO_IZQUIERDA, PasoVida.GIRO_DERECHA, PasoVida.INCLINAR_ARRIBA));
+                PasoVida.GIRO_IZQUIERDA, PasoVida.GIRO_DERECHA));
         Collections.shuffle(movimientos, aleatorio);
         RetoVida reto = new RetoVida(UUID.randomUUID().toString(),
                 List.of(PasoVida.FRENTE, movimientos.get(0), movimientos.get(1)),

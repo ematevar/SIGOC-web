@@ -87,8 +87,7 @@ export function abrirEnrolamiento({ empleado, sesion, api, esc, esVistaActual, a
         if (!consentimiento.checked) return;
         actualizar(true);
         try {
-            const capturas = await camara.secuencia(SECUENCIA_ENROLAMIENTO,
-                { tomas: paso => paso === 'FRENTE' ? 2 : 1 });
+            const capturas = await camara.secuencia(SECUENCIA_ENROLAMIENTO);
             await api(`/api/empleados/${empleado.idEmpleado}/rostro`, {
                 method: 'POST',
                 body: { consentimiento: true, capturas }

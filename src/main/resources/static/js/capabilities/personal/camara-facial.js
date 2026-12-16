@@ -10,8 +10,8 @@ const PAUSA_ENTRE_TOMAS_MS = 350;
 // "Izquierda" y "derecha" son siempre las del trabajador, igual que en el servidor.
 export const PASOS = {
     FRENTE: { titulo: 'De frente', instruccion: 'Mira de frente a la cámara', flecha: '●' },
-    GIRO_IZQUIERDA: { titulo: 'Izquierda', instruccion: 'Gira la cabeza hacia TU izquierda', flecha: '←' },
-    GIRO_DERECHA: { titulo: 'Derecha', instruccion: 'Gira la cabeza hacia TU derecha', flecha: '→' },
+    GIRO_IZQUIERDA: { titulo: 'Izquierda', instruccion: 'Gira la cabeza hacia TU izquierda, sin ponerte de perfil', flecha: '←' },
+    GIRO_DERECHA: { titulo: 'Derecha', instruccion: 'Gira la cabeza hacia TU derecha, sin ponerte de perfil', flecha: '→' },
     INCLINAR_ARRIBA: { titulo: 'Arriba', instruccion: 'Levanta un poco el mentón', flecha: '↑' }
 };
 
