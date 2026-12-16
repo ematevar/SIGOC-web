@@ -77,7 +77,7 @@ jobs:
 
       - name: Conservar evidencia de pruebas y navegador
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evidencia-fase3
           retention-days: 7
@@ -111,7 +111,7 @@ jobs:
         run: python scripts/operaciones/verificar-pruebas.py ms-inteligencia
       - name: Conservar resultados del servicio
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evidencia-ms-inteligencia
           retention-days: 7
@@ -139,7 +139,7 @@ jobs:
         run: python scripts/operaciones/verificar-pruebas.py ms-notificaciones
       - name: Conservar resultados del servicio
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evidencia-ms-notificaciones
           retention-days: 7
@@ -167,7 +167,7 @@ jobs:
         run: python scripts/operaciones/verificar-pruebas.py ms-analitica
       - name: Conservar resultados del servicio
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evidencia-ms-analitica
           retention-days: 7
@@ -192,7 +192,7 @@ jobs:
         run: python scripts/operaciones/ensayo-docker.py
       - name: Conservar acta y logs depurados
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evidencia-ensayo-operativo
           retention-days: 7
