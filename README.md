@@ -2,6 +2,37 @@
 
 Aplicación web en **Spring Boot 4.1.2 (Java 21)** implementada bajo **Arquitectura Hexagonal** (Puertos y Adaptadores) para gestión integral de obras civiles, recursos, planillas, valorizaciones, comprobantes internos y cobranza en línea.
 
+## Proyecto académico
+
+Universidad Privada de Tacna · Escuela Profesional de Ingeniería de Sistemas
+Curso: **Diseño y Arquitectura de Software** (2026-II)
+Docentes: Natividad Quispe Cáceres · Elard Ricardo Rodríguez Marca
+
+| Integrante | Rol en el proyecto |
+|---|---|
+| Emanuel Felipe José Atencio Vargas | Arquitecto de Software / Líder |
+| Milagros del Rosario Mendoza Valdivia | Analista de Requerimientos / QA |
+| Ariana Lucero Neciosup Vargas | Modelado de Datos / Finanzas |
+| Nayeli Daniela Quispe Cancapa | Diseño de UI/UX y Procesos |
+
+## Qué se puede hacer en el sistema
+
+| Área | Funciones |
+|---|---|
+| Obras | Partidas, cronograma Gantt, avance y control gerencial (EVM) |
+| Abastecimiento | Proveedores, compras, stock y consumo de materiales |
+| Personal | Planillas, asistencia y reconocimiento facial |
+| Cobranza y finanzas | Valorizaciones, comprobantes, pago en línea, ingresos y egresos |
+| Seguridad | Cinco roles (Administrador, Gerente, Residente, Almacenero, Contador) y auditoría |
+
+## Documentación
+
+- [Decisiones de arquitectura (ADR)](docs/adr/README.md)
+- [Seguridad](docs/seguridad.md)
+- [Control gerencial de obra](docs/control-gerencial-obra.md)
+- [Cronograma de partidas](docs/cronograma-partidas.md)
+- [Instalación de la base de datos con Flyway](docs/instalacion-flyway.md)
+
 ## Arquitectura Hexagonal
 
 ```text
