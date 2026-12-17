@@ -8,11 +8,11 @@ Universidad Privada de Tacna · Escuela Profesional de Ingeniería de Sistemas
 Curso: **Diseño y Arquitectura de Software** (2026-II)
 Docentes: Natividad Quispe Cáceres · Elard Ricardo Rodríguez Marca
 
-| Integrante | 
-|---|---|
+| Integrante |
+|---|
 | Emanuel Felipe José Atencio Vargas |
 | Milagros del Rosario Mendoza Valdivia |
-| Ariana Lucero Neciosup Vargas|
+| Ariana Lucero Neciosup Vargas |
 | Nayeli Daniela Quispe Cancapa |
 
 ## Qué se puede hacer en el sistema
